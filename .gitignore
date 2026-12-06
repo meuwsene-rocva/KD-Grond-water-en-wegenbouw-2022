@@ -1,0 +1,21 @@
+# Teamwork metadata & internal orchestration docs (NEVER publish to GitHub / Pages)
+.agents/
+PROJECT.md
+TEST_INFRA.md
+TEST_READY.md
+tests/
+
+# Python / Playwright / local QA caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+playwright-report/
+test-results/
+
+# OS, editor & tooling noise
+.DS_Store
+Thumbs.db
+*.log
+.env
+*.env
+node_modules/

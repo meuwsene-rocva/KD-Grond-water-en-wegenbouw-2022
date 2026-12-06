@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oefening 2: KLIC-melding lezen &amp; proefsleuf graven — MBO College Westpoort</title>
+  <meta name="description" content="Interactieve MBO micro-oefening KLIC-melding lezen en proefsleuf graven volgens WIBON, CROW 500, CROW 400 en KD Grond-, water- en wegenbouw (Crebonr. 23303, B1-K1-W4) — MBO College Westpoort (ROC van Amsterdam).">
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var embedParam = params.get('embed') === 'true' || params.get('embed') === '1';
+      var inIframe = false;
+      try { inIframe = window.self !== window.top; } catch (e) { inIframe = true; }
+      if (embedParam || inIframe) {
+        document.documentElement.classList.add('is-embed');
+      }
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              westpoort: {
+                red: '#ED1A3B',
+                redDark: '#C9122F',
+                redSoft: '#FDF2F4',
+                dark: '#1B1918',
+                muted: '#57534E',
+                bg: '#F4F5F7'
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      --wp-red: #ED1A3B;
+      --wp-red-dark: #C9122F;
+      --wp-red-soft: #FDF2F4;
+      --wp-dark: #1B1918;
+      --wp-muted: #57534E;
+      --wp-bg: #F4F5F7;
+      --wp-surface: #FFFFFF;
+      --wp-border: #E2E5EA;
+    }
+    html, body {
+      background-color: var(--wp-bg);
+      color: var(--wp-dark);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.45;
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+    }
+    h1, h2, h3 { letter-spacing: -0.015em; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Embed mode (applied synchronously in <head> before first paint) */
+    html.is-embed .embed-hide { display: none !important; }
+    html.is-embed .embed-compact { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
+    html.is-embed .embed-header-slim { padding-top: 0.45rem !important; padding-bottom: 0.45rem !important; }
+
+    /* Modal visibility override immune to Tailwind Play CDN declaration order */
+    .wp-modal-hidden { display: none !important; }
+
+    /* Surfaces & Cards */
+    .wp-card {
+      background: var(--wp-surface);
+      border: 1px solid var(--wp-border);
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(27, 25, 24, 0.05), 0 1px 1px rgba(27, 25, 24, 0.03);
+    }
+
+    /* Touch-first ergonomics (iPad + desktop) */
+    .tap-target {
+      min-height: 44px;
+      min-width: 44px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 110ms ease, box-shadow 150ms ease;
+    }
+    .tap-target:active:not(:disabled) { transform: scale(0.985); }
+    .tap-target:focus-visible {
+      outline: 3px solid var(--wp-red);
+      outline-offset: 2px;
+    }
+    .wp-btn-primary {
+      background-color: var(--wp-red);
+      color: #FFFFFF;
+      border: 1px solid var(--wp-red);
+    }
+    .wp-btn-primary:hover:not(:disabled) {
+      background-color: var(--wp-red-dark);
+      border-color: var(--wp-red-dark);
+    }
+    .wp-btn-secondary {
+      background-color: #FFFFFF;
+      color: var(--wp-dark);
+      border: 1px solid #D4D8DF;
+    }
+    .wp-btn-secondary:hover:not(:disabled) {
+      background-color: #F8F9FB;
+      border-color: #B4BAC4;
+    }
+    .wp-btn-selected {
+      background-color: var(--wp-red-soft) !important;
+      border-color: var(--wp-red) !important;
+      color: var(--wp-dark) !important;
+      box-shadow: 0 0 0 2px rgba(237, 26, 59, 0.22);
+    }
+
+    /* SVG interactive targets */
+    .svg-interactive {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .svg-interactive:focus { outline: none; }
+    .svg-interactive:focus-visible {
+      outline: 3px solid var(--wp-red);
+      outline-offset: 2px;
+    }
+
+    /* Feedback panel semantic tones (WCAG AA) */
+    .wp-feedback {
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      border-left-width: 4px;
+      padding: 0.75rem 0.9rem;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+    .wp-feedback[data-feedback-type="info"] {
+      background-color: #F8FAFC;
+      border-color: #CBD5E1;
+      border-left-color: #475569;
+      color: #1E293B;
+    }
+    .wp-feedback[data-feedback-type="success"] {
+      background-color: #F0FDF4;
+      border-color: #BBF7D0;
+      border-left-color: #15803D;
+      color: #14532D;
+    }
+    .wp-feedback[data-feedback-type="error"] {
+      background-color: #FEF2F2;
+      border-color: #FECACA;
+      border-left-color: #B91C1C;
+      color: #7F1D1D;
+    }
+    .wp-feedback[data-feedback-type="warning"] {
+      background-color: #FFFBEB;
+      border-color: #FDE68A;
+      border-left-color: #B45309;
+      color: #78350F;
+    }
+
+    /* Micro-animations */
+    @keyframes wpShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-4px); }
+      40%, 80% { transform: translateX(4px); }
+    }
+    .wp-shake { animation: wpShake 0.32s ease-in-out; }
+
+    /* Print Contract (Oefening 6 Praktijkcertificaat — zero blank pages) */
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      html, body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+      }
+      .no-print, header, nav, footer { display: none !important; }
+      #certificate-printable {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 20px 28px !important;
+        border: 3px solid #1B1918 !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .print-only-name { display: inline !important; }
+      .screen-only-input { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F4F5F7] text-[#1B1918]">
+  <div id="app-mount"></div>
+
+  <script>
+    /* =====================================================================
+     * SHARED CORE MODULE — window.GWWCore (verbatim across all deliverables)
+     * ===================================================================== */
+    (function () {
+      if (window.GWWCore) return;
+
+      var WESTPOORT_LOGO_SVG =
+        '<svg viewBox="0 0 40 40" width="36" height="36" class="shrink-0 block" aria-hidden="true" focusable="false">' +
+          '<rect x="1" y="1" width="38" height="38" rx="8" fill="#1B1918" />' +
+          '<rect x="1.5" y="1.5" width="37" height="37" rx="7.5" fill="none" stroke="#33302E" stroke-width="1" />' +
+          '<rect x="7.5" y="8" width="25" height="4.5" rx="1.5" fill="#ED1A3B" />' +
+          '<path d="M7.5 16 L11.5 16 L14.5 26.8 L18.2 17.5 L21.8 17.5 L25.5 26.8 L28.5 16 L32.5 16 L27.6 31.5 L23.8 31.5 L20 22.4 L16.2 31.5 L12.4 31.5 Z" fill="#FFFFFF" />' +
+        '</svg>';
+
+      var UI_ICONS = {
+        soundOn: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3,7.5 7,7.5 11,4 11,16 7,12.5 3,12.5" fill="currentColor" stroke="none"/><path d="M14 7.2a4 4 0 0 1 0 5.6"/><path d="M16.3 5a7 7 0 0 1 0 10"/></svg>',
+        soundOff: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3,7.5 7,7.5 11,4 11,16 7,12.5 3,12.5" fill="currentColor" stroke="none"/><line x1="14" y1="7.5" x2="18" y2="12.5"/><line x1="18" y1="7.5" x2="14" y2="12.5"/></svg>',
+        book: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5h5a2.5 2.5 0 0 1 2.5 2.5v9.5a2 2 0 0 0-2-2h-5.5z"/><path d="M16.5 4.5h-5A2.5 2.5 0 0 0 9 7v9.5a2 2 0 0 1 2-2h5.5z"/></svg>',
+        reset: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 1 1 1.6 3.9"/><polyline points="4.5 15.2 4.5 11 8.7 11"/></svg>',
+        info: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><line x1="10" y1="9" x2="10" y2="14"/><circle cx="10" cy="6.2" r="0.8" fill="currentColor" stroke="none"/></svg>',
+        success: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><polyline points="6.5 10.3 9 12.8 13.8 7.5"/></svg>',
+        error: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 18 16.5H2Z"/><line x1="10" y1="8" x2="10" y2="12"/><circle cx="10" cy="14.4" r="0.8" fill="currentColor" stroke="none"/></svg>',
+        warning: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 18 16.5H2Z"/><line x1="10" y1="8" x2="10" y2="12"/><circle cx="10" cy="14.4" r="0.8" fill="currentColor" stroke="none"/></svg>'
+      };
+
+      var KD_META = Object.freeze({
+        instelling: 'MBO College Westpoort (ROC van Amsterdam)',
+        dossier: 'Grond-, water- en wegenbouw',
+        crebo: '23303',
+        versie: 'Gewijzigd 2022',
+        domein: 'Bouw en infra',
+        domeinCrebo: '79000',
+        gevalideerd: '09-09-2021',
+        profielen: Object.freeze({
+          P3: Object.freeze({ code: 'P3', naam: 'Opperman bestratingen', crebo: '25754', niveau: 2 }),
+          P4: Object.freeze({ code: 'P4', naam: 'Straatmaker', crebo: '25755', niveau: 3 }),
+          P5: Object.freeze({ code: 'P5', naam: 'Vakman gww', crebo: '25756', niveau: 2 }),
+          P6: Object.freeze({ code: 'P6', naam: 'Allround vakman gww', crebo: '25750', niveau: 3 })
+        }),
+        werkprocessen: Object.freeze({
+          'B1-K1-W1': 'Richt de verkeersafzetting in en onderhoudt deze',
+          'B1-K1-W2': 'Richt werkterrein in en onderhoudt het',
+          'B1-K1-W3': 'Maatvoeren',
+          'B1-K1-W4': 'Verricht voorbereidende werkzaamheden',
+          'B1-K1-W5': 'Verhardingen aanbrengen',
+          'B1-K1-W6': 'Werkterrein in afgesproken staat brengen',
+          'P3-K1-W1': 'Fundering controleren en baanmaken',
+          'P3-K1-W2': 'Banden en kolken, straatpotten en putranden, goten, verhardingen (opnieuw) stellen/plaatsen/straten/aanbrengen/repareren',
+          'P4-K1-W1': 'Fundering controleren en baanmaken',
+          'P4-K1-W2': 'Banden en kolken, straatpotten en putranden, goten, verhardingen (opnieuw) stellen/plaatsen/straten/aanbrengen/repareren',
+          'P4-K2-W2': 'Bewaakt de kwaliteit en controleert op naleving van voorschriften',
+          'P5-K1-W1': 'Wegfundering aanbrengen',
+          'P5-K1-W2': 'Riool en rioolconstructies plaatsen/repareren',
+          'P5-K1-W3': 'Banden en kolken, straatpotten en putranden, goten, verhardingen (opnieuw) stellen/plaatsen/straten/aanbrengen/repareren',
+          'P6-K1-W1': 'Bemaling toepassen en onderhouden',
+          'P6-K1-W2': 'Wegfundering aanbrengen',
+          'P6-K1-W3': 'Riool en rioolconstructies plaatsen/repareren',
+          'P6-K1-W4': 'Banden en kolken, straatpotten en putranden, goten, verhardingen (opnieuw) stellen/plaatsen/straten/aanbrengen/repareren',
+          'P6-K2-W2': 'Bewaakt de kwaliteit en controleert op naleving van voorschriften',
+          'P6-K2-W5': 'Rapporteert aan leidinggevende'
+        })
+      });
+
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function parseDutchNumber(raw) {
+        if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+        if (raw == null) return NaN;
+        var cleaned = String(raw)
+          .trim()
+          .replace(/[\u2212\u2013\u2014]/g, '-')
+          .replace(/\s*(?:m\s*-?\s*mv|-?\s*mv|m\s*nap|nap|mm|cm|m|%)?\s*$/i, '')
+          .trim();
+        if (!/^[+-]?\d+(?:[.,]\d+)?$/.test(cleaned)) return NaN;
+        var parsed = Number.parseFloat(cleaned.replace(',', '.'));
+        return Number.isFinite(parsed) ? parsed : NaN;
+      }
+
+      /* Safe localStorage with transparent in-memory fallback (Safari ITP / Canvas iframe safe) */
+      var memoryStore = Object.create(null);
+      var safeStorage = {
+        get: function (key, fallback) {
+          try {
+            var raw = window.localStorage.getItem(key);
+            if (raw !== null) return JSON.parse(raw);
+          } catch (e) { /* blocked iframe storage */ }
+          if (Object.prototype.hasOwnProperty.call(memoryStore, key)) {
+            return memoryStore[key];
+          }
+          return fallback;
+        },
+        set: function (key, value) {
+          memoryStore[key] = value;
+          try {
+            window.localStorage.setItem(key, JSON.stringify(value));
+            return true;
+          } catch (e) {
+            return false;
+          }
+        },
+        remove: function (key) {
+          delete memoryStore[key];
+          try {
+            window.localStorage.removeItem(key);
+          } catch (e) { /* ignore */ }
+        }
+      };
+
+      /* iPad/Safari-safe Web Audio synthesizer (lazy init, synchronous resume(), gain <= 0.09) */
+      var SoundFX = (function () {
+        var ctx = null;
+        var muted = Boolean(safeStorage.get('gww_sound_muted', false));
+
+        function ensureContext() {
+          if (muted) return null;
+          try {
+            var AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            if (!ctx) ctx = new AudioCtx();
+            if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+              var p = ctx.resume();
+              if (p && typeof p.catch === 'function') p.catch(function () {});
+            }
+            return ctx;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function playTone(freq, duration, type, peakGain, startOffset) {
+          var c = ensureContext();
+          if (!c) return;
+          try {
+            var now = c.currentTime + (startOffset || 0);
+            var osc = c.createOscillator();
+            var gain = c.createGain();
+            var safeGain = Math.min(peakGain, 0.09);
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(safeGain, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          } catch (e) { /* silent fallback */ }
+        }
+
+        function play(kind) {
+          if (muted) return;
+          if (kind === 'click') {
+            playTone(520, 0.055, 'triangle', 0.05, 0);
+          } else if (kind === 'success') {
+            playTone(523.25, 0.11, 'sine', 0.07, 0);
+            playTone(659.25, 0.14, 'sine', 0.075, 0.08);
+          } else if (kind === 'error') {
+            playTone(240, 0.13, 'sawtooth', 0.055, 0);
+            playTone(190, 0.16, 'sawtooth', 0.055, 0.1);
+          } else if (kind === 'fanfare') {
+            playTone(523.25, 0.11, 'triangle', 0.075, 0);
+            playTone(659.25, 0.11, 'triangle', 0.075, 0.09);
+            playTone(783.99, 0.12, 'triangle', 0.08, 0.18);
+            playTone(1046.5, 0.24, 'triangle', 0.085, 0.27);
+          }
+        }
+
+        return {
+          play: play,
+          click: function () { play('click'); },
+          success: function () { play('success'); },
+          error: function () { play('error'); },
+          fanfare: function () { play('fanfare'); },
+          isMuted: function () { return muted; },
+          setMuted: function (val) {
+            muted = Boolean(val);
+            safeStorage.set('gww_sound_muted', muted);
+            return muted;
+          },
+          toggleMute: function () {
+            muted = !muted;
+            safeStorage.set('gww_sound_muted', muted);
+            if (!muted) play('click');
+            return muted;
+          },
+          syncButton: function (btnEl) {
+            if (!btnEl) return;
+            var soundOn = !muted;
+            btnEl.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+            btnEl.setAttribute('data-muted', muted ? 'true' : 'false');
+            btnEl.innerHTML =
+              (soundOn ? UI_ICONS.soundOn : UI_ICONS.soundOff) +
+              '<span>' + (soundOn ? 'Geluid aan' : 'Geluid uit') + '</span>';
+          }
+        };
+      })();
+
+      /* Per-exercise timer/RAF registry so reset() and destroy() never leak callbacks */
+      function createTimerRegistry() {
+        var timeouts = [];
+        var rafs = [];
+        return {
+          setTimeout: function (fn, ms) {
+            var id = window.setTimeout(function () {
+              timeouts = timeouts.filter(function (t) { return t !== id; });
+              fn();
+            }, ms);
+            timeouts.push(id);
+            return id;
+          },
+          requestAnimationFrame: function (fn) {
+            var id = window.requestAnimationFrame(function (ts) {
+              rafs = rafs.filter(function (r) { return r !== id; });
+              fn(ts);
+            });
+            rafs.push(id);
+            return id;
+          },
+          clearAll: function () {
+            timeouts.forEach(function (id) { window.clearTimeout(id); });
+            rafs.forEach(function (id) { window.cancelAnimationFrame(id); });
+            timeouts = [];
+            rafs = [];
+          }
+        };
+      }
+
+      function renderLogoLockup(opts) {
+        var o = opts || {};
+        var size = o.size || 36;
+        var testIdAttr = o.testId ? ' data-testid="' + escapeHtml(o.testId) + '"' : '';
+        var svg = WESTPOORT_LOGO_SVG.replace('width="36" height="36"', 'width="' + size + '" height="' + size + '"');
+        var sub = o.subtitle || 'ROC van Amsterdam &bull; Grond-, water- en wegenbouw';
+        return (
+          '<div' + testIdAttr + ' class="inline-flex items-center gap-2.5 min-w-0">' +
+            svg +
+            '<div class="min-w-0 leading-tight">' +
+              '<div class="text-sm sm:text-[15px] font-bold text-[#1B1918] tracking-tight truncate">MBO College Westpoort</div>' +
+              '<div class="text-xs text-[#57534E] truncate embed-hide">' + sub + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderExerciseShell(containerEl, cfg) {
+        var standalone = Boolean(cfg.standalone);
+        var kdBadges = (cfg.kdCodes || []).map(function (code) {
+          return '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-[#F4F5F7] text-[#57534E] border border-[#E2E5EA]">' + escapeHtml(code) + '</span>';
+        }).join(' ');
+
+        var headingTag = standalone ? 'h1' : 'h2';
+        var mainTag = standalone ? 'main' : 'div';
+        var topHeaderHtml = standalone
+          ? '<header class="bg-white border-b border-[#E2E5EA] no-print">' +
+              '<div class="max-w-[1260px] mx-auto px-3 sm:px-5 py-2.5 embed-header-slim flex flex-wrap items-center justify-between gap-2">' +
+                renderLogoLockup({ testId: 'westpoort-logo', size: 36 }) +
+                '<div class="flex items-center gap-2 text-xs text-[#57534E] embed-hide">' +
+                  '<span class="font-medium text-[#1B1918]">KD ' + escapeHtml(KD_META.crebo) + '</span>' +
+                  '<span aria-hidden="true">&middot;</span>' +
+                  '<span>' + escapeHtml(KD_META.versie) + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</header>'
+          : '';
+
+        var footerHtml = standalone
+          ? '<footer data-testid="site-footer" class="embed-hide no-print mt-6 border-t border-[#E2E5EA] bg-white">' +
+              '<div class="max-w-[1260px] mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E]">' +
+                '<span><strong>MBO College Westpoort</strong> (ROC van Amsterdam) &mdash; KD Grond-, water- en wegenbouw (Crebonr. ' + escapeHtml(KD_META.crebo) + ', ' + escapeHtml(KD_META.versie) + ')</span>' +
+                '<span>Domein ' + escapeHtml(KD_META.domein) + ' (' + escapeHtml(KD_META.domeinCrebo) + ')</span>' +
+              '</div>' +
+            '</footer>'
+          : '';
+
+        containerEl.innerHTML =
+          topHeaderHtml +
+          '<' + mainTag + ' class="' + (standalone ? 'max-w-[1260px] mx-auto px-3 sm:px-5 py-3 sm:py-4 embed-compact' : '') + '">' +
+            '<section data-testid="exercise-root" data-exercise-id="' + escapeHtml(cfg.id) + '" data-completed="false" class="space-y-3">' +
+              '<div class="wp-card px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 no-print">' +
+                '<div class="min-w-[260px] flex-1">' +
+                  '<div class="flex flex-wrap items-center gap-2">' +
+                    '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-[#FDF2F4] text-[#C9122F] border border-[#F9D0D8]">' +
+                      'Oefening ' + escapeHtml(cfg.id) + ' &bull; ' + escapeHtml(cfg.level) +
+                    '</span>' +
+                    kdBadges +
+                  '</div>' +
+                  '<' + headingTag + ' class="mt-1 text-base sm:text-lg font-bold text-[#1B1918] leading-snug">' +
+                    escapeHtml(cfg.title) +
+                  '</' + headingTag + '>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                  '<div class="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-[#F4F5F7] border border-[#E2E5EA] text-sm font-medium text-[#1B1918]">' +
+                    '<span class="text-[#57534E]">Fouten:</span>' +
+                    '<span data-testid="error-counter" class="font-bold tabular-nums text-[#1B1918]">0</span>' +
+                  '</div>' +
+                  '<button type="button" data-testid="btn-glossary" class="tap-target wp-btn-secondary px-3 rounded-lg text-sm font-medium inline-flex items-center gap-1.5">' +
+                    UI_ICONS.book + '<span>Vakbegrippen</span>' +
+                  '</button>' +
+                  '<button type="button" data-testid="btn-sound-toggle" aria-label="Geluid aan of uit zetten" aria-pressed="true" class="tap-target wp-btn-secondary px-3 rounded-lg text-sm font-medium inline-flex items-center gap-1.5"></button>' +
+                  '<button type="button" data-testid="btn-reset" class="tap-target wp-btn-secondary px-3.5 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5">' +
+                    UI_ICONS.reset + '<span>Opnieuw</span>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_296px] xl:grid-cols-[minmax(0,1fr)_332px] gap-3 xl:gap-4 items-start">' +
+                '<div class="min-w-0 space-y-3">' +
+                  '<div class="wp-card p-2 sm:p-2.5 no-print">' +
+                    '<div data-slot="above-svg" class="empty:hidden mb-2 min-w-0"></div>' +
+                    '<div data-slot="svg-stage" class="w-full max-w-full overflow-hidden rounded-lg bg-[#F8FAFC] border border-[#E2E5EA]"></div>' +
+                  '</div>' +
+                  '<div data-testid="feedback-panel" role="status" aria-live="polite" data-feedback-type="info" class="wp-feedback no-print">' +
+                    '<div class="flex items-start gap-2.5">' +
+                      '<span data-slot="feedback-icon" aria-hidden="true" class="shrink-0 mt-0.5"></span>' +
+                      '<div class="min-w-0">' +
+                        '<div data-slot="feedback-title" class="text-sm font-bold leading-snug"></div>' +
+                        '<div data-slot="feedback-body" class="text-sm mt-0.5 leading-relaxed"></div>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div data-slot="below-stage" class="min-w-0"></div>' +
+                '</div>' +
+
+                '<aside class="min-w-0 space-y-3 no-print">' +
+                  '<div data-slot="action-panel" data-testid="action-panel" class="wp-card p-3.5 space-y-3"></div>' +
+                  '<div class="wp-card p-3.5">' +
+                    '<div class="flex items-center justify-between gap-2 mb-2.5">' +
+                      '<h3 class="text-xs font-bold uppercase tracking-wider text-[#57534E]">Voortgangschecklist</h3>' +
+                      '<span data-slot="progress-count" class="text-xs font-semibold tabular-nums text-[#57534E]">0 / 0</span>' +
+                    '</div>' +
+                    '<ol data-testid="progress-checklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5"></ol>' +
+                  '</div>' +
+                '</aside>' +
+              '</div>' +
+            '</section>' +
+          '</' + mainTag + '>' +
+          footerHtml +
+          '<div data-testid="glossary-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="gww-glossary-title" class="wp-modal-hidden fixed inset-0 z-50 bg-[#1B1918]/50 p-3 sm:p-6 flex items-center justify-center no-print">' +
+            '<div class="bg-white border border-[#E2E5EA] rounded-xl shadow-xl max-w-xl w-full max-h-[82vh] flex flex-col overflow-hidden">' +
+              '<div class="px-4 py-3 border-b border-[#E2E5EA] flex items-center justify-between gap-2">' +
+                '<h3 id="gww-glossary-title" class="text-base font-bold text-[#1B1918]">Vakbegrippen &amp; Normen</h3>' +
+                '<button type="button" data-testid="btn-glossary-close" aria-label="Sluit vakbegrippen" class="tap-target wp-btn-secondary px-3 rounded-lg text-sm font-semibold">Sluiten</button>' +
+              '</div>' +
+              '<div data-slot="glossary-body" tabindex="0" class="p-4 overflow-y-auto space-y-2.5 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#ED1A3B]"></div>' +
+            '</div>' +
+          '</div>';
+
+        var rootEl = containerEl.querySelector('[data-testid="exercise-root"]');
+        var soundBtn = containerEl.querySelector('[data-testid="btn-sound-toggle"]');
+        var resetBtn = containerEl.querySelector('[data-testid="btn-reset"]');
+        var glossaryBtn = containerEl.querySelector('[data-testid="btn-glossary"]');
+        var glossaryModal = containerEl.querySelector('[data-testid="glossary-modal"]');
+        var glossaryClose = containerEl.querySelector('[data-testid="btn-glossary-close"]');
+        var glossaryBody = containerEl.querySelector('[data-slot="glossary-body"]');
+        var feedbackPanel = containerEl.querySelector('[data-testid="feedback-panel"]');
+        var feedbackIcon = containerEl.querySelector('[data-slot="feedback-icon"]');
+        var feedbackTitle = containerEl.querySelector('[data-slot="feedback-title"]');
+        var feedbackBody = containerEl.querySelector('[data-slot="feedback-body"]');
+        var errorCounterEl = containerEl.querySelector('[data-testid="error-counter"]');
+        var checklistEl = containerEl.querySelector('[data-testid="progress-checklist"]');
+        var progressCountEl = containerEl.querySelector('[data-slot="progress-count"]');
+
+        var glossaryItems = cfg.glossary || [];
+        glossaryBody.innerHTML = glossaryItems.map(function (item) {
+          return (
+            '<div class="p-2.5 rounded-lg bg-[#F4F5F7] border border-[#E2E5EA]">' +
+              '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
+                '<span class="font-bold text-[#1B1918]">' + escapeHtml(item.term) + '</span>' +
+                (item.norm ? '<span class="text-xs font-semibold px-2 py-0.5 rounded bg-white border border-[#E2E5EA] text-[#57534E]">' + escapeHtml(item.norm) + '</span>' : '') +
+              '</div>' +
+              '<p class="mt-1 text-xs sm:text-sm text-[#1B1918]/90 leading-relaxed">' + escapeHtml(item.desc) + '</p>' +
+            '</div>'
+          );
+        }).join('');
+
+        SoundFX.syncButton(soundBtn);
+        soundBtn.addEventListener('click', function () {
+          SoundFX.toggleMute();
+          SoundFX.syncButton(soundBtn);
+        });
+
+        function openGlossary() {
+          SoundFX.click();
+          glossaryModal.classList.remove('wp-modal-hidden');
+          glossaryModal.setAttribute('aria-hidden', 'false');
+          glossaryClose.focus();
+        }
+        function closeGlossary() {
+          glossaryModal.classList.add('wp-modal-hidden');
+          glossaryModal.setAttribute('aria-hidden', 'true');
+          glossaryBtn.focus();
+        }
+        glossaryBtn.addEventListener('click', openGlossary);
+        glossaryClose.addEventListener('click', closeGlossary);
+        glossaryModal.addEventListener('click', function (ev) {
+          if (ev.target === glossaryModal) closeGlossary();
+        });
+        function getModalFocusables() {
+          var nodes = glossaryModal.querySelectorAll(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          );
+          var list = [];
+          for (var i = 0; i < nodes.length; i++) {
+            var el = nodes[i];
+            if (el.offsetParent !== null || el === document.activeElement) {
+              list.push(el);
+            }
+          }
+          return list;
+        }
+        function onKeyDown(ev) {
+          if (glossaryModal.classList.contains('wp-modal-hidden')) return;
+          if (ev.key === 'Escape') {
+            ev.preventDefault();
+            closeGlossary();
+            return;
+          }
+          if (ev.key === 'Tab') {
+            var focusables = getModalFocusables();
+            if (!focusables.length) {
+              ev.preventDefault();
+              return;
+            }
+            var first = focusables[0];
+            var last = focusables[focusables.length - 1];
+            if (!glossaryModal.contains(document.activeElement)) {
+              ev.preventDefault();
+              first.focus();
+              return;
+            }
+            if (ev.shiftKey && document.activeElement === first) {
+              ev.preventDefault();
+              last.focus();
+            } else if (!ev.shiftKey && document.activeElement === last) {
+              ev.preventDefault();
+              first.focus();
+            }
+          }
+        }
+        document.addEventListener('keydown', onKeyDown);
+
+        return {
+          rootEl: rootEl,
+          aboveSvgEl: containerEl.querySelector('[data-slot="above-svg"]'),
+          svgStageEl: containerEl.querySelector('[data-slot="svg-stage"]'),
+          actionPanelEl: containerEl.querySelector('[data-slot="action-panel"]'),
+          belowStageEl: containerEl.querySelector('[data-slot="below-stage"]'),
+          resetBtn: resetBtn,
+          soundBtn: soundBtn,
+          setFeedback: function (type, title, body, opts) {
+            var t = type || 'info';
+            feedbackPanel.setAttribute('data-feedback-type', t);
+            feedbackIcon.innerHTML = UI_ICONS[t] || UI_ICONS.info;
+            feedbackTitle.textContent = title || '';
+            feedbackBody.textContent = body || '';
+            if (opts && opts.shake) {
+              feedbackPanel.classList.remove('wp-shake');
+              void feedbackPanel.offsetWidth;
+              feedbackPanel.classList.add('wp-shake');
+            } else {
+              feedbackPanel.classList.remove('wp-shake');
+            }
+          },
+          setErrorCount: function (n) {
+            errorCounterEl.textContent = String(n);
+            if (n > 0) {
+              errorCounterEl.classList.add('text-[#C9122F]');
+            } else {
+              errorCounterEl.classList.remove('text-[#C9122F]');
+            }
+          },
+          setCompleted: function (isDone) {
+            rootEl.setAttribute('data-completed', isDone ? 'true' : 'false');
+          },
+          renderChecklist: function (steps) {
+            var doneCount = 0;
+            checklistEl.innerHTML = steps.map(function (st, idx) {
+              var status = st.status || 'pending';
+              if (status === 'done') doneCount++;
+              var rowClass =
+                status === 'done'
+                  ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]'
+                  : status === 'active'
+                    ? 'bg-[#FDF2F4] border-[#ED1A3B] text-[#1B1918] font-semibold'
+                    : 'bg-[#F8F9FB] border-[#E2E5EA] text-[#57534E]';
+              var badge =
+                status === 'done'
+                  ? '<span class="w-5 h-5 rounded-full bg-[#15803D] text-white text-xs font-bold inline-flex items-center justify-center shrink-0" aria-hidden="true">&#10003;</span>'
+                  : status === 'active'
+                    ? '<span class="w-5 h-5 rounded-full bg-[#ED1A3B] text-white text-xs font-bold inline-flex items-center justify-center shrink-0 tabular-nums">' + (idx + 1) + '</span>'
+                    : '<span class="w-5 h-5 rounded-full bg-white border border-[#CBD5E1] text-[#57534E] text-xs font-semibold inline-flex items-center justify-center shrink-0 tabular-nums">' + (idx + 1) + '</span>';
+              return (
+                '<li data-testid="checklist-item" data-step-id="' + escapeHtml(st.id || idx) + '" data-step-status="' + escapeHtml(status) + '" ' +
+                    'class="flex items-center gap-2 px-2.5 py-2 rounded-lg border text-xs leading-snug ' + rowClass + '">' +
+                  badge +
+                  '<span class="min-w-0">' + escapeHtml(st.label) + '</span>' +
+                '</li>'
+              );
+            }).join('');
+            progressCountEl.textContent = doneCount + ' / ' + steps.length;
+          },
+          destroyShell: function () {
+            document.removeEventListener('keydown', onKeyDown);
+          }
+        };
+      }
+
+      window.GWWCore = {
+        WESTPOORT_LOGO_SVG: WESTPOORT_LOGO_SVG,
+        KD_META: KD_META,
+        SoundFX: SoundFX,
+        safeStorage: safeStorage,
+        escapeHtml: escapeHtml,
+        parseDutchNumber: parseDutchNumber,
+        createTimerRegistry: createTimerRegistry,
+        renderLogoLockup: renderLogoLockup,
+        renderExerciseShell: renderExerciseShell
+      };
+    })();
+
+    /* =====================================================================
+     * OEFENING 2 — KLIC-melding lezen & proefsleuf graven (WIBON / CROW 500 / 400)
+     * ===================================================================== */
+    (function () {
+      window.GWWExercises = window.GWWExercises || {};
+
+      var UTILITY_ORDER = ['telecom', 'elektra', 'gas', 'water'];
+      var UTILITIES = {
+        telecom: {
+          key: 'telecom',
+          vak: 'B',
+          mysteryLabel: 'Kabel 1 (?)',
+          shortTitle: 'Kabel 1',
+          colorName: 'groen/oranje',
+          verifiedPill: 'Telecom -0,50 m',
+          verifiedName: 'Telecom / Data',
+          distance: '2,25 m',
+          depth: 0.50,
+          depthText: '-0,50 m -mv',
+          x: 474,
+          y: 331,
+          pillId: 'ex2-p35',
+          textId: 'ex2-t35'
+        },
+        elektra: {
+          key: 'elektra',
+          vak: 'B',
+          mysteryLabel: 'Kabel 2 (?)',
+          shortTitle: 'Kabel 2',
+          colorName: 'rood',
+          verifiedPill: 'Stroom -0,60 m',
+          verifiedName: 'Elektriciteit',
+          distance: '2,58 m',
+          depth: 0.60,
+          depthText: '-0,60 m -mv',
+          x: 531,
+          y: 350,
+          pillId: 'ex2-p36',
+          textId: 'ex2-t36'
+        },
+        gas: {
+          key: 'gas',
+          vak: 'C',
+          mysteryLabel: 'Leiding 3 (?)',
+          shortTitle: 'Leiding 3',
+          colorName: 'geel (EV)',
+          verifiedPill: 'Gas EV -0,80 m',
+          verifiedName: 'Gas (EV)',
+          distance: '3,08 m',
+          depth: 0.80,
+          depthText: '-0,80 m -mv',
+          x: 616,
+          y: 388,
+          pillId: 'ex2-p42',
+          textId: 'ex2-t42'
+        },
+        water: {
+          key: 'water',
+          vak: 'D',
+          mysteryLabel: 'Leiding 4 (?)',
+          shortTitle: 'Leiding 4',
+          colorName: 'blauw',
+          verifiedPill: 'Water -1,00 m',
+          verifiedName: 'Drinkwater',
+          distance: '3,69 m',
+          depth: 1.00,
+          depthText: '-1,00 m -mv',
+          x: 719,
+          y: 426,
+          pillId: 'ex2-p43',
+          textId: 'ex2-t43'
+        }
+      };
+
+      var GLOSSARY = [
+        {
+          term: 'WIBON',
+          norm: 'Grondroerdersregeling',
+          desc: 'Wet informatie-uitwisseling bovengrondse en ondergrondse netten en netwerken. Verplicht elke mechanische grondroerder om vooraf een KLIC-melding te doen en zorgvuldig te graven.'
+        },
+        {
+          term: 'KLIC-melding',
+          norm: 'Kadaster / WIBON',
+          desc: 'Digitale aanvraag bij het Kadaster (min. 3 en max. 20 werkdagen vóór start graven) waarmee je de ligging van kabels en leidingen ontvangt; moet op de graaflocatie digitaal aanwezig zijn.'
+        },
+        {
+          term: 'EV (Eis Voorzorgsmaatregel)',
+          norm: 'WIBON / CROW 500',
+          desc: 'Extra strenge veiligheidsplicht bij hoog-risico netten (zoals hogedruk gas of hoogspanning). Je moet min. 3 werkdagen vooraf contact opnemen met de netbeheerder en pas graven na akkoord/toezicht.'
+        },
+        {
+          term: 'CROW 500',
+          norm: 'Verplicht 1-1-2022',
+          desc: 'Richtlijn Schade voorkomen aan kabels en leidingen met werkafspraken voor de hele graafketen, van voorbereiding en lokaliseren tot het graven van proefsleuven.'
+        },
+        {
+          term: 'Risicogebied 1,50 m',
+          norm: 'CROW 500',
+          desc: 'De zone van 1,50 m rondom het graafprofiel waarbinnen alle kabels en leidingen op de KLIC-kaart vóór machinaal graven moeten worden opgezocht en gelokaliseerd.'
+        },
+        {
+          term: 'Proefsleufzone 1,00 m',
+          norm: 'CROW 500',
+          desc: 'De horizontale nauwkeurigheidsmarge van 1,00 m aan weerszijden van de theoretische KLIC-hartlijn. Binnen deze zone graaf je niet machinaal maar handmatig een proefsleuf (of met een grondzuiger).'
+        },
+        {
+          term: 'Ronde schop',
+          norm: 'CROW 500',
+          desc: 'Handgereedschap met afgeronde hoeken waarmee je in een proefsleuf veilig grond rondom kabels en leidingen wegschept (nooit een spitse spa of pikhouweel gebruiken!).'
+        },
+        {
+          term: 'Maatschets',
+          norm: 'B1-K1-W4',
+          desc: 'Duidelijke tekening/registratie waarop de exacte horizontale ligging en diepte (m -mv) van de blootgelegde kabels en leidingen t.o.v. vaste referentiepunten worden vastgelegd.'
+        },
+        {
+          term: 'Gescheiden ontgraven',
+          norm: 'B1-K1-W4',
+          desc: 'Grondsoorten (zoals donkere teelaarde/bovengrond en schoon zand) apart ontgraven, in aparte gronddepots opslaan en bij aanvullen in de juiste laagvolgorde terugbrengen.'
+        },
+        {
+          term: 'KLO-regel',
+          norm: 'Kabel en Leiding Overleg',
+          desc: 'Veiligheidsregel: beschouw elke kabel of leiding altijd als "in bedrijf". Oude kabels hebben vaak afwijkende kleuren (zoals zwart) en kunnen nog onder spanning of druk staan.'
+        },
+        {
+          term: 'CROW 400',
+          norm: 'Verontreinigde bodem',
+          desc: 'Richtlijn Werken in en met verontreinigde bodem. Bij zintuiglijke tekenen van vervuiling (oliefilm, sterke benzine-/chemische geur, vreemde verkleuring) direct werk stilleggen en niet graven of mengen.'
+        },
+        {
+          term: 'DLP',
+          norm: 'CROW 400',
+          desc: 'Deskundig Leidinggevende Projecten — gecertificeerd specialist die bij (verdachte) bodemverontreiniging de CROW 400-veiligheidsklasse, meetstrategie en vereiste PBM vaststelt.'
+        }
+      ];
+
+      function createInitialState() {
+        return {
+          phase: 1, /* 1=KLIC+EV+Mark, 2=Dig, 3=Maatschets, 4=Unmapped cable, 5=CROW 400 oil */
+          completed: false,
+          errorCount: 0,
+          klicVisible: false,
+          klicInspected: false,
+          evConfirmed: false,
+          surfaceMarked: false,
+          selectedTool: null, /* null | 'excavator' | 'round-spade' | 'sharp-spade' */
+          excavated: { A: false, B: false, C: false, D: false },
+          activeUtility: 'telecom',
+          selectedType: null,
+          depthDraft: '',
+          identified: { telecom: false, elektra: false, gas: false, water: false },
+          phase4Solved: false,
+          phase5Solved: false
+        };
+      }
+
+      function buildWorkplaceSvgMarkup() {
+        /* Exact linear horizontal x(m)=92+m*170 & vertical y(d)=236+d*190 */
+        var depthGridLines = [
+          { y: 236, label: '0,00 m', id: 'ex2-t27' },
+          { y: 312, label: '-0,40 m', id: 'ex2-t28' },
+          { y: 350, label: '-0,60 m', id: 'ex2-t29' },
+          { y: 388, label: '-0,80 m', id: 'ex2-t30' },
+          { y: 426, label: '-1,00 m', id: 'ex2-t31' },
+          { y: 464, label: '-1,20 m', id: 'ex2-t32' },
+          { y: 502, label: '-1,40 m', id: 'ex2-t33' }
+        ];
+
+        var depthRulerSvg = depthGridLines.map(function (row) {
+          return (
+            '<line x1="86" y1="' + row.y + '" x2="92" y2="' + row.y + '" stroke="#475569" stroke-width="1.4" />' +
+            '<line x1="92" y1="' + row.y + '" x2="772" y2="' + row.y + '" stroke="#1B1918" stroke-opacity="0.11" stroke-width="1" stroke-dasharray="4 4" />' +
+            '<text id="' + row.id + '" x="80" y="' + (row.y + 5) + '" text-anchor="end" fill="#475569">' + row.label + '</text>'
+          );
+        }).join('');
+
+        /* Intermediate 0,20 m small tick marks */
+        var subTicks = [274, 293, 331, 369, 407, 445, 483].map(function (yy) {
+          return '<line x1="88" y1="' + yy + '" x2="92" y2="' + yy + '" stroke="#94A3B8" stroke-width="1" />';
+        }).join('');
+
+        return (
+          '<svg data-testid="exercise-svg" viewBox="0 0 960 540" class="w-full h-auto block select-none" role="img" ' +
+            'aria-label="Straatplan met KLIC-kaart en gronddoorsnede proefsleuf Vak A tot en met Vak D">' +
+            '<defs>' +
+              '<pattern id="ex2-asphalt" width="20" height="20" patternUnits="userSpaceOnUse">' +
+                '<rect width="20" height="20" fill="#475569" />' +
+                '<circle cx="4" cy="5" r="0.9" fill="#64748B" opacity="0.65" />' +
+                '<circle cx="13" cy="8" r="0.8" fill="#334155" opacity="0.65" />' +
+                '<circle cx="8" cy="15" r="0.9" fill="#64748B" opacity="0.55" />' +
+                '<circle cx="17" cy="17" r="0.8" fill="#1E293B" opacity="0.5" />' +
+              '</pattern>' +
+              '<pattern id="ex2-tiles" width="16" height="16" patternUnits="userSpaceOnUse">' +
+                '<rect width="16" height="16" fill="#CBD5E1" />' +
+                '<path d="M0 0 H16 V16 H0 Z" fill="none" stroke="#94A3B8" stroke-width="0.9" />' +
+              '</pattern>' +
+              '<linearGradient id="ex2-topsoil-grad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#6B4F35" />' +
+                '<stop offset="100%" stop-color="#573E28" />' +
+              '</linearGradient>' +
+              '<pattern id="ex2-topsoil-tex" width="24" height="24" patternUnits="userSpaceOnUse">' +
+                '<rect width="24" height="24" fill="url(#ex2-topsoil-grad)" />' +
+                '<circle cx="5" cy="7" r="1.3" fill="#452F1C" opacity="0.65" />' +
+                '<circle cx="16" cy="5" r="1" fill="#856447" opacity="0.6" />' +
+                '<circle cx="11" cy="16" r="1.4" fill="#3E2A19" opacity="0.55" />' +
+                '<circle cx="20" cy="19" r="1" fill="#8C6B4D" opacity="0.55" />' +
+              '</pattern>' +
+              '<linearGradient id="ex2-sand-grad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#E6C98E" />' +
+                '<stop offset="100%" stop-color="#D4B06A" />' +
+              '</linearGradient>' +
+              '<pattern id="ex2-sand-tex" width="24" height="24" patternUnits="userSpaceOnUse">' +
+                '<rect width="24" height="24" fill="url(#ex2-sand-grad)" />' +
+                '<circle cx="6" cy="6" r="0.9" fill="#BC9652" opacity="0.65" />' +
+                '<circle cx="18" cy="9" r="0.8" fill="#F2DCAC" opacity="0.7" />' +
+                '<circle cx="10" cy="17" r="0.9" fill="#B68E45" opacity="0.6" />' +
+                '<circle cx="21" cy="21" r="0.8" fill="#F2DCAC" opacity="0.65" />' +
+              '</pattern>' +
+              '<linearGradient id="ex2-trench-bg" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#F5F2EB" />' +
+                '<stop offset="100%" stop-color="#E5DEC9" />' +
+              '</linearGradient>' +
+              '<linearGradient id="ex2-oil-sheen" x1="0" y1="0" x2="1" y2="0.4">' +
+                '<stop offset="0%" stop-color="#1E293B" />' +
+                '<stop offset="28%" stop-color="#0F4C5C" />' +
+                '<stop offset="52%" stop-color="#4C1D95" />' +
+                '<stop offset="76%" stop-color="#134E4A" />' +
+                '<stop offset="100%" stop-color="#1E293B" />' +
+              '</linearGradient>' +
+              '<filter id="ex2-shadow" x="-15%" y="-15%" width="130%" height="130%">' +
+                '<feDropShadow dx="0" dy="1" stdDeviation="1.3" flood-color="#0F172A" flood-opacity="0.22" />' +
+              '</filter>' +
+            '</defs>' +
+
+            /* Canvas background */
+            '<rect x="0" y="0" width="960" height="540" fill="#F8FAFC" />' +
+
+            /* Top Header Strip (y = 0..40) */
+            '<rect x="0" y="0" width="960" height="40" fill="#FFFFFF" />' +
+            '<line x1="0" y1="40" x2="960" y2="40" stroke="#E2E5EA" stroke-width="1" />' +
+
+            /* Horizontal Distance Axis Ticks (y = 58..62) */
+            '<line x1="92" y1="62" x2="772" y2="62" stroke="#64748B" stroke-width="1.2" />' +
+            '<line x1="92" y1="57" x2="92" y2="62" stroke="#64748B" stroke-width="1.3" />' +
+            '<line x1="262" y1="57" x2="262" y2="62" stroke="#64748B" stroke-width="1.3" />' +
+            '<line x1="432" y1="57" x2="432" y2="62" stroke="#64748B" stroke-width="1.3" />' +
+            '<line x1="602" y1="57" x2="602" y2="62" stroke="#64748B" stroke-width="1.3" />' +
+            '<line x1="772" y1="57" x2="772" y2="62" stroke="#64748B" stroke-width="1.3" />' +
+
+            /* UPPER STREET PLAN (x = 92..772, y = 62..144) */
+            '<rect x="92" y="62" width="128" height="82" fill="url(#ex2-asphalt)" />' +
+            '<line x1="212" y1="62" x2="212" y2="144" stroke="#E2E8F0" stroke-width="2" opacity="0.85" />' +
+            /* Concrete Trottoirband in plan view (x = 220..248) */
+            '<rect x="220" y="62" width="28" height="82" fill="#94A3B8" />' +
+            '<rect x="224" y="62" width="16" height="82" fill="#E2E8F0" opacity="0.65" />' +
+            '<line x1="220" y1="88" x2="248" y2="88" stroke="#64748B" stroke-width="1" />' +
+            '<line x1="220" y1="116" x2="248" y2="116" stroke="#64748B" stroke-width="1" />' +
+            /* Sidewalk paving tiles (x = 248..772) */
+            '<rect x="248" y="62" width="524" height="82" fill="url(#ex2-tiles)" />' +
+            '<rect x="92" y="62" width="680" height="82" fill="none" stroke="#64748B" stroke-width="1.2" />' +
+
+            /* Vertical dashed zone guide lines connecting plan & cross-section */
+            '<line x1="220" y1="144" x2="220" y2="236" stroke="#F59E0B" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.7" />' +
+            '<line x1="304" y1="144" x2="304" y2="236" stroke="#ED1A3B" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.7" />' +
+
+            /* TOGGLEABLE DIGITAL KLIC-KAART OVERLAY (display="none" when OFF) */
+            '<g id="layer-klic-overlay" display="none">' +
+              /* 1,50 m risicogebied (x = 220..772) */
+              '<rect x="220" y="62" width="552" height="82" fill="#F59E0B" fill-opacity="0.16" />' +
+              '<line x1="220" y1="62" x2="220" y2="144" stroke="#D97706" stroke-width="2" stroke-dasharray="5 3" />' +
+              /* 1,00 m proefsleufzone (x = 304..772) */
+              '<rect x="304" y="62" width="468" height="82" fill="#ED1A3B" fill-opacity="0.14" />' +
+              '<line x1="304" y1="62" x2="304" y2="144" stroke="#ED1A3B" stroke-width="2" stroke-dasharray="5 3" />' +
+              /* 4 IMKL utility lines aligned 1-to-1 with pipes below */
+              '<line x1="474" y1="62" x2="474" y2="144" stroke="#16A34A" stroke-width="4" />' +
+              '<line x1="474" y1="62" x2="474" y2="144" stroke="#F97316" stroke-width="1.8" stroke-dasharray="6 6" />' +
+              '<line x1="531" y1="62" x2="531" y2="144" stroke="#DC2626" stroke-width="4" />' +
+              '<line x1="616" y1="62" x2="616" y2="144" stroke="#854D0E" stroke-width="7" />' +
+              '<line x1="616" y1="62" x2="616" y2="144" stroke="#FACC15" stroke-width="4.5" />' +
+              '<line x1="719" y1="62" x2="719" y2="144" stroke="#2563EB" stroke-width="4" />' +
+              /* EV Gas Tag Pill T14 (inside KLIC overlay -> display:none when KLIC OFF) */
+              '<rect x="594" y="112" width="44" height="22" rx="6" fill="#FEF08A" stroke="#854D0E" stroke-width="1.5" />' +
+              '<text id="ex2-t14" x="616" y="128" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="800" fill="#713F12">EV</text>' +
+            '</g>' +
+
+            /* SURFACE SPRAY-MARK LAYER (shown once surfaceMarked === true) */
+            '<g id="layer-spray-marks" display="none">' +
+              '<line x1="308" y1="69" x2="768" y2="69" stroke="#EC4899" stroke-width="3.6" stroke-dasharray="14 6" stroke-linecap="round" />' +
+              '<line x1="308" y1="71" x2="768" y2="71" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="14 6" opacity="0.85" />' +
+              '<line x1="308" y1="137" x2="768" y2="137" stroke="#EC4899" stroke-width="3.6" stroke-dasharray="14 6" stroke-linecap="round" />' +
+              '<line x1="308" y1="139" x2="768" y2="139" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="14 6" opacity="0.85" />' +
+              '<path d="M312 69 L308 69 L308 82 M312 137 L308 137 L308 124 M764 69 L768 69 L768 82 M764 137 L768 137 L768 124" fill="none" stroke="#EC4899" stroke-width="3.2" stroke-linecap="round" />' +
+              '<circle cx="326" cy="67" r="1.4" fill="#EC4899" opacity="0.7" />' +
+              '<circle cx="486" cy="140" r="1.5" fill="#EC4899" opacity="0.7" />' +
+              '<circle cx="672" cy="68" r="1.3" fill="#EC4899" opacity="0.7" />' +
+            '</g>' +
+
+            /* Interactive Phase 1 Street Plan Zones (rendered ABOVE street plan) */
+            '<g data-testid="surface-free-zone" id="ex2-surface-free-zone" class="svg-interactive" role="button" tabindex="0" pointer-events="none" ' +
+              'aria-label="Rijbaan buiten 1,50 m risicogebied">' +
+              '<rect x="92" y="62" width="128" height="82" fill="transparent" pointer-events="all" />' +
+            '</g>' +
+            '<g data-testid="spray-target-zone" id="ex2-spray-target-zone" class="svg-interactive" role="button" tabindex="0" pointer-events="all" ' +
+              'aria-label="Markeer de 1,00 m proefsleufzone op het maaiveld">' +
+              '<rect id="ex2-spray-highlight" x="305" y="63" width="466" height="80" rx="4" fill="#EC4899" fill-opacity="0.06" stroke="#EC4899" stroke-width="2" stroke-dasharray="6 4" display="none" />' +
+              '<rect x="304" y="62" width="468" height="86" fill="transparent" pointer-events="all" />' +
+            '</g>' +
+
+            /* ZONE DIMENSION BRACKETS (y = 148..194, strictly outside pills T15/T16/T17) */
+            '<g id="layer-zone-brackets" display="none">' +
+              /* 1,00 m proefsleuf bracket */
+              '<line x1="304" y1="159" x2="452" y2="159" stroke="#C9122F" stroke-width="1.5" />' +
+              '<line x1="624" y1="159" x2="772" y2="159" stroke="#C9122F" stroke-width="1.5" />' +
+              '<line x1="304" y1="154" x2="304" y2="164" stroke="#C9122F" stroke-width="1.6" />' +
+              '<line x1="772" y1="154" x2="772" y2="164" stroke="#C9122F" stroke-width="1.6" />' +
+              /* 1,50 m risicogebied bracket */
+              '<line x1="220" y1="183" x2="226" y2="183" stroke="#B45309" stroke-width="1.5" />' +
+              '<line x1="412" y1="183" x2="772" y2="183" stroke="#B45309" stroke-width="1.5" />' +
+              '<line x1="220" y1="178" x2="220" y2="188" stroke="#B45309" stroke-width="1.6" />' +
+              '<line x1="772" y1="178" x2="772" y2="188" stroke="#B45309" stroke-width="1.6" />' +
+            '</g>' +
+
+            /* RIGHT PANEL TOP: GESCHEIDEN GRONDDEPOTS (x = 782..948, y = 42..194) */
+            '<rect x="782" y="42" width="166" height="152" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />' +
+            /* Top Depot: Teelaarde */
+            '<g id="ex2-depot-teelaarde-empty">' +
+              '<path d="M804 101 Q865 68 926 101 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 3" />' +
+            '</g>' +
+            '<g id="ex2-depot-teelaarde-full" display="none">' +
+              '<rect x="800" y="99" width="130" height="4" rx="1.5" fill="#94A3B8" />' +
+              '<path d="M804 100 Q865 62 926 100 Z" fill="url(#ex2-topsoil-tex)" stroke="#452F1C" stroke-width="1.3" />' +
+            '</g>' +
+            /* Bottom Depot: Schoon zand */
+            '<g id="ex2-depot-zand-empty">' +
+              '<path d="M804 165 Q865 133 926 165 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 3" />' +
+            '</g>' +
+            '<g id="ex2-depot-zand-full" display="none">' +
+              '<rect x="800" y="163" width="130" height="4" rx="1.5" fill="#94A3B8" />' +
+              '<path d="M804 164 Q865 127 926 164 Z" fill="url(#ex2-sand-tex)" stroke="#A17C38" stroke-width="1.3" />' +
+            '</g>' +
+
+            /* RIGHT PANEL MID: KLIC-LEGENDA CARD (x = 782..948, y = 202..354) */
+            '<rect x="782" y="202" width="166" height="152" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />' +
+            '<line x1="790" y1="229" x2="940" y2="229" stroke="#E2E5EA" stroke-width="1" />' +
+            /* Legend color swatches */
+            '<circle cx="801" cy="251" r="6" fill="#16A34A" stroke="#F97316" stroke-width="2" />' +
+            '<circle cx="801" cy="279" r="6" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.2" />' +
+            '<circle cx="801" cy="307" r="6" fill="#FACC15" stroke="#854D0E" stroke-width="1.6" />' +
+            '<circle cx="801" cy="335" r="6" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.2" />' +
+
+            /* SOIL CROSS-SECTION BACKDROP (x = 92..772, y = 236..502) */
+            '<rect x="92" y="236" width="680" height="266" fill="url(#ex2-trench-bg)" />' +
+            /* Static concrete curb + steunrug column (x = 220..304) */
+            '<g>' +
+              '<rect x="220" y="236" width="84" height="57" fill="url(#ex2-topsoil-tex)" />' +
+              '<rect x="220" y="293" width="84" height="209" fill="url(#ex2-sand-tex)" />' +
+              /* Concrete curb block + steunrug haunch */
+              '<rect x="222" y="229" width="24" height="34" rx="2" fill="#CBD5E1" stroke="#64748B" stroke-width="1.2" />' +
+              '<polygon points="246,242 268,256 268,263 246,263" fill="#94A3B8" stroke="#64748B" stroke-width="1" />' +
+              /* Sidewalk pavers profile */
+              '<rect x="246" y="230" width="58" height="10" fill="#CBD5E1" stroke="#64748B" stroke-width="1" />' +
+            '</g>' +
+
+            /* RECESSED EXCAVATED TRENCH WALLS & VERTICAL SEPARATORS */
+            '<line x1="220" y1="236" x2="220" y2="502" stroke="#94A3B8" stroke-width="1.2" />' +
+            '<line x1="304" y1="236" x2="304" y2="502" stroke="#94A3B8" stroke-width="1.2" />' +
+            '<line x1="562" y1="236" x2="562" y2="502" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 4" />' +
+            '<line x1="667" y1="236" x2="667" y2="502" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 4" />' +
+
+            /* LIVE DEPTH SIGHTING LINE (Phase 3, dashed red from depth axis to selected utility) */
+            '<g id="depth-sighting-line" display="none">' +
+              '<line id="ex2-sight-h" x1="86" y1="331" x2="474" y2="331" stroke="#ED1A3B" stroke-width="1.8" stroke-dasharray="5 3" />' +
+              '<circle id="ex2-sight-dot" cx="88" cy="331" r="4" fill="#ED1A3B" stroke="#FFFFFF" stroke-width="1.2" />' +
+            '</g>' +
+
+            /* EXPOSED UTILITIES (visible once their vak is excavated; interactive in Phase 3) */
+            /* 1. Telecom (474, 331, -0,50 m) in Vak B */
+            '<g id="ex2-util-telecom" display="none">' +
+              '<g data-util-key="telecom" class="svg-interactive" role="button" tabindex="0" pointer-events="none" aria-label="Label Kabel 1 (Telecom) selecteren">' +
+                '<polyline points="460,268 474,268 474,319" fill="none" stroke="#16A34A" stroke-width="1.6" stroke-dasharray="3 2" />' +
+                '<rect id="ex2-p35" x="310" y="256" width="150" height="24" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.4" />' +
+                '<text id="ex2-t35" x="385" y="273" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="600" fill="#1B1918">Kabel 1 (?)</text>' +
+                '<rect x="310" y="244" width="150" height="48" fill="transparent" pointer-events="all" />' +
+              '</g>' +
+              '<g data-testid="utility-telecom" data-util-key="telecom" class="svg-interactive" role="button" tabindex="0" pointer-events="none" ' +
+                'aria-label="Kabel 1 in Vak B (groen/oranje) selecteren voor maatschets">' +
+                '<g filter="url(#ex2-shadow)">' +
+                  '<rect x="456" y="322" width="36" height="18" rx="6" fill="#16A34A" stroke="#14532D" stroke-width="1.2" />' +
+                  '<line x1="462" y1="322" x2="462" y2="340" stroke="#15803D" stroke-width="1.2" />' +
+                  '<line x1="486" y1="322" x2="486" y2="340" stroke="#15803D" stroke-width="1.2" />' +
+                  '<circle cx="474" cy="331" r="10.5" fill="#16A34A" stroke="#14532D" stroke-width="1.4" />' +
+                  '<circle cx="474" cy="331" r="6.5" fill="#F97316" />' +
+                  '<circle cx="474" cy="331" r="3" fill="#1B1918" />' +
+                '</g>' +
+                '<circle id="ex2-ring-telecom" cx="474" cy="331" r="16" fill="none" stroke="#ED1A3B" stroke-width="2.4" display="none" />' +
+                '<rect x="448" y="305" width="52" height="52" fill="transparent" pointer-events="all" />' +
+              '</g>' +
+            '</g>' +
+
+            /* 2. Elektriciteit (531, 350, -0,60 m) in Vak B */
+            '<g id="ex2-util-elektra" display="none">' +
+              '<g data-util-key="elektra" class="svg-interactive" role="button" tabindex="0" pointer-events="none" aria-label="Label Kabel 2 (Elektriciteit) selecteren">' +
+                '<polyline points="456,378 531,378 531,363" fill="none" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="3 2" />' +
+                '<rect id="ex2-p36" x="310" y="366" width="146" height="24" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.4" />' +
+                '<text id="ex2-t36" x="383" y="383" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="600" fill="#1B1918">Kabel 2 (?)</text>' +
+                '<rect x="310" y="354" width="146" height="48" fill="transparent" pointer-events="all" />' +
+              '</g>' +
+              '<g data-testid="utility-elektra" data-util-key="elektra" class="svg-interactive" role="button" tabindex="0" pointer-events="none" ' +
+                'aria-label="Kabel 2 in Vak B (rood) selecteren voor maatschets">' +
+                '<g filter="url(#ex2-shadow)">' +
+                  '<rect x="513" y="340" width="36" height="20" rx="6" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.2" />' +
+                  '<circle cx="531" cy="350" r="11" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.4" />' +
+                  '<circle cx="531" cy="350" r="7.5" fill="#1B1918" />' +
+                  '<circle cx="528.5" cy="348" r="2" fill="#D97706" />' +
+                  '<circle cx="533.5" cy="348" r="2" fill="#D97706" />' +
+                  '<circle cx="531" cy="353" r="2" fill="#D97706" />' +
+                '</g>' +
+                '<circle id="ex2-ring-elektra" cx="531" cy="350" r="16.5" fill="none" stroke="#ED1A3B" stroke-width="2.4" display="none" />' +
+                '<rect x="505" y="324" width="52" height="52" fill="transparent" pointer-events="all" />' +
+              '</g>' +
+            '</g>' +
+
+            /* 3. Gas EV (616, 388, -0,80 m) in Vak C */
+            '<g id="ex2-util-gas" display="none">' +
+              '<g data-util-key="gas" class="svg-interactive" role="button" tabindex="0" pointer-events="none" aria-label="Label Leiding 3 (Gas EV) selecteren">' +
+                '<line x1="630" y1="388" x2="787" y2="388" stroke="#B45309" stroke-width="1.6" stroke-dasharray="3 2" />' +
+                '<rect id="ex2-p42" x="787" y="376" width="156" height="24" rx="6" fill="#FFFFFF" stroke="#CA8A04" stroke-width="1.4" />' +
+                '<text id="ex2-t42" x="865" y="393" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="600" fill="#1B1918">Leiding 3 (?)</text>' +
+                '<rect x="787" y="366" width="156" height="44" fill="transparent" pointer-events="all" />' +
+              '</g>' +
+              '<g data-testid="utility-gas" data-util-key="gas" class="svg-interactive" role="button" tabindex="0" pointer-events="none" ' +
+                'aria-label="Leiding 3 in Vak C (geel EV) selecteren voor maatschets">' +
+                '<g filter="url(#ex2-shadow)">' +
+                  '<rect x="594" y="375" width="44" height="26" rx="8" fill="#FACC15" stroke="#854D0E" stroke-width="1.5" />' +
+                  '<circle cx="616" cy="388" r="13" fill="#FACC15" stroke="#854D0E" stroke-width="1.8" />' +
+                  '<circle cx="616" cy="388" r="8.2" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.2" />' +
+                  '<circle cx="616" cy="388" r="4.5" fill="#713F12" />' +
+                '</g>' +
+                '<circle id="ex2-ring-gas" cx="616" cy="388" r="18.5" fill="none" stroke="#ED1A3B" stroke-width="2.4" display="none" />' +
+                '<rect x="586" y="358" width="60" height="60" fill="transparent" pointer-events="all" />' +
+              '</g>' +
+            '</g>' +
+
+            /* 4. Drinkwater (719, 426, -1,00 m) in Vak D */
+            '<g id="ex2-util-water" display="none">' +
+              '<g data-util-key="water" class="svg-interactive" role="button" tabindex="0" pointer-events="none" aria-label="Label Leiding 4 (Drinkwater) selecteren">' +
+                '<line x1="733" y1="426" x2="787" y2="426" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="3 2" />' +
+                '<rect id="ex2-p43" x="787" y="418" width="156" height="24" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4" />' +
+                '<text id="ex2-t43" x="865" y="435" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="600" fill="#1B1918">Leiding 4 (?)</text>' +
+                '<rect x="787" y="410" width="156" height="44" fill="transparent" pointer-events="all" />' +
+              '</g>' +
+              '<g data-testid="utility-water" data-util-key="water" class="svg-interactive" role="button" tabindex="0" pointer-events="none" ' +
+                'aria-label="Leiding 4 in Vak D (blauw) selecteren voor maatschets">' +
+                '<g filter="url(#ex2-shadow)">' +
+                  '<rect x="697" y="413" width="44" height="26" rx="8" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.5" />' +
+                  '<circle cx="719" cy="426" r="13" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.8" />' +
+                  '<path d="M711 420 A10 10 0 0 1 726 419" fill="none" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" />' +
+                  '<circle cx="719" cy="426" r="7" fill="#1E40AF" />' +
+                '</g>' +
+                '<circle id="ex2-ring-water" cx="719" cy="426" r="18.5" fill="none" stroke="#ED1A3B" stroke-width="2.4" display="none" />' +
+                '<rect x="689" y="396" width="60" height="60" fill="transparent" pointer-events="all" />' +
+              '</g>' +
+            '</g>' +
+
+            /* EXCAVATED VAK A STATUS PILL (T34_done, visible only after Vak A excavated) */
+            '<g id="ex2-vakA-done" display="none">' +
+              '<rect x="98" y="324" width="116" height="24" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4" />' +
+              '<text id="ex2-t34-done" x="156" y="340" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#065F46">Machinaal &#10003;</text>' +
+            '</g>' +
+
+            /* UNEXCAVATED SOIL COLUMNS (peel away individually when excavated) */
+            /* Vak A (x = 92..220) */
+            '<g data-testid="soil-vak-A" id="ex2-soil-A" data-vak="A" class="svg-interactive" role="button" tabindex="0" pointer-events="all" ' +
+              'aria-label="Grondvak A: buiten 1,50 m risicogebied">' +
+              '<rect x="92" y="236" width="128" height="57" fill="url(#ex2-topsoil-tex)" />' +
+              '<rect x="92" y="236" width="128" height="6" fill="#4E773B" opacity="0.7" />' +
+              '<rect x="92" y="293" width="128" height="209" fill="url(#ex2-sand-tex)" />' +
+              '<line x1="92" y1="293" x2="220" y2="293" stroke="#452F1C" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.6" />' +
+              '<rect x="107" y="254" width="98" height="22" rx="6" fill="#FFFFFF" fill-opacity="0.94" stroke="#CBD5E1" stroke-width="1" />' +
+              '<text id="ex2-t34-a" x="156" y="270" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="600" fill="#1B1918">Teelaarde</text>' +
+              '<rect x="98" y="399" width="116" height="22" rx="6" fill="#FFFFFF" fill-opacity="0.94" stroke="#CBD5E1" stroke-width="1" />' +
+              '<text id="ex2-t34-b" x="156" y="415" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="600" fill="#1B1918">Schoon zand</text>' +
+              '<rect data-vak-border="A" x="93" y="237" width="126" height="264" fill="transparent" stroke="#1B1918" stroke-opacity="0.2" stroke-width="1.5" pointer-events="all" />' +
+            '</g>' +
+
+            /* Vak B (x = 304..562) */
+            '<g data-testid="soil-vak-B" id="ex2-soil-B" data-vak="B" class="svg-interactive" role="button" tabindex="0" pointer-events="all" ' +
+              'aria-label="Grondvak B: binnen 1,00 m proefsleufzone">' +
+              '<rect x="304" y="236" width="258" height="57" fill="url(#ex2-topsoil-tex)" />' +
+              '<rect x="304" y="230" width="258" height="10" fill="#CBD5E1" stroke="#64748B" stroke-width="0.9" />' +
+              '<rect x="304" y="293" width="258" height="209" fill="url(#ex2-sand-tex)" />' +
+              '<line x1="304" y1="293" x2="562" y2="293" stroke="#452F1C" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.6" />' +
+              '<rect data-vak-border="B" x="305" y="237" width="256" height="264" fill="transparent" stroke="#1B1918" stroke-opacity="0.2" stroke-width="1.5" pointer-events="all" />' +
+            '</g>' +
+
+            /* Vak C (x = 562..667) */
+            '<g data-testid="soil-vak-C" id="ex2-soil-C" data-vak="C" class="svg-interactive" role="button" tabindex="0" pointer-events="all" ' +
+              'aria-label="Grondvak C: binnen 1,00 m proefsleufzone">' +
+              '<rect x="562" y="236" width="105" height="57" fill="url(#ex2-topsoil-tex)" />' +
+              '<rect x="562" y="230" width="105" height="10" fill="#CBD5E1" stroke="#64748B" stroke-width="0.9" />' +
+              '<rect x="562" y="293" width="105" height="209" fill="url(#ex2-sand-tex)" />' +
+              '<line x1="562" y1="293" x2="667" y2="293" stroke="#452F1C" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.6" />' +
+              '<rect data-vak-border="C" x="563" y="237" width="103" height="264" fill="transparent" stroke="#1B1918" stroke-opacity="0.2" stroke-width="1.5" pointer-events="all" />' +
+            '</g>' +
+
+            /* Vak D (x = 667..772) */
+            '<g data-testid="soil-vak-D" id="ex2-soil-D" data-vak="D" class="svg-interactive" role="button" tabindex="0" pointer-events="all" ' +
+              'aria-label="Grondvak D: binnen 1,00 m proefsleufzone">' +
+              '<rect x="667" y="236" width="105" height="57" fill="url(#ex2-topsoil-tex)" />' +
+              '<rect x="667" y="230" width="105" height="10" fill="#CBD5E1" stroke="#64748B" stroke-width="0.9" />' +
+              '<rect x="667" y="293" width="105" height="209" fill="url(#ex2-sand-tex)" />' +
+              '<line x1="667" y1="293" x2="772" y2="293" stroke="#452F1C" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.6" />' +
+              '<rect data-vak-border="D" x="668" y="237" width="103" height="264" fill="transparent" stroke="#1B1918" stroke-opacity="0.2" stroke-width="1.5" pointer-events="all" />' +
+            '</g>' +
+
+            /* PHASE 4 REVEAL: UNMAPPED BLACK CABLE AT (496, 452) (-1,14 m) */
+            '<g id="layer-unmapped-cable" display="none">' +
+              '<polyline points="468,484 496,484 496,464" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="3 2" />' +
+              '<rect id="ex2-p37" x="310" y="472" width="158" height="24" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5" />' +
+              '<text id="ex2-t37" x="389" y="489" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#991B1B">Onbekende kabel!</text>' +
+              '<g data-testid="incident-unmapped-cable" class="svg-interactive" role="button" tabindex="0" pointer-events="none" ' +
+                'aria-label="Onverwachte niet-ingetekende zwarte kabel inspecteren">' +
+                '<circle cx="496" cy="452" r="17" fill="#FEF2F2" fill-opacity="0.35" stroke="#DC2626" stroke-width="2" stroke-dasharray="4 3" />' +
+                '<circle cx="496" cy="452" r="11" fill="#1B1918" stroke="#000000" stroke-width="1.4" />' +
+                '<circle cx="496" cy="452" r="7.5" fill="none" stroke="#52525B" stroke-width="1.5" />' +
+                '<circle cx="493.5" cy="450" r="1.8" fill="#D97706" />' +
+                '<circle cx="498.5" cy="450" r="1.8" fill="#D97706" />' +
+                '<circle cx="496" cy="454.5" r="1.8" fill="#D97706" />' +
+                '<rect x="470" y="426" width="52" height="52" fill="transparent" pointer-events="all" />' +
+              '</g>' +
+            '</g>' +
+
+            /* PHASE 5 REVEAL: CONTAMINATED SUBSOIL OIL SHEEN & ODOR VAPORS (CROW 400) */
+            '<g id="layer-contaminated-soil" display="none">' +
+              '<line x1="710" y1="482" x2="787" y2="482" stroke="#B45309" stroke-width="1.8" stroke-dasharray="3 2" />' +
+              '<rect id="ex2-p44" x="787" y="470" width="156" height="24" rx="6" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5" />' +
+              '<text id="ex2-t44" x="865" y="487" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#92400E">CROW 400: Olie!</text>' +
+              '<g data-testid="incident-oil-soil" class="svg-interactive" role="button" tabindex="0" pointer-events="none" ' +
+                'aria-label="Verdachte oliefilm en verkleurde grond inspecteren">' +
+                '<ellipse cx="642" cy="482" rx="68" ry="18" fill="url(#ex2-oil-sheen)" opacity="0.9" stroke="#1E293B" stroke-width="1.2" />' +
+                '<path d="M594 480 Q622 470 650 480 T692 478" fill="none" stroke="#22D3EE" stroke-width="2" opacity="0.72" />' +
+                '<path d="M604 488 Q634 480 666 488 T696 486" fill="none" stroke="#A78BFA" stroke-width="1.6" opacity="0.65" />' +
+                '<path d="M614 462 Q610 455 615 449 M642 460 Q638 453 643 446 M668 462 Q664 455 669 449" fill="none" stroke="#0F766E" stroke-width="1.6" stroke-linecap="round" opacity="0.82" />' +
+                '<rect x="574" y="456" width="136" height="48" fill="transparent" pointer-events="all" />' +
+              '</g>' +
+            '</g>' +
+
+            /* Outer border of cross-section box + left vertical ruler line */
+            '<g pointer-events="none">' +
+              '<rect x="92" y="236" width="680" height="266" fill="none" stroke="#475569" stroke-width="1.3" />' +
+              '<line x1="92" y1="236" x2="92" y2="502" stroke="#475569" stroke-width="1.5" />' +
+              subTicks +
+            '</g>' +
+
+            /* ALL STATIC & STATUS SVG <text> LABELS (exact mathematically proven coordinates) */
+            '<g pointer-events="none" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="600">' +
+              /* Top Header T01..T04 */
+              '<text id="ex2-t01" x="16" y="29" text-anchor="start" font-weight="700" fill="#1B1918">Straatplan &amp; KLIC-kaart</text>' +
+              '<rect id="ex2-p02" x="410" y="12" width="156" height="24" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" />' +
+              '<text id="ex2-t02" x="488" y="29" text-anchor="middle" fill="#475569">KLIC-kaart: UIT</text>' +
+              '<rect id="ex2-p03" x="582" y="12" width="160" height="24" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.2" />' +
+              '<text id="ex2-t03" x="662" y="29" text-anchor="middle" fill="#991B1B">EV Gas: Check!</text>' +
+              '<text id="ex2-t04" x="942" y="29" text-anchor="end" font-weight="700" fill="#57534E">B1-K1-W4</text>' +
+
+              /* Distance Axis T05..T11 */
+              '<text id="ex2-t05" x="92" y="54" text-anchor="start" fill="#475569">0 m</text>' +
+              '<text id="ex2-t06" x="262" y="54" text-anchor="middle" fill="#475569">1 m</text>' +
+              '<text id="ex2-t07" x="432" y="54" text-anchor="middle" fill="#475569">2 m</text>' +
+              '<text id="ex2-t08" x="602" y="54" text-anchor="middle" fill="#475569">3 m</text>' +
+              '<text id="ex2-t09" x="772" y="54" text-anchor="end" fill="#475569">4 m</text>' +
+              '<text id="ex2-t10" x="80" y="54" text-anchor="end" fill="#57534E">Afstand</text>' +
+              '<text id="ex2-t11" x="84" y="108" text-anchor="end" fill="#57534E">Maaiveld</text>' +
+
+              /* Plan Pills T12, T13 */
+              '<rect x="114" y="74" width="84" height="22" rx="6" fill="#FFFFFF" fill-opacity="0.94" stroke="#CBD5E1" stroke-width="1" />' +
+              '<text id="ex2-t12" x="156" y="90" text-anchor="middle" fill="#1B1918">Rijbaan</text>' +
+              '<rect id="ex2-p13" x="314" y="74" width="148" height="22" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#CBD5E1" stroke-width="1.2" />' +
+              '<text id="ex2-t13" x="388" y="90" text-anchor="middle" fill="#1B1918">Markeer 1,00 m</text>' +
+
+              /* Zone Pills T15, T16 (shown when KLIC ON or Marked) & T17 (always) */
+              '<g id="ex2-pill-proefsleuf" display="none">' +
+                '<rect x="455" y="148" width="166" height="22" rx="6" fill="#FDF2F4" stroke="#ED1A3B" stroke-width="1.2" />' +
+                '<text id="ex2-t15" x="538" y="164" text-anchor="middle" fill="#9F1239">1,00 m proefsleuf</text>' +
+              '</g>' +
+              '<g id="ex2-pill-risico" display="none">' +
+                '<rect x="228" y="172" width="182" height="22" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2" />' +
+                '<text id="ex2-t16" x="319" y="188" text-anchor="middle" fill="#92400E">1,50 m risicogebied</text>' +
+              '</g>' +
+              '<rect x="92" y="160" width="128" height="22" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2" />' +
+              '<text id="ex2-t17" x="156" y="176" text-anchor="middle" fill="#065F46">&gt; 1,50 m vrij</text>' +
+
+              /* Gronddepots T18..T20 */
+              '<text id="ex2-t18" x="865" y="58" text-anchor="middle" font-weight="700" fill="#1B1918">Gronddepots</text>' +
+              '<rect id="ex2-p19" x="796" y="104" width="138" height="22" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />' +
+              '<text id="ex2-t19" x="865" y="120" text-anchor="middle" fill="#57534E">Teelaarde</text>' +
+              '<rect id="ex2-p20" x="792" y="168" width="146" height="22" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />' +
+              '<text id="ex2-t20" x="865" y="184" text-anchor="middle" fill="#57534E">Schoon zand</text>' +
+
+              /* Cross-section Column Headers T21..T26 */
+              '<text id="ex2-t21" x="50" y="216" text-anchor="middle" fill="#57534E">Diepte</text>' +
+              '<rect id="ex2-p22" x="122" y="203" width="68" height="22" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />' +
+              '<text id="ex2-t22" x="156" y="219" text-anchor="middle" fill="#1B1918">Vak A</text>' +
+              '<rect x="232" y="203" width="60" height="22" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1" />' +
+              '<text id="ex2-t22b" x="262" y="219" text-anchor="middle" fill="#475569">Band</text>' +
+              '<rect id="ex2-p23" x="399" y="203" width="68" height="22" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />' +
+              '<text id="ex2-t23" x="433" y="219" text-anchor="middle" fill="#1B1918">Vak B</text>' +
+              '<rect id="ex2-p24" x="580" y="203" width="68" height="22" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />' +
+              '<text id="ex2-t24" x="614" y="219" text-anchor="middle" fill="#1B1918">Vak C</text>' +
+              '<rect id="ex2-p25" x="685" y="203" width="68" height="22" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />' +
+              '<text id="ex2-t25" x="719" y="219" text-anchor="middle" fill="#1B1918">Vak D</text>' +
+              '<text id="ex2-t26" x="865" y="219" text-anchor="middle" font-weight="700" fill="#1B1918">KLIC-legenda</text>' +
+
+              /* Depth Ruler Labels T27..T33 */
+              depthRulerSvg +
+
+              /* Legend Text Rows T38..T41 */
+              '<text id="ex2-t38" x="816" y="256" text-anchor="start" fill="#1B1918">Telecom</text>' +
+              '<text id="ex2-t39" x="816" y="284" text-anchor="start" fill="#1B1918">Elektriciteit</text>' +
+              '<text id="ex2-t40" x="816" y="312" text-anchor="start" fill="#1B1918">Gas (EV)</text>' +
+              '<text id="ex2-t41" x="816" y="340" text-anchor="start" fill="#1B1918">Drinkwater</text>' +
+
+              /* Footer Scale Caption T45 */
+              '<text id="ex2-t45" x="432" y="521" text-anchor="middle" fill="#57534E">Diepte in m -mv &#8226; WIBON / CROW 500</text>' +
+            '</g>' +
+          '</svg>'
+        );
+      }
+
+      window.GWWExercises[2] = {
+        id: 2,
+        slug: 'oefening-2-klic-proefsleuf',
+        title: 'KLIC-melding lezen & proefsleuf graven',
+        level: 'Basis+',
+        kdCodes: ['B1-K1-W4'],
+        kdTitles: ['Verricht voorbereidende werkzaamheden'],
+        glossary: GLOSSARY,
+        mount: function (containerEl, opts) {
+          var options = opts || {};
+          var Core = window.GWWCore;
+          var SoundFX = Core.SoundFX;
+          var timers = Core.createTimerRegistry();
+
+          var shell = Core.renderExerciseShell(containerEl, {
+            id: this.id,
+            title: this.title,
+            level: this.level,
+            kdCodes: this.kdCodes,
+            glossary: this.glossary,
+            standalone: Boolean(options.standalone)
+          });
+
+          shell.svgStageEl.innerHTML = buildWorkplaceSvgMarkup();
+          var svgEl = shell.svgStageEl.querySelector('[data-testid="exercise-svg"]');
+          var state = createInitialState();
+          var shakeTimerId = null;
+
+          function shakeSvg() {
+            if (shakeTimerId !== null) {
+              window.clearTimeout(shakeTimerId);
+              shakeTimerId = null;
+            }
+            svgEl.classList.remove('wp-shake');
+            void svgEl.offsetWidth;
+            svgEl.classList.add('wp-shake');
+            shakeTimerId = timers.setTimeout(function () {
+              shakeTimerId = null;
+              svgEl.classList.remove('wp-shake');
+            }, 350);
+          }
+
+          function recordError(title, body) {
+            state.errorCount += 1;
+            shell.setErrorCount(state.errorCount);
+            SoundFX.error();
+            shakeSvg();
+            shell.setFeedback('error', title, body, { shake: true });
+          }
+
+          function countExcavated() {
+            return ['A', 'B', 'C', 'D'].filter(function (v) { return state.excavated[v]; }).length;
+          }
+
+          function countIdentified() {
+            return UTILITY_ORDER.filter(function (k) { return state.identified[k]; }).length;
+          }
+
+          function setVisible(selector, visible) {
+            var el = svgEl.querySelector(selector);
+            if (el) el.setAttribute('display', visible ? 'inline' : 'none');
+          }
+
+          function setInteractive(el, active) {
+            if (!el) return;
+            el.setAttribute('pointer-events', active ? 'all' : 'none');
+            el.setAttribute('tabindex', '0');
+            el.setAttribute('aria-disabled', active ? 'false' : 'true');
+            el.style.cursor = active ? 'pointer' : 'default';
+            if (!active && document.activeElement === el && typeof el.blur === 'function') {
+              el.blur();
+            }
+          }
+
+          function setPillStyle(pillId, textId, label, tone) {
+            var p = svgEl.querySelector('#' + pillId);
+            var t = svgEl.querySelector('#' + textId);
+            if (!p || !t) return;
+            t.textContent = label;
+            if (tone === 'success') {
+              p.setAttribute('fill', '#ECFDF5');
+              p.setAttribute('stroke', '#10B981');
+              t.setAttribute('fill', '#065F46');
+            } else if (tone === 'danger') {
+              p.setAttribute('fill', '#FEF2F2');
+              p.setAttribute('stroke', '#DC2626');
+              t.setAttribute('fill', '#991B1B');
+            } else if (tone === 'warning') {
+              p.setAttribute('fill', '#FFFBEB');
+              p.setAttribute('stroke', '#B45309');
+              t.setAttribute('fill', '#92400E');
+            } else if (tone === 'active') {
+              p.setAttribute('fill', '#FDF2F4');
+              p.setAttribute('stroke', '#ED1A3B');
+              t.setAttribute('fill', '#9F1239');
+            } else {
+              p.setAttribute('fill', '#FFFFFF');
+              p.setAttribute('stroke', '#CBD5E1');
+              t.setAttribute('fill', '#1B1918');
+            }
+          }
+
+          function renderAboveSvgBar() {
+            var phaseLabels = {
+              1: 'Fase 1 van 5: KLIC, EV & Maaiveld',
+              2: 'Fase 2 van 5: Graafmethode & Gescheiden ontgraven',
+              3: 'Fase 3 van 5: Identificeren & Maatschets',
+              4: 'Fase 4 van 5: Onverwachte kabel (CROW 500)',
+              5: state.completed ? 'Afgerond: B1-K1-W4 compleet' : 'Fase 5 van 5: Verdachte grond (CROW 400)'
+            };
+
+            var klicBtn = shell.aboveSvgEl.querySelector('[data-testid="btn-toggle-klic"]');
+            if (!klicBtn) {
+              var mapIcon = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="2.5 5 7.5 3 12.5 5 17.5 3 17.5 15 12.5 17 7.5 15 2.5 17"/><line x1="7.5" y1="3" x2="7.5" y2="15"/><line x1="12.5" y1="5" x2="12.5" y2="17"/></svg>';
+              shell.aboveSvgEl.innerHTML =
+                '<div class="flex flex-wrap items-center justify-between gap-2 px-0.5">' +
+                  '<button type="button" data-testid="btn-toggle-klic" aria-pressed="false" ' +
+                    'class="tap-target wp-btn-secondary px-3.5 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center gap-2">' +
+                    mapIcon + '<span data-slot="klic-btn-label">KLIC-kaart tonen</span>' +
+                  '</button>' +
+                  '<div class="flex items-center gap-2.5">' +
+                    '<span data-slot="phase-bar-label" class="text-xs sm:text-sm font-bold text-[#1B1918]"></span>' +
+                    '<div data-slot="phase-bar-dots" class="hidden sm:inline-flex items-center gap-1" aria-hidden="true"></div>' +
+                  '</div>' +
+                '</div>';
+              klicBtn = shell.aboveSvgEl.querySelector('[data-testid="btn-toggle-klic"]');
+              klicBtn.addEventListener('click', toggleKlicOverlay);
+            }
+
+            klicBtn.setAttribute('aria-pressed', state.klicVisible ? 'true' : 'false');
+            klicBtn.classList.toggle('wp-btn-primary', state.klicVisible);
+            klicBtn.classList.toggle('wp-btn-secondary', !state.klicVisible);
+            var klicLabelEl = shell.aboveSvgEl.querySelector('[data-slot="klic-btn-label"]');
+            if (klicLabelEl) {
+              klicLabelEl.textContent = state.klicVisible ? 'KLIC-kaart verbergen' : 'KLIC-kaart tonen';
+            }
+
+            var phaseLabelEl = shell.aboveSvgEl.querySelector('[data-slot="phase-bar-label"]');
+            if (phaseLabelEl) {
+              phaseLabelEl.textContent = phaseLabels[state.phase];
+            }
+
+            var dotsEl = shell.aboveSvgEl.querySelector('[data-slot="phase-bar-dots"]');
+            if (dotsEl) {
+              dotsEl.innerHTML = [1, 2, 3, 4, 5].map(function (n) {
+                var cls = (state.completed || state.phase > n)
+                  ? 'bg-[#15803D]'
+                  : state.phase === n
+                    ? 'bg-[#ED1A3B]'
+                    : 'bg-[#E2E5EA]';
+                return '<span class="h-1.5 w-5 rounded-full ' + cls + '" aria-hidden="true"></span>';
+              }).join('');
+            }
+          }
+
+          function renderSvg() {
+            /* KLIC overlay + Zone dimension pills */
+            setVisible('#layer-klic-overlay', state.klicVisible);
+            var showZones = state.klicVisible || state.surfaceMarked;
+            setVisible('#layer-zone-brackets', showZones);
+            setVisible('#ex2-pill-proefsleuf', showZones);
+            setVisible('#ex2-pill-risico', showZones);
+
+            setPillStyle('ex2-p02', 'ex2-t02', state.klicVisible ? 'KLIC-kaart: AAN' : 'KLIC-kaart: UIT', state.klicVisible ? 'active' : 'neutral');
+            setPillStyle('ex2-p03', 'ex2-t03', state.evConfirmed ? 'EV Gas: Akkoord' : 'EV Gas: Check!', state.evConfirmed ? 'success' : 'danger');
+
+            /* Surface spray marks & Phase 1 hit zones */
+            setVisible('#layer-spray-marks', state.surfaceMarked);
+            setVisible('#ex2-spray-highlight', state.phase === 1 && state.klicInspected && state.evConfirmed && !state.surfaceMarked);
+            setPillStyle('ex2-p13', 'ex2-t13', state.surfaceMarked ? 'Gemarkeerd \u2713' : 'Markeer 1,00 m', state.surfaceMarked ? 'success' : (state.evConfirmed ? 'active' : 'neutral'));
+
+            setInteractive(svgEl.querySelector('#ex2-spray-target-zone'), state.phase === 1 && !state.surfaceMarked);
+            setInteractive(svgEl.querySelector('#ex2-surface-free-zone'), state.phase === 1 && state.evConfirmed && !state.surfaceMarked);
+
+            /* Gronddepots (filled when Vak A excavated) */
+            setVisible('#ex2-depot-teelaarde-empty', !state.excavated.A);
+            setVisible('#ex2-depot-teelaarde-full', state.excavated.A);
+            setVisible('#ex2-depot-zand-empty', !state.excavated.A);
+            setVisible('#ex2-depot-zand-full', state.excavated.A);
+            setPillStyle('ex2-p19', 'ex2-t19', state.excavated.A ? 'Teelaarde \u2713' : 'Teelaarde', state.excavated.A ? 'success' : 'neutral');
+            setPillStyle('ex2-p20', 'ex2-t20', state.excavated.A ? 'Schoon zand \u2713' : 'Schoon zand', state.excavated.A ? 'success' : 'neutral');
+
+            /* Soil columns Vak A..D */
+            ['A', 'B', 'C', 'D'].forEach(function (v) {
+              var col = svgEl.querySelector('#ex2-soil-' + v);
+              var border = svgEl.querySelector('[data-vak-border="' + v + '"]');
+              var dug = state.excavated[v];
+              setVisible('#ex2-soil-' + v, !dug);
+              setInteractive(col, !dug && (state.phase === 1 || state.phase === 2));
+              if (border) {
+                if (state.phase === 2 && state.selectedTool && !dug) {
+                  border.setAttribute('stroke', '#ED1A3B');
+                  border.setAttribute('stroke-opacity', '0.65');
+                  border.setAttribute('stroke-dasharray', '6 4');
+                } else {
+                  border.setAttribute('stroke', '#1B1918');
+                  border.setAttribute('stroke-opacity', '0.2');
+                  border.removeAttribute('stroke-dasharray');
+                }
+              }
+            });
+            setVisible('#ex2-vakA-done', state.excavated.A);
+
+            /* Column header pills Vak A..D */
+            setPillStyle('ex2-p22', 'ex2-t22', 'Vak A', state.excavated.A ? 'success' : 'neutral');
+            setPillStyle('ex2-p23', 'ex2-t23', 'Vak B', state.excavated.B ? 'success' : 'neutral');
+            setPillStyle('ex2-p24', 'ex2-t24', 'Vak C', state.excavated.C ? 'success' : 'neutral');
+            setPillStyle('ex2-p25', 'ex2-t25', 'Vak D', state.excavated.D ? 'success' : 'neutral');
+
+            /* Exposed Utilities (visibility, selection ring, verified label, Phase 3 clickability) */
+            UTILITY_ORDER.forEach(function (key) {
+              var u = UTILITIES[key];
+              var exposed = state.excavated[u.vak];
+              var done = state.identified[key];
+              var isSel = state.phase === 3 && state.activeUtility === key;
+              var g = svgEl.querySelector('#ex2-util-' + key);
+              setVisible('#ex2-util-' + key, exposed);
+              setVisible('#ex2-ring-' + key, exposed && isSel);
+              if (g) {
+                g.querySelectorAll('.svg-interactive').forEach(function (child) {
+                  setInteractive(child, exposed && state.phase === 3);
+                });
+              }
+
+              if (done) {
+                setPillStyle(u.pillId, u.textId, u.verifiedPill, 'success');
+              } else if (isSel) {
+                setPillStyle(u.pillId, u.textId, u.mysteryLabel, 'active');
+              } else {
+                setPillStyle(u.pillId, u.textId, u.mysteryLabel, 'neutral');
+              }
+            });
+
+            /* Live Depth Sighting Line in Phase 3 */
+            if (state.phase === 3 && state.activeUtility && UTILITIES[state.activeUtility]) {
+              var au = UTILITIES[state.activeUtility];
+              setVisible('#depth-sighting-line', true);
+              var lineEl = svgEl.querySelector('#ex2-sight-h');
+              var dotEl = svgEl.querySelector('#ex2-sight-dot');
+              lineEl.setAttribute('y1', String(au.y));
+              lineEl.setAttribute('y2', String(au.y));
+              lineEl.setAttribute('x2', String(au.x));
+              dotEl.setAttribute('cy', String(au.y));
+            } else {
+              setVisible('#depth-sighting-line', false);
+            }
+
+            /* Phase 4 Unmapped Cable */
+            var showCable = state.phase >= 4;
+            setVisible('#layer-unmapped-cable', showCable);
+            setInteractive(svgEl.querySelector('[data-testid="incident-unmapped-cable"]'), state.phase === 4);
+            setPillStyle('ex2-p37', 'ex2-t37', state.phase4Solved ? 'Kabel gemeld \u2713' : 'Onbekende kabel!', state.phase4Solved ? 'success' : 'danger');
+
+            /* Phase 5 Contaminated Subsoil */
+            var showOil = state.phase >= 5;
+            setVisible('#layer-contaminated-soil', showOil);
+            setInteractive(svgEl.querySelector('[data-testid="incident-oil-soil"]'), state.phase === 5 && !state.completed);
+            setPillStyle('ex2-p44', 'ex2-t44', state.phase5Solved ? 'CROW 400: Stop \u2713' : 'CROW 400: Olie!', state.phase5Solved ? 'success' : 'warning');
+          }
+
+          function renderChecklist() {
+            var klicEvDone = state.klicInspected && state.evConfirmed;
+            var dugCount = countExcavated();
+            var idCount = countIdentified();
+
+            shell.renderChecklist([
+              {
+                id: 'step-klic-ev',
+                label: 'KLIC-kaart bekijken & EV-contactplicht bevestigen',
+                status: klicEvDone ? 'done' : 'active'
+              },
+              {
+                id: 'step-mark-surface',
+                label: 'Proefsleufzone (1,00 m) op maaiveld markeren',
+                status: state.surfaceMarked ? 'done' : (klicEvDone ? 'active' : 'pending')
+              },
+              {
+                id: 'step-dig-zones',
+                label: 'Veilig graven per vak & gescheiden ontgraven (' + dugCount + '/4)',
+                status: dugCount === 4 ? 'done' : (state.phase === 2 ? 'active' : 'pending')
+              },
+              {
+                id: 'step-maatschets',
+                label: 'Kabels identificeren & maatschets invullen (' + idCount + '/4)',
+                status: idCount === 4 ? 'done' : (state.phase === 3 ? 'active' : 'pending')
+              },
+              {
+                id: 'step-unmapped-cable',
+                label: 'Handelen bij onverwachte kabel (CROW 500)',
+                status: state.phase4Solved ? 'done' : (state.phase === 4 ? 'active' : 'pending')
+              },
+              {
+                id: 'step-contaminated-soil',
+                label: 'Handelen bij vervuilde grond (CROW 400)',
+                status: state.phase5Solved ? 'done' : (state.phase === 5 ? 'active' : 'pending')
+              }
+            ]);
+          }
+
+          function buildMaatschetsTableHtml() {
+            var rows = UTILITY_ORDER.map(function (key) {
+              var u = UTILITIES[key];
+              var ok = state.identified[key];
+              return (
+                '<tr class="border-t border-[#E2E5EA] ' + (ok ? 'bg-[#F0FDF4]/70' : '') + '">' +
+                  '<td class="py-1.5 px-2 font-medium tabular-nums">' + u.distance + '</td>' +
+                  '<td class="py-1.5 px-2 ' + (ok ? 'font-semibold text-[#14532D]' : 'text-[#57534E]') + '">' + (ok ? Core.escapeHtml(u.verifiedName) : '?') + '</td>' +
+                  '<td class="py-1.5 px-2 text-right tabular-nums ' + (ok ? 'font-semibold text-[#14532D]' : 'text-[#57534E]') + '">' + (ok ? u.depthText : '?') + '</td>' +
+                '</tr>'
+              );
+            }).join('');
+
+            return (
+              '<div class="rounded-lg border border-[#E2E5EA] overflow-hidden">' +
+                '<table data-testid="maatschets-table" class="w-full text-xs text-left border-collapse">' +
+                  '<thead class="bg-[#F4F5F7] text-[#57534E] font-semibold">' +
+                    '<tr><th class="py-1.5 px-2">Afstand</th><th class="py-1.5 px-2">Type</th><th class="py-1.5 px-2 text-right">Diepte</th></tr>' +
+                  '</thead>' +
+                  '<tbody>' + rows + '</tbody>' +
+                '</table>' +
+              '</div>'
+            );
+          }
+
+          function renderActionPanel() {
+            var el = shell.actionPanelEl;
+
+            if (state.phase === 1) {
+              el.innerHTML =
+                '<div>' +
+                  '<div class="text-xs font-bold uppercase tracking-wider text-[#57534E]">Fase 1 &bull; KLIC-dossier &amp; EV</div>' +
+                  '<div class="mt-2 p-2.5 rounded-lg bg-[#F4F5F7] border border-[#E2E5EA] text-xs space-y-1">' +
+                    '<div class="flex justify-between gap-2"><span class="text-[#57534E]">KLIC-melding:</span><span class="font-bold tabular-nums whitespace-nowrap">26G014892</span></div>' +
+                    '<div class="flex justify-between gap-2"><span class="text-[#57534E]">Aanvraag:</span><span class="font-semibold text-[#14532D] whitespace-nowrap">5 dgn (3–20 werkdgn &#10003;)</span></div>' +
+                    '<div class="flex justify-between gap-2"><span class="text-[#57534E]">Signalering:</span><span class="font-bold text-[#B91C1C] whitespace-nowrap">EV — Hogedruk gas</span></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="space-y-2">' +
+                  '<button type="button" data-testid="btn-confirm-ev" ' + (state.evConfirmed ? 'disabled ' : '') +
+                    'class="tap-target w-full text-left px-3 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold ' +
+                    (state.evConfirmed ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]' : 'wp-btn-primary') + '">' +
+                    (state.evConfirmed ? 'EV-contactplicht netbeheerder bevestigd &#10003;' : 'EV-contactplicht netbeheerder bevestigen') +
+                  '</button>' +
+                  (!state.evConfirmed
+                    ? '<button type="button" data-testid="btn-skip-ev" class="tap-target wp-btn-secondary w-full text-left px-3 py-2 rounded-lg text-xs sm:text-sm font-medium">' +
+                        'Direct starten zonder EV-melding' +
+                      '</button>'
+                    : '') +
+                  '<button type="button" data-testid="btn-mark-surface" ' + (!state.evConfirmed ? 'disabled ' : '') +
+                    'class="tap-target w-full text-left px-3 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold ' +
+                    (state.evConfirmed ? 'wp-btn-primary' : 'bg-[#F8F9FB] border-[#E2E5EA] text-[#57534E] opacity-70') + '">' +
+                    '1,00 m proefsleufzone op maaiveld markeren' +
+                  '</button>' +
+                '</div>' +
+                '<p class="text-[11px] text-[#57534E] leading-relaxed">Tip: open eerst linksboven de <strong>KLIC-kaart</strong>, bevestig <strong>EV</strong> en tik op het trottoir in het straatplan (of gebruik de markeerknop).</p>';
+              return;
+            }
+
+            if (state.phase === 2) {
+              var tools = [
+                {
+                  key: 'excavator',
+                  testId: 'tool-excavator',
+                  title: 'Graafmachine (machinaal)',
+                  sub: 'Buiten 1,50 m risicogebied + gescheiden ontgraven'
+                },
+                {
+                  key: 'round-spade',
+                  testId: 'tool-round-spade',
+                  title: 'Ronde schop (proefsleuf)',
+                  sub: 'Handmatig binnen 1,00 m (afgeronde hoeken)'
+                },
+                {
+                  key: 'sharp-spade',
+                  testId: 'tool-sharp-spade',
+                  title: 'Spitse spa',
+                  sub: 'Scherpe punt / hoekig blad'
+                }
+              ];
+
+              el.innerHTML =
+                '<div>' +
+                  '<div class="text-xs font-bold uppercase tracking-wider text-[#57534E]">Fase 2 &bull; Graafmethode per vak</div>' +
+                  '<p class="mt-1 text-xs sm:text-sm text-[#1B1918] leading-relaxed">Kies een gereedschap en tik op <strong>Vak A, B, C of D</strong> in de gronddoorsnede.</p>' +
+                '</div>' +
+                '<div class="space-y-2">' +
+                  tools.map(function (tl) {
+                    var sel = state.selectedTool === tl.key;
+                    return (
+                      '<button type="button" data-testid="' + tl.testId + '" data-tool-key="' + tl.key + '" aria-pressed="' + (sel ? 'true' : 'false') + '" ' +
+                        'class="tap-target w-full text-left px-3 py-2 rounded-lg border ' + (sel ? 'wp-btn-selected' : 'wp-btn-secondary') + '">' +
+                        '<span class="block text-xs sm:text-sm font-semibold leading-tight">' + Core.escapeHtml(tl.title) + '</span>' +
+                        '<span class="block text-[11px] text-[#57534E] mt-0.5">' + Core.escapeHtml(tl.sub) + '</span>' +
+                      '</button>'
+                    );
+                  }).join('') +
+                '</div>' +
+                '<div class="grid grid-cols-4 gap-1.5 text-center text-xs">' +
+                  ['A', 'B', 'C', 'D'].map(function (v) {
+                    var ok = state.excavated[v];
+                    return '<div class="py-1.5 rounded-md border font-semibold ' + (ok ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]' : 'bg-[#F4F5F7] border-[#E2E5EA] text-[#57534E]') + '">Vak ' + v + (ok ? ' &#10003;' : '') + '</div>';
+                  }).join('') +
+                '</div>';
+              return;
+            }
+
+            if (state.phase === 3) {
+              var au = UTILITIES[state.activeUtility];
+              var alreadyDone = state.identified[state.activeUtility];
+              var typeOpts = [
+                { key: 'telecom', testId: 'type-opt-telecom', label: 'Telecom / Data', swatch: '#16A34A' },
+                { key: 'elektra', testId: 'type-opt-elektra', label: 'Elektriciteit / Stroom', swatch: '#DC2626' },
+                { key: 'gas', testId: 'type-opt-gas', label: 'Gas (EV)', swatch: '#FACC15' },
+                { key: 'water', testId: 'type-opt-water', label: 'Drinkwater', swatch: '#2563EB' }
+              ];
+
+              el.innerHTML =
+                '<div>' +
+                  '<div class="text-xs font-bold uppercase tracking-wider text-[#57534E]">Fase 3 &bull; Digitale maatschets</div>' +
+                  '<div class="mt-1.5 p-2 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[11px] text-[#78350F] leading-snug">' +
+                    '<strong>KLO-regel:</strong> Beschouw elke kabel/leiding altijd als <em>in bedrijf</em>. Oude kabels kunnen afwijkende kleuren hebben (vaak zwart).' +
+                  '</div>' +
+                '</div>' +
+                /* 4 synced utility selectors */
+                '<div class="grid grid-cols-2 gap-1.5">' +
+                  UTILITY_ORDER.map(function (key) {
+                    var u = UTILITIES[key];
+                    var done = state.identified[key];
+                    var sel = state.activeUtility === key;
+                    var cls = sel
+                      ? 'wp-btn-selected'
+                      : done
+                        ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]'
+                        : 'wp-btn-secondary';
+                    return (
+                      '<button type="button" data-testid="select-util-' + key + '" data-select-util="' + key + '" aria-pressed="' + (sel ? 'true' : 'false') + '" ' +
+                        'class="tap-target px-2 py-1.5 rounded-lg border text-xs font-semibold flex items-center justify-between gap-1 ' + cls + '">' +
+                        '<span class="whitespace-nowrap">' + Core.escapeHtml(u.shortTitle) + '</span>' +
+                        (done ? '<span class="text-[#15803D] shrink-0">&#10003;</span>' : '<span class="text-[11px] text-[#57534E] whitespace-nowrap shrink-0">' + u.distance + '</span>') +
+                      '</button>'
+                    );
+                  }).join('') +
+                '</div>' +
+                /* Active utility input form */
+                (alreadyDone
+                  ? '<div class="p-2.5 rounded-lg bg-[#F0FDF4] border border-[#BBF7D0] text-xs text-[#14532D]">' +
+                      '<strong>' + Core.escapeHtml(au.verifiedName) + '</strong> (' + au.depthText + ') is vastgelegd. Kies een volgende kabel/leiding.' +
+                    '</div>'
+                  : '<div class="space-y-2 p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E5EA]">' +
+                      '<div class="text-xs font-bold text-[#1B1918]">Geselecteerd: ' + Core.escapeHtml(au.shortTitle) + ' (' + au.distance + ', ' + Core.escapeHtml(au.colorName) + ')</div>' +
+                      '<div class="grid grid-cols-2 gap-1.5">' +
+                        typeOpts.map(function (opt) {
+                          var sel = state.selectedType === opt.key;
+                          return (
+                            '<button type="button" data-testid="' + opt.testId + '" data-type-opt="' + opt.key + '" aria-pressed="' + (sel ? 'true' : 'false') + '" ' +
+                              'class="tap-target px-2 py-1.5 rounded-lg border text-left text-xs font-medium flex items-center gap-1.5 ' + (sel ? 'wp-btn-selected' : 'wp-btn-secondary') + '">' +
+                              '<span class="w-3 h-3 rounded-full shrink-0 border border-[#1B1918]/25" style="background:' + opt.swatch + ';" aria-hidden="true"></span>' +
+                              '<span class="leading-tight">' + Core.escapeHtml(opt.label) + '</span>' +
+                            '</button>'
+                          );
+                        }).join('') +
+                      '</div>' +
+                      '<div>' +
+                        '<label for="maatschets-depth-input" class="block text-xs font-semibold text-[#1B1918] mb-1">Diepte vanaf maaiveld (m -mv)</label>' +
+                        '<input id="maatschets-depth-input" data-testid="maatschets-depth-input" type="text" inputmode="decimal" autocomplete="off" ' +
+                          'placeholder="bijv. 0,60" value="' + Core.escapeHtml(state.depthDraft) + '" ' +
+                          'class="tap-target w-full px-3 py-2 rounded-lg bg-white border border-[#CBD5E1] text-sm font-semibold tabular-nums text-[#1B1918] focus:outline-none focus:border-[#ED1A3B]" />' +
+                      '</div>' +
+                      '<button type="button" data-testid="btn-submit-maatschets" class="tap-target wp-btn-primary w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-bold">Vastleggen op maatschets</button>' +
+                    '</div>') +
+                buildMaatschetsTableHtml();
+              return;
+            }
+
+            if (state.phase === 4) {
+              el.innerHTML =
+                '<div>' +
+                  '<div class="text-xs font-bold uppercase tracking-wider text-[#B91C1C]">Fase 4 &bull; Afwijking KLIC-kaart</div>' +
+                  '<p class="mt-1 text-xs sm:text-sm text-[#1B1918] leading-relaxed">Onderin Vak B (-1,14 m) verschijnt een <strong>dikke zwarte kabel</strong> die NIET op de KLIC-kaart staat. Wat doe je volgens <strong>WIBON / CROW 500</strong>?</p>' +
+                '</div>' +
+                '<div class="space-y-2">' +
+                  '<button type="button" data-testid="phase4-opt-cut" data-phase4="cut" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug">' +
+                    'Kabel voorzichtig wegduwen of doorknippen omdat hij niet op de KLIC-kaart staat (waarschijnlijk oud/buiten gebruik).' +
+                  '</button>' +
+                  '<button type="button" data-testid="phase4-opt-stop" data-phase4="stop" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug">' +
+                    'Werk direct stilleggen, kabel veiligstellen/markeren (altijd als &lsquo;in bedrijf&rsquo; beschouwen) en direct leidinggevende + netbeheerder waarschuwen.' +
+                  '</button>' +
+                  '<button type="button" data-testid="phase4-opt-ignore" data-phase4="ignore" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug">' +
+                    'Doorgraven naast de kabel en het pas aan het einde van de werkdag melden bij de uitvoerder.' +
+                  '</button>' +
+                '</div>';
+              return;
+            }
+
+            if (state.phase === 5 && !state.completed) {
+              el.innerHTML =
+                '<div>' +
+                  '<div class="text-xs font-bold uppercase tracking-wider text-[#B45309]">Fase 5 &bull; Verdachte grond (CROW 400)</div>' +
+                  '<p class="mt-1 text-xs sm:text-sm text-[#1B1918] leading-relaxed">Onderin Vak C/D zie je blauwzwarte grond met een <strong>oliefilm</strong> en ruik je een <strong>sterke benzine-/chemische geur</strong>. Wat is de juiste actie?</p>' +
+                '</div>' +
+                '<div class="space-y-2">' +
+                  '<button type="button" data-testid="phase5-opt-mix" data-phase5="mix" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug">' +
+                    'Vervuilde grond snel weggraven en mengen met het schone zanddepot zodat niemand het merkt.' +
+                  '</button>' +
+                  '<button type="button" data-testid="phase5-opt-mask" data-phase5="mask" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug">' +
+                    'Alleen met een gewoon stofmasker/mondkapje snel doorgraven tot de sleuf op diepte is.' +
+                  '</button>' +
+                  '<button type="button" data-testid="phase5-opt-stop" data-phase5="stop" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug">' +
+                    'Werk onmiddellijk stilleggen, niet verder graven of grond mengen, werkplek veiligstellen en direct leidinggevende / DLP inschakelen (CROW 400).' +
+                  '</button>' +
+                '</div>';
+              return;
+            }
+
+            /* Completed Summary Card */
+            el.innerHTML =
+              '<div data-testid="completion-card" class="space-y-3">' +
+                '<div class="p-3 rounded-lg bg-[#F0FDF4] border border-[#BBF7D0]">' +
+                  '<div class="text-xs font-bold uppercase tracking-wider text-[#15803D]">Oefening 2 behaald</div>' +
+                  '<div class="mt-1 text-base font-bold text-[#14532D]">KLIC, proefsleuf &amp; maatschets veilig uitgevoerd</div>' +
+                  '<p class="mt-1 text-xs text-[#14532D]/90 leading-relaxed">Je beheerst <strong>B1-K1-W4</strong> volgens <strong>WIBON</strong>, <strong>CROW 500</strong> en <strong>CROW 400</strong>.</p>' +
+                '</div>' +
+                '<div class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#F4F5F7] border border-[#E2E5EA] text-sm">' +
+                  '<span class="text-[#57534E]">Aantal fouten</span>' +
+                  '<span class="font-bold tabular-nums text-[#1B1918]">' + state.errorCount + '</span>' +
+                '</div>' +
+                buildMaatschetsTableHtml() +
+                '<button type="button" data-testid="btn-completion-reset" class="tap-target wp-btn-primary w-full px-3.5 py-2.5 rounded-lg text-sm font-bold">Opnieuw oefenen</button>' +
+              '</div>';
+          }
+
+          function renderAll() {
+            renderAboveSvgBar();
+            renderSvg();
+            renderActionPanel();
+            renderChecklist();
+          }
+
+          function toggleKlicOverlay() {
+            state.klicVisible = !state.klicVisible;
+            SoundFX.click();
+            if (state.klicVisible && !state.klicInspected) {
+              state.klicInspected = true;
+              shell.setFeedback(
+                'info',
+                'KLIC-kaart geopend (IMKL)',
+                'Je ziet 4 leidingen onder het trottoir, het 1,50 m risicogebied en de 1,00 m proefsleufzone. Let op de EV-melding op de gele gasleiding: bevestig nu eerst de EV-contactplicht met de netbeheerder.'
+              );
+            }
+            renderAll();
+          }
+
+          function handleConfirmEv() {
+            if (state.phase !== 1 || state.evConfirmed) return;
+            if (!state.klicInspected) {
+              recordError(
+                'Open eerst de digitale KLIC-kaart (WIBON / CROW 500)',
+                'Bekijk eerst de digitale KLIC-kaart voordat je de EV-voorzorgsmaatregel bevestigt. De KLIC-informatie (inclusief thema’s en EV-brieven) moet op de graaflocatie worden geraadpleegd.'
+              );
+              return;
+            }
+            state.evConfirmed = true;
+            SoundFX.success();
+            shell.setFeedback(
+              'success',
+              'EV-contactplicht bevestigd!',
+              'Bij een EV-leiding (hogedruk gas) neem je minimaal 3 werkdagen vooraf contact op met de netbeheerder voor toestemming/toezicht. Markeer nu de 1,00 m proefsleufzone op het maaiveld door op het trottoir in het straatplan te tikken.'
+            );
+            renderAll();
+          }
+
+          function handleSkipEv() {
+            if (state.phase !== 1 || state.evConfirmed) return;
+            recordError(
+              'STOP — WIBON / CROW 500 overtreding!',
+              'Op deze locatie ligt een hogedruk gasleiding met EV (Eis Voorzorgsmaatregel). Zonder voorafgaand overleg en toestemming van de netbeheerder mag je NIET starten met graven!'
+            );
+          }
+
+          function handleMarkSurface() {
+            if (state.phase !== 1 || state.surfaceMarked) return;
+            if (!state.klicInspected || !state.evConfirmed) {
+              recordError(
+                'Eerst KLIC-kaart & EV-contactplicht controleren',
+                'Controleer eerst de KLIC-kaart en bevestig de EV-contactplicht met de netbeheerder voordat je het maaiveld markeert.'
+              );
+              return;
+            }
+            state.surfaceMarked = true;
+            state.phase = 2;
+            SoundFX.success();
+            shell.setFeedback(
+              'success',
+              'Maaiveld gemarkeerd! Door naar Fase 2',
+              'Kies per vak de juiste graafmethode. Vak A ligt buiten het 1,50 m risicogebied (machinaal + gescheiden ontgraven); Vak B, C en D liggen binnen de 1,00 m proefsleufzone (handmatig met ronde schop).'
+            );
+            renderAll();
+          }
+
+          function handleSurfaceFreeZoneClick() {
+            if (state.phase !== 1 || state.surfaceMarked) return;
+            recordError(
+              'Verkeerde strook gemarkeerd (CROW 500)',
+              'Deze rijbaanstrook (0,00–0,75 m) ligt buiten het 1,50 m risicogebied. Spuit de markering op het trottoir binnen de 1,00 m proefsleufzone (1,25–4,00 m).'
+            );
+          }
+
+          function handleDigVak(vak) {
+            if (state.excavated[vak]) return;
+            if (state.phase === 1) {
+              recordError(
+                'STOP — Nog niet graven (WIBON / CROW 500)!',
+                'Je mag nog niet graven! Bekijk eerst de KLIC-kaart, bevestig de EV-contactplicht voor de hogedruk gasleiding en markeer de 1,00 m proefsleufzone op het maaiveld.'
+              );
+              return;
+            }
+            if (state.phase !== 2) return;
+            if (!state.selectedTool) {
+              SoundFX.click();
+              shell.setFeedback(
+                'warning',
+                'Kies eerst een graafgereedschap',
+                'Selecteer eerst een graafgereedschap in het actiepaneel (Graafmachine of Ronde schop) en tik daarna op een vak.'
+              );
+              return;
+            }
+            if (state.selectedTool === 'sharp-spade') {
+              recordError(
+                'ONVEILIG — Geen spitse spa bij kabeltracé (CROW 500)!',
+                'Gebruik NOOIT een spitse spa (of pikhouweel) bij een kabeltracé! De scherpe punt beschadigt direct kabelmantels of gas- en waterleidingen. Gebruik voor proefsleuven altijd een schop met afgeronde hoeken (ronde schop).'
+              );
+              return;
+            }
+            if (state.selectedTool === 'excavator' && vak !== 'A') {
+              recordError(
+                'STOP — WIBON / CROW 500 ALARM in Vak ' + vak + '!',
+                'Vak ' + vak + ' ligt binnen de 1,00 m proefsleufzone rondom de theoretische KLIC-hartlijnen. Machinaal graven is hier verboden voordat de leidingen handmatig zijn gelokaliseerd — risico op gaslek (EV!) of elektrocutie. Kies de ronde schop!'
+              );
+              return;
+            }
+            if (state.selectedTool === 'round-spade' && vak === 'A') {
+              recordError(
+                'Kies de graafmachine voor Vak A (B1-K1-W4)',
+                'Vak A (0,00–0,75 m) ligt buiten het 1,50 m risicogebied. Volgens het werkplan (B1-K1-W4) ontgraaf je Vak A veilig en ergonomisch met de graafmachine, waarbij teelaarde en schoon zand gescheiden naar de gronddepots gaan.'
+              );
+              return;
+            }
+
+            state.excavated[vak] = true;
+            SoundFX.success();
+            if (countExcavated() === 4) {
+              state.phase = 3;
+              state.activeUtility = 'telecom';
+              state.selectedType = null;
+              state.depthDraft = '';
+              shell.setFeedback(
+                'success',
+                'Alle 4 vakken veilig ontgraven! Door naar Fase 3',
+                'Tik elke blootgelegde kabel of leiding aan, kies het juiste type en vul de gemeten diepte in op de digitale maatschets. Let op de KLO-regel: beschouw elke kabel/leiding altijd als "in bedrijf"!'
+              );
+            } else if (vak === 'A') {
+              shell.setFeedback(
+                'success',
+                'Vak A veilig machinaal & gescheiden ontgraven',
+                'Bovengrond (teelaarde) en schoon zand zijn conform B1-K1-W4 gescheiden opgeslagen in de gronddepots. Ontgraaf nu de proefsleufvakken B, C en D met de ronde schop.'
+              );
+            } else {
+              var vakDetail = vak === 'B'
+                ? 'De blootgelegde kabels in Vak B zijn veilig handmatig vrijgelegd zonder beschadiging.'
+                : 'De liggende leiding in Vak ' + vak + ' is veilig handmatig vrijgelegd zonder beschadiging.';
+              shell.setFeedback(
+                'success',
+                'Vak ' + vak + ' voorzichtig geopend met de ronde schop',
+                vakDetail
+              );
+            }
+            renderAll();
+          }
+
+          function handleSelectUtility(key) {
+            if (state.phase !== 3 || !UTILITIES[key]) return;
+            SoundFX.click();
+            state.activeUtility = key;
+            state.selectedType = null;
+            state.depthDraft = '';
+            renderAll();
+          }
+
+          function handleSubmitMaatschets() {
+            if (state.phase !== 3) return;
+            var target = UTILITIES[state.activeUtility];
+            if (!target) return;
+            if (state.identified[target.key]) {
+              SoundFX.click();
+              return;
+            }
+            var inputEl = shell.actionPanelEl.querySelector('[data-testid="maatschets-depth-input"]');
+            var rawVal = inputEl ? inputEl.value : state.depthDraft;
+            state.depthDraft = rawVal;
+
+            if (!state.selectedType) {
+              SoundFX.click();
+              shell.setFeedback(
+                'warning',
+                'Kies eerst het type kabel of leiding',
+                'Selecteer het juiste type (Telecom, Elektriciteit, Gas EV of Drinkwater) voordat je de meting vastlegt op de maatschets.'
+              );
+              return;
+            }
+            var parsed = Core.parseDutchNumber(rawVal);
+            if (!Number.isFinite(parsed)) {
+              SoundFX.click();
+              shell.setFeedback(
+                'warning',
+                'Vul een geldige diepte in meters in',
+                'Voer de afgelezen diepte in meters in, bijvoorbeeld 0,50 of 0,60 (komma en punt worden beide geaccepteerd).'
+              );
+              return;
+            }
+            if (state.selectedType !== target.key) {
+              recordError(
+                'Kleurcode klopt niet bij deze leiding',
+                'Kijk naar de KLIC-legenda rechts: groen/oranje = Telecom, rood = Elektriciteit, geel = Gas (EV), blauw = Drinkwater.'
+              );
+              return;
+            }
+            if (Math.abs(Math.abs(parsed) - target.depth) > 0.02) {
+              recordError(
+                'Diepte klopt niet met de diepteschaal',
+                'Volg de rode stippellijn vanuit ' + target.shortTitle + ' horizontaal naar de diepteschaal links (m -mv) en probeer opnieuw.'
+              );
+              return;
+            }
+
+            state.identified[target.key] = true;
+            state.selectedType = null;
+            state.depthDraft = '';
+            SoundFX.success();
+
+            if (countIdentified() === 4) {
+              state.phase = 4;
+              shell.setFeedback(
+                'warning',
+                'Maatschets compleet — LET OP: onverwachte kabel!',
+                'Onderin Vak B (-1,14 m) verschijnt een dikke ZWARTE kabel die NIET op de KLIC-kaart staat. Wat is de enige juiste actie volgens WIBON / CROW 500?'
+              );
+            } else {
+              var nextKey = UTILITY_ORDER.find(function (k) { return !state.identified[k]; });
+              if (nextKey) state.activeUtility = nextKey;
+              shell.setFeedback(
+                'success',
+                target.verifiedName + ' (' + target.depthText + ') vastgelegd!',
+                'Netjes opgemeten op de maatschets (' + countIdentified() + '/4). Ga verder met de volgende blootgelegde kabel of leiding.'
+              );
+            }
+            renderAll();
+          }
+
+          function handlePhase4Choice(choice) {
+            if (state.phase !== 4) return;
+            if (choice === 'cut') {
+              recordError(
+                'LEVENSGEVAARLIJK — KLO-regel & WIBON!',
+                'Beschouw elke kabel altijd als "in bedrijf"! Oude niet-ingetekende zwarte kabels staan vaak nog onder hoog- of laagspanning. Nooit wegduwen of doorknippen — werk direct stilleggen en leidinggevende + netbeheerder waarschuwen!'
+              );
+              return;
+            }
+            if (choice === 'ignore') {
+              recordError(
+                'FOUT — Direct melden verplicht (CROW 500 & B1-K1-W4)',
+                'Een afwijking tussen KLIC-tekening en praktijk moet je ONMIDDELLIJK melden. Doorgraven zonder duidelijkheid geeft groot risico op graafschade, uitval of elektrocutie.'
+              );
+              return;
+            }
+            state.phase4Solved = true;
+            state.phase = 5;
+            SoundFX.success();
+            shell.setFeedback(
+              'warning',
+              'Juiste reactie! Laatste situatie: verdachte grond (CROW 400)',
+              'Onderin Vak C/D zie je een blauwzwarte grondverkleuring met een iriserende oliefilm en ruik je een sterke benzine-/chemische geur. Wat doe je volgens CROW 400?'
+            );
+            renderAll();
+          }
+
+          function handlePhase5Choice(choice) {
+            if (state.phase !== 5 || state.completed) return;
+            if (choice === 'mix') {
+              recordError(
+                'VERBODEN — CROW 400 & Milieudelict!',
+                'Je mag verdachte of verontreinigde grond NOOIT mengen met schoon zand (dan wordt het hele depot vervuild) en je stelt jezelf bloot aan schadelijke dampen. Leg het werk direct stil en schakel leidinggevende / DLP in!'
+              );
+              return;
+            }
+            if (choice === 'mask') {
+              recordError(
+                'ONVEILIG — CROW 400 veiligheidsklasse vereist!',
+                'Een eenvoudig stofmasker houdt geen giftige olie- of chemische dampen tegen. Bij onverwachte bodemverontreiniging moet eerst een DLP (Deskundig Leidinggevende Projecten) de veiligheidsklasse en beschermingsmaatregelen vaststellen.'
+              );
+              return;
+            }
+            state.phase5Solved = true;
+            state.completed = true;
+            shell.setCompleted(true);
+            SoundFX.fanfare();
+            Core.safeStorage.set('gww_ex_2_done', { completed: true, errors: state.errorCount });
+            if (typeof options.onComplete === 'function') {
+              options.onComplete({ id: 2, completed: true, errors: state.errorCount, passed: true });
+            }
+            shell.setFeedback(
+              'success',
+              'Oefening 2 afgerond (B1-K1-W4)!',
+              'Je beheerst de kernstappen volgens WIBON, CROW 500 en CROW 400: KLIC & EV controleren, 1,00 m proefsleufzone markeren, gescheiden ontgraven, handmatig vrijleggen met ronde schop, maatschets maken en veilig escaleren bij onverwachte kabels en vervuilde grond.'
+            );
+            renderAll();
+          }
+
+          function activateSvgTarget(target) {
+            if (!target) return;
+            var tid = target.getAttribute('data-testid');
+            if (tid === 'spray-target-zone') {
+              handleMarkSurface();
+              return;
+            }
+            if (tid === 'surface-free-zone') {
+              handleSurfaceFreeZoneClick();
+              return;
+            }
+            var vak = target.getAttribute('data-vak');
+            if (vak) {
+              handleDigVak(vak);
+              return;
+            }
+            var uKey = target.getAttribute('data-util-key');
+            if (uKey) {
+              handleSelectUtility(uKey);
+              return;
+            }
+            if (tid === 'incident-unmapped-cable') {
+              SoundFX.click();
+              shell.setFeedback(
+                'info',
+                'Inspectie onbekende kabel (-1,14 m)',
+                'Onderin Vak B ligt een dikke zwarte kabel die niet op de KLIC-kaart staat. Kies in het actiepaneel de veilige vervolgstap volgens WIBON en CROW 500.'
+              );
+              var firstP4Btn = shell.actionPanelEl.querySelector('button');
+              if (firstP4Btn) firstP4Btn.focus();
+              return;
+            }
+            if (tid === 'incident-oil-soil') {
+              SoundFX.click();
+              shell.setFeedback(
+                'info',
+                'Inspectie verdachte grond (Vak C/D)',
+                'Onderin Vak C/D zie je blauwzwarte grondverkleuring met een iriserende oliefilm en een sterke chemische/benzinegeur. Kies in het actiepaneel de veilige actie volgens CROW 400.'
+              );
+              var firstP5Btn = shell.actionPanelEl.querySelector('button');
+              if (firstP5Btn) firstP5Btn.focus();
+            }
+          }
+
+          svgEl.addEventListener('click', function (ev) {
+            var target = ev.target.closest('.svg-interactive[pointer-events="all"]');
+            if (target) {
+              activateSvgTarget(target);
+            }
+          });
+          svgEl.addEventListener('keydown', function (ev) {
+            if (ev.key !== 'Enter' && ev.key !== ' ') return;
+            var target = ev.target.closest('.svg-interactive[pointer-events="all"]');
+            if (target) {
+              ev.preventDefault();
+              activateSvgTarget(target);
+            }
+          });
+
+          shell.actionPanelEl.addEventListener('input', function (ev) {
+            if (ev.target && ev.target.getAttribute('data-testid') === 'maatschets-depth-input') {
+              state.depthDraft = ev.target.value;
+            }
+          });
+
+          shell.actionPanelEl.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' && ev.target && ev.target.getAttribute('data-testid') === 'maatschets-depth-input') {
+              ev.preventDefault();
+              handleSubmitMaatschets();
+            }
+          });
+
+          shell.actionPanelEl.addEventListener('click', function (ev) {
+            var btn = ev.target.closest('button');
+            if (!btn || btn.disabled) return;
+            /* Ignore second click of mouse dblclick / touch double-tap so synchronous
+               action-panel swaps never pass Click 2 onto the next phase or completion reset */
+            if (ev && typeof ev.detail === 'number' && ev.detail > 1) return;
+            var tid = btn.getAttribute('data-testid');
+
+            if (tid === 'btn-confirm-ev') {
+              handleConfirmEv();
+              return;
+            }
+            if (tid === 'btn-skip-ev') {
+              handleSkipEv();
+              return;
+            }
+            if (tid === 'btn-mark-surface') {
+              handleMarkSurface();
+              return;
+            }
+            var toolKey = btn.getAttribute('data-tool-key');
+            if (toolKey) {
+              SoundFX.click();
+              state.selectedTool = (state.selectedTool === toolKey) ? null : toolKey;
+              renderAll();
+              return;
+            }
+            var selUtil = btn.getAttribute('data-select-util');
+            if (selUtil) {
+              handleSelectUtility(selUtil);
+              return;
+            }
+            var typeOpt = btn.getAttribute('data-type-opt');
+            if (typeOpt) {
+              SoundFX.click();
+              state.selectedType = typeOpt;
+              renderAll();
+              return;
+            }
+            if (tid === 'btn-submit-maatschets') {
+              handleSubmitMaatschets();
+              return;
+            }
+            var p4 = btn.getAttribute('data-phase4');
+            if (p4) {
+              handlePhase4Choice(p4);
+              return;
+            }
+            var p5 = btn.getAttribute('data-phase5');
+            if (p5) {
+              handlePhase5Choice(p5);
+              return;
+            }
+            if (tid === 'btn-completion-reset') {
+              SoundFX.click();
+              reset();
+            }
+          });
+
+          function reset() {
+            timers.clearAll();
+            shakeTimerId = null;
+            svgEl.classList.remove('wp-shake');
+            state = createInitialState();
+            shell.setErrorCount(0);
+            shell.setCompleted(false);
+            shell.setFeedback(
+              'info',
+              'Fase 1: KLIC-melding & EV-controle',
+              'Open eerst de digitale KLIC-kaart (geldig bij aanvraag 3–20 werkdagen vooraf) en controleer de EV-contactplicht (hogedruk gas). Markeer daarna de 1,00 m proefsleufzone op het maaiveld.'
+            );
+            renderAll();
+          }
+
+          shell.resetBtn.addEventListener('click', function () {
+            SoundFX.click();
+            reset();
+          });
+
+          reset();
+
+          return {
+            reset: reset,
+            destroy: function () {
+              timers.clearAll();
+              shakeTimerId = null;
+              shell.destroyShell();
+              containerEl.innerHTML = '';
+            }
+          };
+        }
+      };
+
+      /* Standalone bootstrap */
+      (function () {
+        var mountEl = document.getElementById('app-mount');
+        if (mountEl && window.GWWExercises && window.GWWExercises[2]) {
+          window.__gwwActiveInstance = window.GWWExercises[2].mount(mountEl, { standalone: true });
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>

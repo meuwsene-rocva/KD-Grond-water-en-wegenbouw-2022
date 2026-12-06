@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oefening 3: Maatvoeren — waterpassen, peil &amp; afschot uitzetten — MBO College Westpoort</title>
+  <meta name="description" content="Interactieve MBO GWW micro-oefening (B1-K1-W3, P5-K1-W2, P6-K1-W3): E-baak aflezen, instrumenthoogte (IH), B.O.B. vs B.K.B., verhang 5 mm/m, piketten/bouwlaser uitzetten en sluitcontrole.">
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var embedParam = params.get('embed') === 'true' || params.get('embed') === '1';
+      var inIframe = false;
+      try { inIframe = window.self !== window.top; } catch (e) { inIframe = true; }
+      if (embedParam || inIframe) {
+        document.documentElement.classList.add('is-embed');
+      }
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              westpoort: {
+                red: '#ED1A3B',
+                redDark: '#C9122F',
+                redSoft: '#FDF2F4',
+                dark: '#1B1918',
+                muted: '#57534E',
+                bg: '#F4F5F7'
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      --wp-red: #ED1A3B;
+      --wp-red-dark: #C9122F;
+      --wp-dark: #1B1918;
+      --wp-muted: #57534E;
+      --wp-bg: #F4F5F7;
+      --wp-surface: #FFFFFF;
+      --wp-border: #E2E5EA;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      background-color: var(--wp-bg);
+      color: var(--wp-dark);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    html.is-embed .embed-hide { display: none !important; }
+    html.is-embed .embed-compact { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
+    .tap-target { min-height: 44px; min-width: 44px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .svg-interactive { cursor: pointer; touch-action: manipulation; }
+    .svg-interactive:focus-visible { outline: 3px solid #ED1A3B; outline-offset: 2px; }
+    .svg-interactive:focus:not(:focus-visible) { outline: none; }
+    .wp-card {
+      background-color: var(--wp-surface);
+      border: 1px solid var(--wp-border);
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(27, 25, 24, 0.04), 0 4px 12px rgba(27, 25, 24, 0.03);
+    }
+    .wp-tabular { font-variant-numeric: tabular-nums; }
+    @keyframes wpShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-4px); }
+      40%, 80% { transform: translateX(4px); }
+    }
+    .wp-shake { animation: wpShake 0.32s ease-in-out; }
+    @keyframes wpFadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .wp-fade-in { animation: wpFadeIn 0.18s ease-out; }
+    @media (prefers-reduced-motion: reduce) {
+      .wp-shake, .wp-fade-in { animation: none !important; transition: none !important; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      html, body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; height: auto !important; }
+      .no-print, header, nav, footer { display: none !important; }
+      #certificate-printable {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 20px 28px !important;
+        border: 3px solid #1B1918 !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .print-only-name { display: inline !important; }
+      .screen-only-input { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-westpoort-bg text-westpoort-dark antialiased">
+  <header class="bg-white border-b border-[#E2E5EA] no-print">
+    <div class="max-w-[1360px] mx-auto px-3 sm:px-6 py-2.5 embed-compact flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0" data-testid="westpoort-logo">
+        <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true" focusable="false" class="shrink-0">
+          <rect x="2" y="2" width="36" height="36" rx="8" fill="#1B1918"/>
+          <path d="M8 28.5V13.5L13.2 11.2V23.4L20 15.2L26.8 23.4V11.2L32 13.5V28.5H26.8L20 20.8L13.2 28.5H8Z" fill="#FFFFFF"/>
+          <rect x="8" y="30.8" width="24" height="3.2" rx="1.6" fill="#ED1A3B"/>
+          <polygon points="20,6.5 23.8,11.2 16.2,11.2" fill="#ED1A3B"/>
+        </svg>
+        <div class="min-w-0">
+          <div class="text-sm sm:text-base font-bold text-westpoort-dark tracking-tight leading-tight">MBO College Westpoort</div>
+          <div class="text-xs text-westpoort-muted leading-tight">ROC van Amsterdam &bull; Grond-, water- en wegenbouw</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-westpoort-muted embed-hide">
+        <span class="px-2.5 py-1 rounded-full bg-[#F4F5F7] border border-[#E2E5EA] text-westpoort-dark">KD Crebo 23303 (2022)</span>
+        <span class="px-2.5 py-1 rounded-full bg-westpoort-redSoft text-westpoort-red font-semibold">Gevorderd &bull; MBO niv. 2/3</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-[1360px] mx-auto px-3 sm:px-6 py-3 sm:py-5 embed-compact">
+    <div id="app-mount"></div>
+  </main>
+
+  <footer data-testid="site-footer" class="embed-hide no-print bg-white border-t border-[#E2E5EA] mt-auto">
+    <div class="max-w-[1360px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-westpoort-muted">
+      <span>MBO College Westpoort (ROC van Amsterdam) &mdash; KD Grond-, water- en wegenbouw (Crebonr. 23303, Gewijzigd 2022)</span>
+      <span>P5 Vakman gww (25756) &bull; P6 Allround vakman gww (25750)</span>
+    </div>
+  </footer>
+
+  <script id="gww-core-script">
+    window.GWWCore = window.GWWCore || (function () {
+      'use strict';
+
+      var memStore = Object.create(null);
+      var safeStorage = {
+        get: function (key, fallback) {
+          try {
+            var val = window.localStorage.getItem(key);
+            return val !== null ? val : fallback;
+          } catch (e) {
+            return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : fallback;
+          }
+        },
+        set: function (key, val) {
+          var str = String(val);
+          memStore[key] = str;
+          try {
+            window.localStorage.setItem(key, str);
+            return true;
+          } catch (e) {
+            return false;
+          }
+        },
+        remove: function (key) {
+          delete memStore[key];
+          try {
+            window.localStorage.removeItem(key);
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+      };
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function parseDutchNumber(raw) {
+        if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+        if (typeof raw !== 'string') return NaN;
+        var s = raw
+          .trim()
+          .replace(/[\u2212\u2013\u2014]/g, '-')
+          .replace(/^([+-])\s+/, '$1')
+          .replace(/\s*m(?:\s+nap)?$/i, '')
+          .replace(',', '.');
+        if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+        return Number.parseFloat(s);
+      }
+
+      var audioCtx = null;
+      var muted = safeStorage.get('gww_sound_muted', 'false') === 'true';
+
+      function ensureAudioCtx() {
+        try {
+          if (!audioCtx) {
+            var Ctor = window.AudioContext || window.webkitAudioContext;
+            if (!Ctor) return null;
+            audioCtx = new Ctor();
+          }
+          if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+            var res = audioCtx.resume();
+            if (res && typeof res.catch === 'function') { res.catch(function () {}); }
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function scheduleTone(ctx, freq, startOffset, duration, peakGain, waveType) {
+        var now = ctx.currentTime + startOffset;
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = waveType || 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(Math.min(peakGain, 0.09), now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      }
+
+      var SoundFX = {
+        isMuted: function () { return muted; },
+        setMuted: function (flag) {
+          muted = Boolean(flag);
+          safeStorage.set('gww_sound_muted', muted ? 'true' : 'false');
+          return muted;
+        },
+        toggleMute: function () {
+          var next = !muted;
+          this.setMuted(next);
+          if (!next) this.play('click');
+          return next;
+        },
+        play: function (type) {
+          if (muted) return;
+          try {
+            var ctx = ensureAudioCtx();
+            if (!ctx) return;
+            if (type === 'click') {
+              scheduleTone(ctx, 560, 0, 0.055, 0.05, 'sine');
+            } else if (type === 'success') {
+              scheduleTone(ctx, 523.25, 0, 0.09, 0.07, 'sine');
+              scheduleTone(ctx, 659.25, 0.085, 0.14, 0.075, 'sine');
+            } else if (type === 'error') {
+              scheduleTone(ctx, 220, 0, 0.09, 0.07, 'triangle');
+              scheduleTone(ctx, 180, 0.095, 0.14, 0.07, 'triangle');
+            } else if (type === 'fanfare') {
+              scheduleTone(ctx, 523.25, 0, 0.10, 0.075, 'sine');
+              scheduleTone(ctx, 659.25, 0.09, 0.10, 0.075, 'sine');
+              scheduleTone(ctx, 783.99, 0.18, 0.11, 0.08, 'sine');
+              scheduleTone(ctx, 1046.5, 0.28, 0.22, 0.085, 'sine');
+            }
+          } catch (e) { /* silent no-op */ }
+        },
+        click: function () { this.play('click'); },
+        success: function () { this.play('success'); },
+        error: function () { this.play('error'); },
+        fanfare: function () { this.play('fanfare'); }
+      };
+
+      var WESTPOORT_LOGO_SVG =
+        '<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true" focusable="false" class="shrink-0">' +
+          '<rect x="2" y="2" width="36" height="36" rx="8" fill="#1B1918"/>' +
+          '<path d="M8 28.5V13.5L13.2 11.2V23.4L20 15.2L26.8 23.4V11.2L32 13.5V28.5H26.8L20 20.8L13.2 28.5H8Z" fill="#FFFFFF"/>' +
+          '<rect x="8" y="30.8" width="24" height="3.2" rx="1.6" fill="#ED1A3B"/>' +
+          '<polygon points="20,6.5 23.8,11.2 16.2,11.2" fill="#ED1A3B"/>' +
+        '</svg>';
+
+      var KD_META = {
+        dossierTitle: 'Grond-, water- en wegenbouw',
+        crebo: '23303',
+        version: 'Gewijzigd 2022',
+        domain: 'Bouw en infra (79000)',
+        validatedDate: '09-09-2021',
+        profiles: {
+          P3: { name: 'Opperman bestratingen', crebo: '25754', level: 2 },
+          P4: { name: 'Straatmaker', crebo: '25755', level: 3 },
+          P5: { name: 'Vakman gww', crebo: '25756', level: 2 },
+          P6: { name: 'Allround vakman gww', crebo: '25750', level: 3 }
+        },
+        werkprocessen: {
+          'B1-K1-W1': 'Richt de verkeersafzetting in en onderhoudt deze',
+          'B1-K1-W2': 'Richt werkterrein in en onderhoudt het',
+          'B1-K1-W3': 'Maatvoeren',
+          'B1-K1-W4': 'Verricht voorbereidende werkzaamheden',
+          'B1-K1-W5': 'Verhardingen aanbrengen',
+          'B1-K1-W6': 'Werkterrein in afgesproken staat brengen',
+          'P3-K1-W1': 'Fundering controleren en baanmaken',
+          'P3-K1-W2': 'Banden en kolken, straatpotten en putranden, goten, verhardingen (opnieuw) stellen/plaatsen/straten/aanbrengen/repareren',
+          'P4-K1-W1': 'Fundering controleren en baanmaken',
+          'P4-K1-W2': 'Banden en kolken, straatpotten en putranden, goten, verhardingen (opnieuw) stellen/plaatsen/straten/aanbrengen/repareren',
+          'P5-K1-W1': 'Wegfundering aanbrengen',
+          'P5-K1-W2': 'Riool en rioolconstructies plaatsen/repareren',
+          'P5-K1-W3': 'Banden en kolken, straatpotten en putranden, goten, verhardingen (opnieuw) stellen/plaatsen/straten/aanbrengen/repareren',
+          'P6-K1-W1': 'Bemaling toepassen en onderhouden',
+          'P6-K1-W2': 'Wegfundering aanbrengen',
+          'P6-K1-W3': 'Riool en rioolconstructies plaatsen/repareren',
+          'P6-K1-W4': 'Banden en kolken, straatpotten en putranden, goten, verhardingen (opnieuw) stellen/plaatsen/straten/aanbrengen/repareren',
+          'P6-K2-W2': 'Bewaakt de kwaliteit en controleert op naleving van voorschriften'
+        }
+      };
+
+      return {
+        SoundFX: SoundFX,
+        safeStorage: safeStorage,
+        escapeHtml: escapeHtml,
+        parseDutchNumber: parseDutchNumber,
+        WESTPOORT_LOGO_SVG: WESTPOORT_LOGO_SVG,
+        KD_META: KD_META
+      };
+    })();
+  </script>
+
+  <script id="gww-exercise-3-script">
+    window.GWWExercises = window.GWWExercises || {};
+    window.GWWExercises[3] = (function () {
+      'use strict';
+
+      var SVG_NS = 'http://www.w3.org/2000/svg';
+
+      // Exact integer-millimeter surveying constants (zero float drift)
+      var NAP_PEILMERK_MM = 800;     // +0,800 m NAP
+      var BKB_CURB_MM = 650;         // +0,650 m NAP
+      var ACHTERBAAK_MM = 1350;      // 1,350 m
+      var IH_MM = 2150;              // +2,150 m NAP
+      var BOB_A_MM = -450;           // -0,450 m NAP
+      var DISTANCE_M = 20;           // 20 m
+      var SLOPE_MM_PER_M = 5;        // 5 mm/m = 0,5%
+      var BOB_B_MM = -550;           // -0,550 m NAP
+      var VB_A_TARGET_MM = 2600;     // 2,600 m
+      var VB_B_TARGET_MM = 2700;     // 2,700 m
+      var PIKET_A_START_MM = -380;   // +7 cm te hoog (VB 2,530 m)
+      var PIKET_B_START_MM = -610;   // -6 cm te laag (VB 2,760 m)
+      var PIKET_A_MIN_MM = -750;
+      var PIKET_A_MAX_MM = -150;
+      var PIKET_B_MIN_MM = -850;
+      var PIKET_B_MAX_MM = -250;
+      var CLOSE_4A_MM = 1352;        // 1,352 m (Delta +2 mm, binnen <= +-3 mm)
+      var CLOSE_4B_MM = 1390;        // 1,390 m (Delta +40 mm, afkeuren!)
+
+      // Eyepiece optical constants
+      var EYE_CX = 800;
+      var EYE_CY = 248;
+      var PX_PER_MM = 1.3;
+
+      var GLOSSARY_TERMS = [
+        { term: 'NAP (Normaal Amsterdams Peil)', desc: 'Het landelijke Nederlandse referentievlak (0,000 m) waaraan hoogtes op bouwtekeningen worden gekoppeld.' },
+        { term: 'Peilmerk (NAP-bout)', desc: 'Vaste bronzen bout in een gevel of kunstwerk met een nauwkeurig bekende hoogte t.o.v. NAP (hier +0,800 m NAP).' },
+        { term: 'IH (Instrumenthoogte)', desc: 'De hoogte van de horizontale kijklijn van het waterpastoestel t.o.v. NAP: IH = NAP-peilmerk + Achterbaak.' },
+        { term: 'Achterbaak', desc: 'De eerste aflezing op een punt met bekende hoogte (het NAP-peilmerk) waarmee je de instrumenthoogte (IH) bepaalt.' },
+        { term: 'Voorbaak', desc: 'De baakaflezing op een nieuw uit te zetten of te controleren punt (Voorbaak = IH − Ontwerphoogte). Gouden regel: hoe lager het punt, hoe hoger de voorbaak!' },
+        { term: 'E-baak (E-verdeling)', desc: 'Waterpasbaak met afwisselend rode en zwarte decimeters (100 mm). Elk blokje is 10 mm (1 cm), één complete E-figuur is 50 mm (5 cm).' },
+        { term: 'B.O.B. (Binnenonderkant Buis)', desc: 'De onderste binnenzijde van een rioolbuis waarover het water stroomt — leidend voor diepte en afschot van riolering.' },
+        { term: 'B.K.B. (Bovenkant Band)', desc: 'De bovenzijde van een trottoir- of opsluitband — leidend bij het uitzetten en stellen van banden en straatwerk.' },
+        { term: 'Verhang (Afschot)', desc: 'De helling waarmee een buis of weg afloopt voor waterafvoer, uitgedrukt in mm/m, % of verhouding (bijv. 5 mm/m = 0,5% = 1:200).' },
+        { term: 'Sluitcontrole', desc: 'Verplichte eindmeting terug op het oorspronkelijke NAP-peilmerk om te controleren of het statief tijdens het meten niet is gezakt of aangestoten (tolerantie ±2 à ±3 mm).' }
+      ];
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function withinMm(valMeters, targetMm, tolMm) {
+        return Math.abs(valMeters * 1000 - targetMm) <= tolMm + 1e-6;
+      }
+
+      function formatMmToMetersNL(mm, showPlus) {
+        var rounded = Math.round(mm);
+        var sign = rounded < 0 ? '-' : (showPlus && rounded > 0 ? '+' : '');
+        var abs = Math.abs(rounded);
+        var whole = Math.floor(abs / 1000);
+        var frac = String(abs % 1000).padStart(3, '0');
+        return sign + whole + ',' + frac;
+      }
+
+      function elevMmToSceneY(elevMm) {
+        var rawY = Math.round(376 + (-450 - elevMm) * 0.22);
+        return clamp(rawY, 318, 424);
+      }
+
+      function rodMmToY(hMm, readingMm) {
+        return EYE_CY - (hMm - readingMm) * PX_PER_MM;
+      }
+
+      function svgEl(tag, attrs, textContent) {
+        var el = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            el.setAttribute(k, String(attrs[k]));
+          });
+        }
+        if (textContent !== undefined) {
+          el.textContent = textContent;
+        }
+        return el;
+      }
+
+      function playSound(core, type) {
+        try {
+          if (!core || !core.SoundFX) return;
+          if (typeof core.SoundFX[type] === 'function') {
+            core.SoundFX[type]();
+          } else if (typeof core.SoundFX.play === 'function') {
+            core.SoundFX.play(type);
+          }
+        } catch (e) { /* no-op */ }
+      }
+
+      function createInitialState() {
+        return {
+          phase: '1',              // '1' | '2a' | '2b' | '3' | '4a' | '4b' | 'done'
+          activeStation: 'NAP',    // 'NAP' | 'A' | 'B'
+          eyepieceMm: ACHTERBAAK_MM,
+          ihConfirmed: false,
+          bobConceptDone: false,
+          calcConfirmed: false,
+          piketAElevMm: PIKET_A_START_MM,
+          piketBElevMm: PIKET_B_START_MM,
+          piketALocked: false,
+          piketBLocked: false,
+          laserLocked: false,
+          close4aDone: false,
+          completed: false,
+          completedReported: false,
+          errorCount: 0,
+          glossaryOpen: false,
+          draftAchterbaak: '',
+          draftIh: '',
+          draftBobB: '',
+          draftVbA: '',
+          draftVbB: '',
+          feedback: {
+            type: 'info',
+            title: 'Stap 1 — Achterbaak aflezen & instrumenthoogte (IH)',
+            body: 'De E-baak staat op het vaste NAP-peilmerk (+0,800 m NAP). Lees in de optische kijker rechts de middelste horizontale kruisdraad af (1 blokje = 10 mm, 1 hele E = 50 mm) en bereken daarna de instrumenthoogte IH.'
+          }
+        };
+      }
+
+      function buildWorkplaceSvgMarkup() {
+        return (
+          '<svg data-testid="exercise-svg" viewBox="0 0 960 540" class="w-full h-auto block select-none rounded-lg" role="img" aria-label="Dwarsdoorsnede werkterrein met NAP-peilmerk, waterpastoestel, rioolsleuf met piketten A en B, bouwlaser en optische kijker op E-baak">' +
+            '<defs>' +
+              '<clipPath id="ex3-scene-clip"><rect x="14" y="56" width="622" height="432" rx="10"/></clipPath>' +
+              '<clipPath id="ex3-eyepiece-clip"><circle cx="800" cy="248" r="116"/></clipPath>' +
+              '<linearGradient id="ex3-sky-grad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#E5F0FB"/>' +
+                '<stop offset="100%" stop-color="#F8FAFC"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex3-earth-grad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#DFC4A0"/>' +
+                '<stop offset="68%" stop-color="#CCA980"/>' +
+                '<stop offset="100%" stop-color="#B69068"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex3-trench-grad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#A88963"/>' +
+                '<stop offset="100%" stop-color="#876A47"/>' +
+              '</linearGradient>' +
+              '<radialGradient id="ex3-lens-grad" cx="50%" cy="45%" r="55%">' +
+                '<stop offset="70%" stop-color="#FFFFFF" stop-opacity="0"/>' +
+                '<stop offset="100%" stop-color="#0F172A" stop-opacity="0.16"/>' +
+              '</radialGradient>' +
+              '<pattern id="ex3-brick-pat" width="24" height="12" patternUnits="userSpaceOnUse">' +
+                '<rect width="24" height="12" fill="#9E4735"/>' +
+                '<path d="M0 0 H24 M0 6 H24 M12 0 V6 M0 6 V12 M24 6 V12" stroke="#D9C8B7" stroke-width="1.2"/>' +
+              '</pattern>' +
+              '<pattern id="ex3-sand-pat" width="22" height="18" patternUnits="userSpaceOnUse">' +
+                '<circle cx="4" cy="5" r="1" fill="#A68256" opacity="0.45"/>' +
+                '<circle cx="15" cy="12" r="1.1" fill="#947045" opacity="0.4"/>' +
+                '<circle cx="19" cy="4" r="0.9" fill="#B59268" opacity="0.5"/>' +
+                '<circle cx="9" cy="15" r="0.9" fill="#8C683E" opacity="0.35"/>' +
+              '</pattern>' +
+            '</defs>' +
+
+            // Outer backdrop
+            '<rect x="0" y="0" width="960" height="540" fill="#F8FAFC"/>' +
+
+            // Top SVG Header Strip
+            '<rect x="0" y="0" width="960" height="44" fill="#FFFFFF"/>' +
+            '<rect x="0" y="0" width="5" height="44" fill="#ED1A3B"/>' +
+            '<line x1="0" y1="44" x2="960" y2="44" stroke="#E2E5EA" stroke-width="1"/>' +
+            '<text id="ex3-svg-title" x="18" y="28" fill="#1B1918" font-size="15" font-weight="700">Dwarsdoorsnede werkterrein — Waterpassing &amp; afschot</text>' +
+            '<rect id="ex3-station-pill" x="652" y="8" width="292" height="28" rx="14" fill="#FDF2F4" stroke="#F8B4BF" stroke-width="1"/>' +
+            '<text id="ex3-svg-station-badge" x="798" y="27" text-anchor="middle" fill="#B91C1C" font-size="13" font-weight="700">Baak op: NAP-peilmerk</text>' +
+
+            // LEFT WORKPLACE CROSS-SECTION (clipped background & physical structures)
+            '<g clip-path="url(#ex3-scene-clip)">' +
+              // Sky
+              '<rect x="14" y="56" width="622" height="222" fill="url(#ex3-sky-grad)"/>' +
+              // Undisturbed earth
+              '<rect x="14" y="274" width="622" height="214" fill="url(#ex3-earth-grad)"/>' +
+              '<rect x="14" y="274" width="622" height="214" fill="url(#ex3-sand-pat)"/>' +
+              // Deeper clay stratum
+              '<rect x="14" y="434" width="622" height="54" fill="#B5916B"/>' +
+              '<line x1="14" y1="434" x2="636" y2="434" stroke="#9B7752" stroke-width="1.5" stroke-dasharray="6,4"/>' +
+
+              // Brick building facade (left)
+              '<rect x="14" y="88" width="98" height="186" fill="url(#ex3-brick-pat)" stroke="#7C3426" stroke-width="1.5"/>' +
+              '<rect x="14" y="80" width="104" height="10" fill="#334155"/>' +
+              '<rect x="14" y="252" width="98" height="22" fill="#94A3B8" stroke="#64748B" stroke-width="1"/>' +
+              // Building window
+              '<rect x="34" y="116" width="44" height="46" rx="2" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>' +
+              '<line x1="56" y1="116" x2="56" y2="162" stroke="#475569" stroke-width="1.5"/>' +
+              '<line x1="34" y1="139" x2="78" y2="139" stroke="#475569" stroke-width="1.5"/>' +
+
+              // Bronze NAP-peilmerk on brick wall
+              '<rect x="96" y="230" width="18" height="20" rx="3" fill="#B45309" stroke="#78350F" stroke-width="1.5"/>' +
+              '<circle cx="105" cy="240" r="4.5" fill="#F59E0B" stroke="#78350F" stroke-width="1"/>' +
+              '<rect x="114" y="237.5" width="14" height="5" rx="1.5" fill="#D97706" stroke="#78350F" stroke-width="1"/>' +
+
+              // Sidewalk, concrete trottoirband (B.K.B.), and road verge
+              '<rect x="112" y="268" width="130" height="10" fill="#CBD5E1" stroke="#94A3B8" stroke-width="1"/>' +
+              '<line x1="146" y1="268" x2="146" y2="278" stroke="#94A3B8" stroke-width="1"/>' +
+              '<line x1="180" y1="268" x2="180" y2="278" stroke="#94A3B8" stroke-width="1"/>' +
+              '<line x1="214" y1="268" x2="214" y2="278" stroke="#94A3B8" stroke-width="1"/>' +
+              // Trottoirband (B.K.B. +0,650 m)
+              '<rect x="242" y="262" width="20" height="34" rx="2" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>' +
+              '<line x1="242" y1="262" x2="262" y2="262" stroke="#1E293B" stroke-width="2"/>' +
+              // Road asphalt/verge strip
+              '<rect x="262" y="274" width="58" height="10" fill="#475569"/>' +
+
+              // Excavated Sewer Trench (x: 320..622, y: 274..434)
+              '<polygon points="316,274 328,434 614,434 626,274" fill="url(#ex3-trench-grad)" stroke="#6B4F30" stroke-width="1.5"/>' +
+              // Clean sand bedding layer on trench floor
+              '<polygon points="326,422 328,434 614,434 616,422" fill="#E9D4AA"/>' +
+              // Faint designed pipe invert reference (B.O.B. slope 5 mm/m)
+              '<line x1="348" y1="373" x2="606" y2="402" stroke="#F8FAFC" stroke-width="2" stroke-dasharray="5,5" opacity="0.75"/>' +
+
+              // Optical Waterpastoestel on yellow surveying tripod (x=212)
+              '<g id="ex3-waterpastoestel">' +
+                '<line x1="212" y1="168" x2="176" y2="268" stroke="#D97706" stroke-width="4.5" stroke-linecap="round"/>' +
+                '<line x1="212" y1="168" x2="212" y2="268" stroke="#B45309" stroke-width="4" stroke-linecap="round"/>' +
+                '<line x1="212" y1="168" x2="246" y2="268" stroke="#D97706" stroke-width="4.5" stroke-linecap="round"/>' +
+                '<rect x="196" y="164" width="32" height="7" rx="2" fill="#334155"/>' +
+                '<rect x="200" y="159" width="24" height="5" rx="1" fill="#F59E0B"/>' +
+                // Instrument optical head (axis y=154)
+                '<rect x="193" y="145" width="38" height="15" rx="3" fill="#EAB308" stroke="#854D0E" stroke-width="1.5"/>' +
+                '<rect x="228" y="147" width="8" height="11" rx="1.5" fill="#1E293B"/>' +
+                '<rect x="187" y="149" width="7" height="7" rx="1" fill="#1E293B"/>' +
+                '<circle cx="212" cy="152.5" r="3.5" fill="#1E293B"/>' +
+              '</g>' +
+
+              // Horizontal Optical Sightline (IH)
+              '<line id="ex3-sightline" x1="122" y1="154" x2="612" y2="154" stroke="#0284C7" stroke-width="2" stroke-dasharray="7,4"/>' +
+
+              // Bouwlaser / Rioollaser unit on trench bench
+              '<g id="ex3-bouwlaser-unit">' +
+                '<rect x="331" y="366" width="16" height="14" rx="2.5" fill="#1E293B" stroke="#0F172A" stroke-width="1"/>' +
+                '<rect x="333" y="368" width="12" height="5" rx="1" fill="#EAB308"/>' +
+                '<circle id="ex3-laser-led" cx="344" cy="375" r="2.5" fill="#F59E0B"/>' +
+              '</g>' +
+
+              // Glowing Bouwlaser 0,5% beam (hidden until both piketten locked)
+              '<g id="ex3-laser-beam-group" style="display:none">' +
+                '<line x1="346" y1="373" x2="612" y2="402.5" stroke="#ED1A3B" stroke-width="7" stroke-opacity="0.24" stroke-linecap="round"/>' +
+                '<line x1="346" y1="373" x2="612" y2="402.5" stroke="#ED1A3B" stroke-width="2.5" stroke-linecap="round"/>' +
+              '</g>' +
+
+              // Piket A (x = 372)
+              '<g id="ex3-piket-a-visual">' +
+                '<rect id="ex3-piket-a-body" x="365" y="361" width="14" height="73" rx="1.5" fill="#B45309" stroke="#78350F" stroke-width="1.5"/>' +
+                '<rect id="ex3-piket-a-cap" x="363" y="359" width="18" height="6" rx="1.5" fill="#F59E0B" stroke="#78350F" stroke-width="1"/>' +
+                '<circle id="ex3-piket-a-ring" cx="372" cy="361" r="12" fill="none" stroke="#ED1A3B" stroke-width="2" stroke-dasharray="3,2" style="display:none"/>' +
+              '</g>' +
+
+              // Piket B (x = 572)
+              '<g id="ex3-piket-b-visual">' +
+                '<rect id="ex3-piket-b-body" x="565" y="411" width="14" height="23" rx="1.5" fill="#B45309" stroke="#78350F" stroke-width="1.5"/>' +
+                '<rect id="ex3-piket-b-cap" x="563" y="409" width="18" height="6" rx="1.5" fill="#F59E0B" stroke="#78350F" stroke-width="1"/>' +
+                '<circle id="ex3-piket-b-ring" cx="572" cy="411" r="12" fill="none" stroke="#ED1A3B" stroke-width="2" stroke-dasharray="3,2" style="display:none"/>' +
+              '</g>' +
+
+              // Dynamic Miniature E-Baak in Workplace Scene
+              '<g id="ex3-scene-baak"></g>' +
+
+              // 20 m Dimension Line (y = 465)
+              '<line x1="372" y1="438" x2="372" y2="474" stroke="#475569" stroke-width="1.3"/>' +
+              '<line x1="572" y1="438" x2="572" y2="474" stroke="#475569" stroke-width="1.3"/>' +
+              '<line x1="372" y1="465" x2="572" y2="465" stroke="#475569" stroke-width="1.5"/>' +
+              '<polygon points="372,465 380,461 380,469" fill="#475569"/>' +
+              '<polygon points="572,465 564,461 564,469" fill="#475569"/>' +
+            '</g>' +
+
+            // Left Scene Card Frame
+            '<rect x="14" y="56" width="622" height="432" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>' +
+
+            // Leader Lines (drawn beneath label pills)
+            '<line x1="106" y1="83" x2="106" y2="230" stroke="#92400E" stroke-width="1.3" stroke-dasharray="3,2"/>' +
+            '<line x1="398" y1="138" x2="398" y2="154" stroke="#0284C7" stroke-width="1.4"/>' +
+            '<polyline points="184,305 246,264" fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="3,2"/>' +
+            '<line id="ex3-leader-a" x1="372" y1="255" x2="372" y2="357" stroke="#64748B" stroke-width="1.3" stroke-dasharray="3,2"/>' +
+            '<line id="ex3-leader-b" x1="572" y1="255" x2="572" y2="407" stroke="#64748B" stroke-width="1.3" stroke-dasharray="3,2"/>' +
+
+            // LEFT SCENE LABEL PILLS (zero pairwise overlap guaranteed)
+            '<rect x="20" y="59" width="180" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#D97706" stroke-width="1"/>' +
+            '<text id="ex3-lbl-nap" x="110" y="76" text-anchor="middle" fill="#92400E" font-size="13" font-weight="700">NAP-merk: +0,800 m</text>' +
+
+            '<rect id="ex3-pill-ih" x="304" y="114" width="188" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#0284C7" stroke-width="1"/>' +
+            '<text id="ex3-lbl-ih" x="398" y="131" text-anchor="middle" fill="#0369A1" font-size="13" font-weight="700">IH = ? (bereken)</text>' +
+
+            '<rect x="138" y="185" width="148" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#CBD5E1" stroke-width="1"/>' +
+            '<text id="ex3-lbl-level" x="212" y="202" text-anchor="middle" fill="#1B1918" font-size="13" font-weight="600">Waterpastoestel</text>' +
+
+            '<rect id="ex3-pill-piket-a" x="298" y="231" width="152" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#CBD5E1" stroke-width="1"/>' +
+            '<text id="ex3-lbl-piket-a" x="374" y="248" text-anchor="middle" fill="#1B1918" font-size="13" font-weight="600">Piket A (0 m)</text>' +
+
+            '<rect id="ex3-pill-piket-b" x="480" y="231" width="152" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#CBD5E1" stroke-width="1"/>' +
+            '<text id="ex3-lbl-piket-b" x="556" y="248" text-anchor="middle" fill="#1B1918" font-size="13" font-weight="600">Piket B (20 m)</text>' +
+
+            '<rect x="110" y="305" width="148" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#94A3B8" stroke-width="1"/>' +
+            '<text id="ex3-lbl-bkb" x="184" y="322" text-anchor="middle" fill="#334155" font-size="13" font-weight="600">B.K.B. +0,650 m</text>' +
+
+            '<g id="ex3-laser-lbl-group" style="display:none">' +
+              '<rect x="416" y="335" width="112" height="24" rx="6" fill="#FDF2F4" stroke="#ED1A3B" stroke-width="1.2"/>' +
+              '<text id="ex3-lbl-laser" x="472" y="352" text-anchor="middle" fill="#B91C1C" font-size="13" font-weight="700">Laser 0,5%</text>' +
+            '</g>' +
+
+            '<rect x="412" y="407" width="120" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#94A3B8" stroke-width="1"/>' +
+            '<text id="ex3-lbl-trench-bob" x="472" y="424" text-anchor="middle" fill="#1B1918" font-size="13" font-weight="600">B.O.B. riool</text>' +
+
+            '<rect x="402" y="453" width="140" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>' +
+            '<text id="ex3-lbl-dist" x="472" y="470" text-anchor="middle" fill="#1B1918" font-size="13" font-weight="700">20 m (5 mm/m)</text>' +
+
+            // Interactive SVG Hotspots for Piket A & Piket B (72x96 SVG units -> >= 48x64 CSS px at 1024px)
+            '<g data-testid="svg-hit-piket-a" class="svg-interactive" role="button" tabindex="0" aria-label="Selecteer Piket A (0 m)">' +
+              '<rect x="336" y="340" width="72" height="96" rx="8" fill="transparent" pointer-events="all"/>' +
+            '</g>' +
+            '<g data-testid="svg-hit-piket-b" class="svg-interactive" role="button" tabindex="0" aria-label="Selecteer Piket B (20 m)">' +
+              '<rect x="536" y="340" width="72" height="96" rx="8" fill="transparent" pointer-events="all"/>' +
+            '</g>' +
+
+            // RIGHT OPTICAL EYEPIECE CARD (x: 650..946, y: 56..488)
+            '<rect x="650" y="56" width="296" height="432" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>' +
+            '<text id="ex3-lbl-eye-title" x="798" y="76" text-anchor="middle" fill="#1B1918" font-size="14" font-weight="700">Optische kijker (E-baak)</text>' +
+            '<text id="ex3-lbl-eye-scale" x="798" y="99" text-anchor="middle" fill="#57534E" font-size="13" font-weight="500">1 blok = 10 mm &bull; 1 E = 50 mm</text>' +
+
+            // Optical Bezel & Lens Backdrop
+            '<circle cx="800" cy="248" r="122" fill="#0F172A" stroke="#334155" stroke-width="2"/>' +
+            '<circle cx="800" cy="248" r="116" fill="#EBF4FC"/>' +
+
+            // Dynamic E-Baak Rod Strip (strictly clipped to glass circle; numerals emitted only in [156..340])
+            '<g id="ex3-eyepiece-rod-layer" clip-path="url(#ex3-eyepiece-clip)"></g>' +
+
+            // Subtle Optical Vignette & Crisp Crosshairs ABOVE rod layer
+            '<circle cx="800" cy="248" r="116" fill="url(#ex3-lens-grad)" pointer-events="none"/>' +
+            '<g id="ex3-crosshairs" pointer-events="none">' +
+              // Horizontal center reading hair (middendraad)
+              '<line x1="684" y1="248" x2="916" y2="248" stroke="#1B1918" stroke-width="1.7"/>' +
+              // Red inward edge pointers highlighting middendraad
+              '<polygon points="685,243 696,248 685,253" fill="#ED1A3B"/>' +
+              '<polygon points="915,243 904,248 915,253" fill="#ED1A3B"/>' +
+              // Vertical crosshair
+              '<line x1="800" y1="132" x2="800" y2="364" stroke="#1B1918" stroke-width="1.15" opacity="0.8"/>' +
+              // Upper & lower stadia hairs (+50 mm / -50 mm)
+              '<line x1="764" y1="183" x2="836" y2="183" stroke="#1B1918" stroke-width="1.15" opacity="0.68"/>' +
+              '<line x1="764" y1="313" x2="836" y2="313" stroke="#1B1918" stroke-width="1.15" opacity="0.68"/>' +
+              // Inner glass rim
+              '<circle cx="800" cy="248" r="116" fill="none" stroke="#1E293B" stroke-width="2"/>' +
+            '</g>' +
+
+            '<text id="ex3-lbl-eye-cross" x="798" y="395" text-anchor="middle" fill="#B91C1C" font-size="13" font-weight="600">Middendraad = aflezing</text>' +
+
+            // Live Eyepiece Telemetry Box
+            '<rect id="ex3-eye-box" x="664" y="412" width="268" height="68" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>' +
+            '<text id="ex3-lbl-eye-sub" x="798" y="435" text-anchor="middle" fill="#57534E" font-size="13" font-weight="600">Lees de middendraad af</text>' +
+            '<text id="ex3-lbl-eye-val" x="798" y="463" text-anchor="middle" fill="#1B1918" font-size="14" font-weight="700">Stand: NAP-peilmerk</text>' +
+
+            // BOTTOM LEGEND BAR (y: 498..530)
+            '<rect x="14" y="498" width="932" height="32" rx="8" fill="#FFFFFF" stroke="#E2E5EA" stroke-width="1"/>' +
+            '<rect x="24" y="508" width="12" height="12" rx="2" fill="#D97706" stroke="#78350F" stroke-width="1"/>' +
+            '<text id="ex3-leg-1" x="42" y="519" fill="#1B1918" font-size="13" font-weight="500">NAP-peilmerk</text>' +
+
+            '<line x1="176" y1="514" x2="194" y2="514" stroke="#0284C7" stroke-width="2.5" stroke-dasharray="4,2"/>' +
+            '<text id="ex3-leg-2" x="202" y="519" fill="#1B1918" font-size="13" font-weight="500">Kijklijn (IH)</text>' +
+
+            '<rect x="342" y="508" width="12" height="6" fill="#C81E1E"/>' +
+            '<rect x="342" y="514" width="12" height="6" fill="#1B1918"/>' +
+            '<text id="ex3-leg-3" x="362" y="519" fill="#1B1918" font-size="13" font-weight="500">E-baak (10 mm)</text>' +
+
+            '<line x1="524" y1="514" x2="542" y2="514" stroke="#ED1A3B" stroke-width="3"/>' +
+            '<text id="ex3-leg-4" x="550" y="519" fill="#1B1918" font-size="13" font-weight="500">Bouwlaser 0,5%</text>' +
+
+            '<rect x="710" y="507" width="10" height="14" rx="1.5" fill="#B45309" stroke="#78350F" stroke-width="1"/>' +
+            '<text id="ex3-leg-5" x="728" y="519" fill="#1B1918" font-size="13" font-weight="500">Piket (B.O.B.)</text>' +
+          '</svg>'
+        );
+      }
+
+      function mount(containerEl, opts) {
+        opts = opts || {};
+        var core = window.GWWCore || {};
+        var escapeHtml = core.escapeHtml || function (s) { return String(s); };
+        var parseDutchNumber = core.parseDutchNumber || function (raw) {
+          var s = String(raw || '').trim().replace(',', '.');
+          return /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s) ? Number.parseFloat(s) : NaN;
+        };
+        var safeStorage = core.safeStorage || { get: function (k, f) { return f; }, set: function () {} };
+
+        var state = createInitialState();
+        var destroyed = false;
+        var timers = new Set();
+        var rafs = new Set();
+        var docListeners = [];
+        var lastClickCoords = null;
+        var lastPhaseTransition = null;
+
+        function markPhaseTransition() {
+          lastPhaseTransition = {
+            t: Date.now(),
+            x: lastClickCoords ? lastClickCoords.x : null,
+            y: lastClickCoords ? lastClickCoords.y : null
+          };
+        }
+
+        function isTransitionClickThrough(e) {
+          if (!e || e.detail <= 1 || !lastPhaseTransition) return false;
+          if (Date.now() - lastPhaseTransition.t > 400) return false;
+          if (lastPhaseTransition.x === null || lastPhaseTransition.y === null) return true;
+          return Math.hypot((e.clientX || 0) - lastPhaseTransition.x, (e.clientY || 0) - lastPhaseTransition.y) < 16;
+        }
+
+        function bindSingleClick(el, handler) {
+          if (!el) return;
+          el.addEventListener('click', function (e) {
+            if (e && e.detail > 1) {
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+            if (e && typeof e.clientX === 'number') {
+              lastClickCoords = { x: e.clientX, y: e.clientY };
+            }
+            handler(e);
+          });
+        }
+
+        function addTimer(fn, ms) {
+          var id = window.setTimeout(function () {
+            timers.delete(id);
+            if (!destroyed) fn();
+          }, ms);
+          timers.add(id);
+          return id;
+        }
+
+        function clearAllTimers() {
+          timers.forEach(function (id) { window.clearTimeout(id); });
+          timers.clear();
+          rafs.forEach(function (id) { window.cancelAnimationFrame(id); });
+          rafs.clear();
+        }
+
+        function addDocListener(type, fn) {
+          document.addEventListener(type, fn);
+          docListeners.push({ type: type, fn: fn });
+        }
+
+        function bindSvgButton(el, handler) {
+          if (!el) return;
+          el.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (e && e.detail > 1) return;
+            handler();
+          });
+          el.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+              e.preventDefault();
+              handler();
+            }
+          });
+        }
+
+        // Build base shell inside containerEl
+        var soundButtonMarkup = opts.hideSoundToggle ? '' : (
+          '<button type="button" data-testid="btn-sound-toggle" aria-pressed="true" class="tap-target inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#E2E5EA] bg-white hover:bg-[#F4F5F7] text-xs sm:text-sm font-semibold text-westpoort-dark transition-colors">' +
+            '<span data-role="sound-icon" aria-hidden="true">&#128266;</span>' +
+            '<span data-role="sound-label">Geluid aan</span>' +
+          '</button>'
+        );
+
+        containerEl.innerHTML =
+          '<div data-testid="exercise-root" data-exercise-id="3" data-completed="false" class="space-y-4">' +
+            // Top Exercise Bar
+            '<div class="wp-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">' +
+              '<div class="min-w-0">' +
+                '<div class="flex flex-wrap items-center gap-2 mb-1">' +
+                  '<span class="px-2 py-0.5 rounded bg-westpoort-dark text-white text-xs font-bold tracking-wide">Oefening 3</span>' +
+                  '<span class="px-2 py-0.5 rounded bg-westpoort-redSoft text-westpoort-red text-xs font-semibold">B1-K1-W3</span>' +
+                  '<span class="px-2 py-0.5 rounded bg-[#F1F5F9] text-westpoort-dark text-xs font-semibold">P5-K1-W2 / P6-K1-W3</span>' +
+                '</div>' +
+                '<h1 class="text-lg sm:text-xl font-bold text-westpoort-dark tracking-tight leading-snug">Maatvoeren: waterpassen, peil &amp; afschot uitzetten</h1>' +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<div class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg bg-[#F4F5F7] border border-[#E2E5EA] text-xs sm:text-sm font-semibold text-westpoort-dark">' +
+                  '<span class="text-westpoort-muted">Fouten:</span>' +
+                  '<span data-testid="error-counter" class="wp-tabular font-bold text-westpoort-dark">0</span>' +
+                '</div>' +
+                '<button type="button" data-testid="btn-glossary" class="tap-target inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#E2E5EA] bg-white hover:bg-[#F4F5F7] text-xs sm:text-sm font-semibold text-westpoort-dark transition-colors">' +
+                  '<span aria-hidden="true">&#128214;</span><span>Vakbegrippen</span>' +
+                '</button>' +
+                soundButtonMarkup +
+                '<button type="button" data-testid="btn-reset" class="tap-target inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-westpoort-dark hover:bg-[#33302E] text-white text-xs sm:text-sm font-semibold transition-colors">' +
+                  '<span aria-hidden="true">&#8635;</span><span>Opnieuw</span>' +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+
+            // Main Two-Column Grid
+            '<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">' +
+              // Left Stage (SVG + Feedback + Meetstaat)
+              '<div class="lg:col-span-8 min-w-0 space-y-3">' +
+                '<div class="wp-card p-2 sm:p-3">' +
+                  buildWorkplaceSvgMarkup() +
+                '</div>' +
+
+                '<div data-testid="feedback-panel" role="status" aria-live="polite" data-feedback-type="info" class="wp-card p-3.5 sm:p-4 border-l-4 border-l-[#0284C7] transition-colors">' +
+                  '<div class="flex items-start gap-3">' +
+                    '<span data-role="fb-badge" class="shrink-0 mt-0.5 inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold bg-[#E0F2FE] text-[#0369A1]" aria-hidden="true">i</span>' +
+                    '<div class="min-w-0">' +
+                      '<div data-role="fb-title" class="text-sm font-bold text-westpoort-dark"></div>' +
+                      '<p data-role="fb-body" class="text-sm text-westpoort-muted mt-0.5 leading-relaxed"></p>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+
+                // Digitale Meetstaat (B1-K1-W3 Registratie)
+                '<div data-testid="meetstaat-card" class="wp-card p-3.5 sm:p-4">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">' +
+                    '<h2 class="text-sm font-bold text-westpoort-dark">Digitale meetstaat (B1-K1-W3)</h2>' +
+                    '<span class="text-xs text-westpoort-muted">Verhang: 5 mm/m (0,5% = 1:200) over 20 m</span>' +
+                  '</div>' +
+                  '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs wp-tabular" data-role="meetstaat-grid"></div>' +
+                '</div>' +
+              '</div>' +
+
+              // Right Column (Action Panel + Progress Checklist)
+              '<div class="lg:col-span-4 min-w-0 space-y-3">' +
+                '<div data-testid="action-panel" data-phase="1" class="wp-card p-4"></div>' +
+
+                '<div class="wp-card p-4">' +
+                  '<h2 class="text-sm font-bold text-westpoort-dark mb-3">Voortgangschecklist</h2>' +
+                  '<ol data-testid="progress-checklist" class="space-y-2"></ol>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            // Tap-to-Open Glossary Modal
+            '<div data-testid="glossary-modal" role="dialog" aria-modal="true" aria-labelledby="ex3-glossary-title" class="hidden fixed inset-0 z-50 bg-black/50 p-3 sm:p-6 flex items-center justify-center">' +
+              '<div class="bg-white rounded-2xl border border-[#E2E5EA] shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">' +
+                '<div class="px-5 py-4 border-b border-[#E2E5EA] flex items-center justify-between gap-3">' +
+                  '<div>' +
+                    '<h2 id="ex3-glossary-title" class="text-base sm:text-lg font-bold text-westpoort-dark">Vakbegrippen &mdash; Maatvoeren &amp; Waterpassen</h2>' +
+                    '<p class="text-xs text-westpoort-muted mt-0.5">KD Grond-, water- en wegenbouw (Crebonr. 23303)</p>' +
+                  '</div>' +
+                  '<button type="button" data-testid="btn-glossary-close" class="tap-target px-3.5 py-2 rounded-lg border border-[#E2E5EA] bg-[#F4F5F7] hover:bg-[#E2E5EA] text-sm font-semibold text-westpoort-dark">Sluiten</button>' +
+                '</div>' +
+                '<div class="p-5 overflow-y-auto space-y-2.5">' +
+                  GLOSSARY_TERMS.map(function (item) {
+                    return (
+                      '<div class="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E5EA]">' +
+                        '<div class="text-sm font-bold text-westpoort-dark">' + escapeHtml(item.term) + '</div>' +
+                        '<div class="text-xs sm:text-sm text-westpoort-muted mt-0.5 leading-relaxed">' + escapeHtml(item.desc) + '</div>' +
+                      '</div>'
+                    );
+                  }).join('') +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        // DOM references scoped strictly to containerEl
+        var rootEl = containerEl.querySelector('[data-testid="exercise-root"]');
+        var feedbackPanel = rootEl.querySelector('[data-testid="feedback-panel"]');
+        var fbBadge = feedbackPanel.querySelector('[data-role="fb-badge"]');
+        var fbTitle = feedbackPanel.querySelector('[data-role="fb-title"]');
+        var fbBody = feedbackPanel.querySelector('[data-role="fb-body"]');
+        var actionPanel = rootEl.querySelector('[data-testid="action-panel"]');
+        var checklistEl = rootEl.querySelector('[data-testid="progress-checklist"]');
+        var errorCounterEl = rootEl.querySelector('[data-testid="error-counter"]');
+        var meetstaatGrid = rootEl.querySelector('[data-role="meetstaat-grid"]');
+        var btnReset = rootEl.querySelector('[data-testid="btn-reset"]');
+        var btnSound = rootEl.querySelector('[data-testid="btn-sound-toggle"]');
+        var btnGlossary = rootEl.querySelector('[data-testid="btn-glossary"]');
+        var glossaryModal = rootEl.querySelector('[data-testid="glossary-modal"]');
+        var btnGlossaryClose = rootEl.querySelector('[data-testid="btn-glossary-close"]');
+
+        // SVG references
+        var svgStationPill = rootEl.querySelector('#ex3-station-pill');
+        var svgStationBadge = rootEl.querySelector('#ex3-svg-station-badge');
+        var svgLblIh = rootEl.querySelector('#ex3-lbl-ih');
+        var svgPillIh = rootEl.querySelector('#ex3-pill-ih');
+        var svgLblPiketA = rootEl.querySelector('#ex3-lbl-piket-a');
+        var svgPillPiketA = rootEl.querySelector('#ex3-pill-piket-a');
+        var svgLblPiketB = rootEl.querySelector('#ex3-lbl-piket-b');
+        var svgPillPiketB = rootEl.querySelector('#ex3-pill-piket-b');
+        var svgPiketABody = rootEl.querySelector('#ex3-piket-a-body');
+        var svgPiketACap = rootEl.querySelector('#ex3-piket-a-cap');
+        var svgPiketARing = rootEl.querySelector('#ex3-piket-a-ring');
+        var svgPiketBBody = rootEl.querySelector('#ex3-piket-b-body');
+        var svgPiketBCap = rootEl.querySelector('#ex3-piket-b-cap');
+        var svgPiketBRing = rootEl.querySelector('#ex3-piket-b-ring');
+        var svgLeaderA = rootEl.querySelector('#ex3-leader-a');
+        var svgLeaderB = rootEl.querySelector('#ex3-leader-b');
+        var svgLaserBeamGroup = rootEl.querySelector('#ex3-laser-beam-group');
+        var svgLaserLblGroup = rootEl.querySelector('#ex3-laser-lbl-group');
+        var svgLaserLed = rootEl.querySelector('#ex3-laser-led');
+        var svgSceneBaak = rootEl.querySelector('#ex3-scene-baak');
+        var svgEyepieceRod = rootEl.querySelector('#ex3-eyepiece-rod-layer');
+        var svgEyeSub = rootEl.querySelector('#ex3-lbl-eye-sub');
+        var svgEyeVal = rootEl.querySelector('#ex3-lbl-eye-val');
+        var svgEyeBox = rootEl.querySelector('#ex3-eye-box');
+        var svgHitPiketA = rootEl.querySelector('[data-testid="svg-hit-piket-a"]');
+        var svgHitPiketB = rootEl.querySelector('[data-testid="svg-hit-piket-b"]');
+
+        function triggerShake(el) {
+          if (!el) return;
+          el.classList.remove('wp-shake');
+          void el.offsetWidth;
+          el.classList.add('wp-shake');
+          addTimer(function () { el.classList.remove('wp-shake'); }, 360);
+        }
+
+        function setFeedback(type, title, body) {
+          state.feedback = { type: type, title: title, body: body };
+        }
+
+        function updateSoundButton() {
+          if (!btnSound) return;
+          var isMuted = core.SoundFX && typeof core.SoundFX.isMuted === 'function' ? core.SoundFX.isMuted() : false;
+          btnSound.setAttribute('aria-pressed', isMuted ? 'false' : 'true');
+          var iconEl = btnSound.querySelector('[data-role="sound-icon"]');
+          var labelEl = btnSound.querySelector('[data-role="sound-label"]');
+          if (iconEl) iconEl.innerHTML = isMuted ? '&#128263;' : '&#128266;';
+          if (labelEl) labelEl.textContent = isMuted ? 'Geluid uit' : 'Geluid aan';
+        }
+
+        function setGlossaryOpen(open) {
+          state.glossaryOpen = Boolean(open);
+          if (state.glossaryOpen) {
+            glossaryModal.classList.remove('hidden');
+            btnGlossaryClose.focus();
+          } else {
+            glossaryModal.classList.add('hidden');
+            if (btnGlossary) btnGlossary.focus();
+          }
+        }
+
+        // Render genuine upright E-baak optical rod inside circular eyepiece
+        function renderEyepiece(readingMm) {
+          while (svgEyepieceRod.firstChild) {
+            svgEyepieceRod.removeChild(svgEyepieceRod.firstChild);
+          }
+
+          // White aluminum rod body
+          svgEyepieceRod.appendChild(svgEl('rect', {
+            x: 750, y: EYE_CY - 124, width: 104, height: 248,
+            fill: '#FFFFFF', stroke: '#334155', 'stroke-width': 1.5
+          }));
+          // Subtle column divider between numerals and E-blocks
+          svgEyepieceRod.appendChild(svgEl('line', {
+            x1: 798, y1: EYE_CY - 124, x2: 798, y2: EYE_CY + 124,
+            stroke: '#CBD5E1', 'stroke-width': 1
+          }));
+
+          var minDec = Math.floor((readingMm - 115) / 100);
+          var maxDec = Math.floor((readingMm + 115) / 100);
+
+          for (var d = minDec; d <= maxDec; d++) {
+            if (d < 0) continue;
+            var baseMm = d * 100;
+            var isRed = Math.abs(d) % 2 === 1;
+            var color = isRed ? '#C81E1E' : '#1B1918';
+
+            // Decimeter boundary divider line across numeral column
+            var yBase = rodMmToY(baseMm, readingMm);
+            svgEyepieceRod.appendChild(svgEl('line', {
+              x1: 750, y1: yBase.toFixed(1), x2: 798, y2: yBase.toFixed(1),
+              stroke: color, 'stroke-width': 1.8
+            }));
+
+            // Mid-decimeter (+50 mm) helper tick
+            var yMid = rodMmToY(baseMm + 50, readingMm);
+            svgEyepieceRod.appendChild(svgEl('line', {
+              x1: 787, y1: yMid.toFixed(1), x2: 798, y2: yMid.toFixed(1),
+              stroke: '#94A3B8', 'stroke-width': 1.2
+            }));
+
+            // Lower 50 mm (0..50 mm): authentic upright E-figure
+            // Left vertical spine (0..50 mm)
+            svgEyepieceRod.appendChild(svgEl('rect', {
+              x: 798, y: rodMmToY(baseMm + 50, readingMm).toFixed(1),
+              width: 11, height: (50 * PX_PER_MM).toFixed(1),
+              fill: color
+            }));
+            // Tooth 1 (0..10 mm)
+            svgEyepieceRod.appendChild(svgEl('rect', {
+              x: 798, y: rodMmToY(baseMm + 10, readingMm).toFixed(1),
+              width: 56, height: (10 * PX_PER_MM).toFixed(1),
+              fill: color
+            }));
+            // Tooth 2 (20..30 mm)
+            svgEyepieceRod.appendChild(svgEl('rect', {
+              x: 798, y: rodMmToY(baseMm + 30, readingMm).toFixed(1),
+              width: 56, height: (10 * PX_PER_MM).toFixed(1),
+              fill: color
+            }));
+            // Tooth 3 (40..50 mm)
+            svgEyepieceRod.appendChild(svgEl('rect', {
+              x: 798, y: rodMmToY(baseMm + 50, readingMm).toFixed(1),
+              width: 56, height: (10 * PX_PER_MM).toFixed(1),
+              fill: color
+            }));
+
+            // Upper 50 mm (50..100 mm): matching 10 mm alternating blocks
+            // Block 4 (60..70 mm)
+            svgEyepieceRod.appendChild(svgEl('rect', {
+              x: 798, y: rodMmToY(baseMm + 70, readingMm).toFixed(1),
+              width: 56, height: (10 * PX_PER_MM).toFixed(1),
+              fill: color
+            }));
+            // Block 5 (80..90 mm)
+            svgEyepieceRod.appendChild(svgEl('rect', {
+              x: 798, y: rodMmToY(baseMm + 90, readingMm).toFixed(1),
+              width: 56, height: (10 * PX_PER_MM).toFixed(1),
+              fill: color
+            }));
+
+            // Decimeter numeral: STRICTLY emitted ONLY when labelY in [156..340] (0 clips, 0 overlaps!)
+            var labelY = rodMmToY(baseMm + 14, readingMm);
+            if (labelY >= 156 && labelY <= 340) {
+              var numText = Math.floor(d / 10) + ',' + (d % 10);
+              svgEyepieceRod.appendChild(svgEl('text', {
+                x: 774,
+                y: labelY.toFixed(1),
+                'text-anchor': 'middle',
+                'dominant-baseline': 'central',
+                'font-size': 18,
+                'font-weight': 700,
+                fill: color
+              }, numText));
+            }
+          }
+        }
+
+        // Render miniature E-baak at active station in left workplace scene
+        function renderSceneBaak() {
+          while (svgSceneBaak.firstChild) {
+            svgSceneBaak.removeChild(svgSceneBaak.firstChild);
+          }
+          var baakX = 121;
+          var bottomY = 238;
+          if (state.activeStation === 'A') {
+            baakX = 372;
+            bottomY = elevMmToSceneY(state.piketAElevMm);
+          } else if (state.activeStation === 'B') {
+            baakX = 572;
+            bottomY = elevMmToSceneY(state.piketBElevMm);
+          }
+          var topY = 112;
+          var h = Math.max(24, bottomY - topY);
+
+          svgSceneBaak.appendChild(svgEl('rect', {
+            x: baakX - 5, y: topY, width: 10, height: h,
+            fill: '#FFFFFF', stroke: '#334155', 'stroke-width': 1.2
+          }));
+
+          var stripeH = 8;
+          var idx = 0;
+          for (var sy = bottomY - stripeH; sy >= topY; sy -= stripeH) {
+            var isRedBand = Math.floor(idx / 3) % 2 === 0;
+            if (idx % 2 === 0) {
+              svgSceneBaak.appendChild(svgEl('rect', {
+                x: baakX - 4, y: sy, width: 8, height: Math.min(stripeH - 1, bottomY - sy),
+                fill: isRedBand ? '#C81E1E' : '#1B1918'
+              }));
+            }
+            idx++;
+          }
+
+          // Active optical reading target ring on sightline y=154
+          svgSceneBaak.appendChild(svgEl('circle', {
+            cx: baakX, cy: 154, r: 7.5,
+            fill: 'none', stroke: '#ED1A3B', 'stroke-width': 2
+          }));
+          svgSceneBaak.appendChild(svgEl('circle', {
+            cx: baakX, cy: 154, r: 2,
+            fill: '#ED1A3B'
+          }));
+        }
+
+        function renderSvg() {
+          // Station badge
+          var stationTxt = 'Baak op: NAP-peilmerk';
+          if (state.activeStation === 'A') stationTxt = 'Baak op: Piket A (0 m)';
+          else if (state.activeStation === 'B') stationTxt = 'Baak op: Piket B (20 m)';
+          svgStationBadge.textContent = stationTxt;
+          if (state.completed) {
+            svgStationPill.setAttribute('fill', '#DCFCE7');
+            svgStationPill.setAttribute('stroke', '#86EFAC');
+            svgStationBadge.setAttribute('fill', '#166534');
+            svgStationBadge.textContent = 'Sluitcontrole goedgekeurd ✓';
+          } else {
+            svgStationPill.setAttribute('fill', '#FDF2F4');
+            svgStationPill.setAttribute('stroke', '#F8B4BF');
+            svgStationBadge.setAttribute('fill', '#B91C1C');
+          }
+
+          // IH pill
+          if (state.ihConfirmed) {
+            svgLblIh.textContent = 'IH = +2,150 m NAP';
+            svgPillIh.setAttribute('fill', '#E0F2FE');
+            svgPillIh.setAttribute('stroke', '#0284C7');
+          } else {
+            svgLblIh.textContent = 'IH = ? (bereken)';
+            svgPillIh.setAttribute('fill', '#FFFFFF');
+            svgPillIh.setAttribute('stroke', '#0284C7');
+          }
+
+          // Piket A & B elevation geometry
+          var yA = elevMmToSceneY(state.piketAElevMm);
+          var yB = elevMmToSceneY(state.piketBElevMm);
+          svgPiketABody.setAttribute('y', String(yA));
+          svgPiketABody.setAttribute('height', String(434 - yA));
+          svgPiketACap.setAttribute('y', String(yA - 2));
+          svgPiketARing.setAttribute('cy', String(yA));
+          svgLeaderA.setAttribute('y2', String(yA - 4));
+
+          svgPiketBBody.setAttribute('y', String(yB));
+          svgPiketBBody.setAttribute('height', String(434 - yB));
+          svgPiketBCap.setAttribute('y', String(yB - 2));
+          svgPiketBRing.setAttribute('cy', String(yB));
+          svgLeaderB.setAttribute('y2', String(yB - 4));
+
+          svgPiketARing.style.display = (state.phase === '3' && state.activeStation === 'A') ? '' : 'none';
+          svgPiketBRing.style.display = (state.phase === '3' && state.activeStation === 'B') ? '' : 'none';
+
+          // Piket cap colors & labels
+          svgPiketACap.setAttribute('fill', state.piketALocked ? '#16A34A' : (state.phase === '3' && state.activeStation === 'A' ? '#ED1A3B' : '#F59E0B'));
+          svgPiketBCap.setAttribute('fill', state.piketBLocked ? '#16A34A' : (state.phase === '3' && state.activeStation === 'B' ? '#ED1A3B' : '#F59E0B'));
+
+          if (state.piketALocked) {
+            svgLblPiketA.textContent = 'Piket A: -0,450 ✓';
+            svgPillPiketA.setAttribute('fill', '#DCFCE7');
+            svgPillPiketA.setAttribute('stroke', '#16A34A');
+            svgLblPiketA.setAttribute('fill', '#166534');
+          } else if (state.phase === '3') {
+            svgLblPiketA.textContent = 'Piket A: ' + formatMmToMetersNL(state.piketAElevMm, true);
+            svgPillPiketA.setAttribute('fill', state.activeStation === 'A' ? '#FDF2F4' : '#FFFFFF');
+            svgPillPiketA.setAttribute('stroke', state.activeStation === 'A' ? '#ED1A3B' : '#CBD5E1');
+            svgLblPiketA.setAttribute('fill', state.activeStation === 'A' ? '#B91C1C' : '#1B1918');
+          } else {
+            svgLblPiketA.textContent = 'Piket A (0 m)';
+            svgPillPiketA.setAttribute('fill', '#FFFFFF');
+            svgPillPiketA.setAttribute('stroke', '#CBD5E1');
+            svgLblPiketA.setAttribute('fill', '#1B1918');
+          }
+
+          if (state.piketBLocked) {
+            svgLblPiketB.textContent = 'Piket B: -0,550 ✓';
+            svgPillPiketB.setAttribute('fill', '#DCFCE7');
+            svgPillPiketB.setAttribute('stroke', '#16A34A');
+            svgLblPiketB.setAttribute('fill', '#166534');
+          } else if (state.phase === '3') {
+            svgLblPiketB.textContent = 'Piket B: ' + formatMmToMetersNL(state.piketBElevMm, true);
+            svgPillPiketB.setAttribute('fill', state.activeStation === 'B' ? '#FDF2F4' : '#FFFFFF');
+            svgPillPiketB.setAttribute('stroke', state.activeStation === 'B' ? '#ED1A3B' : '#CBD5E1');
+            svgLblPiketB.setAttribute('fill', state.activeStation === 'B' ? '#B91C1C' : '#1B1918');
+          } else {
+            svgLblPiketB.textContent = 'Piket B (20 m)';
+            svgPillPiketB.setAttribute('fill', '#FFFFFF');
+            svgPillPiketB.setAttribute('stroke', '#CBD5E1');
+            svgLblPiketB.setAttribute('fill', '#1B1918');
+          }
+
+          // Bouwlaser visibility (strictly display:none when unlocked!)
+          svgLaserBeamGroup.style.display = state.laserLocked ? '' : 'none';
+          svgLaserLblGroup.style.display = state.laserLocked ? '' : 'none';
+          svgLaserLed.setAttribute('fill', state.laserLocked ? '#ED1A3B' : '#F59E0B');
+
+          // Eyepiece telemetry box (STRICT Phase 1 anti-spoiler!)
+          if (state.phase === '1') {
+            svgEyeSub.textContent = 'Lees de middendraad af';
+            svgEyeVal.textContent = 'Stand: NAP-peilmerk';
+            svgEyeBox.setAttribute('fill', '#F8FAFC');
+            svgEyeBox.setAttribute('stroke', '#CBD5E1');
+            svgEyeVal.setAttribute('fill', '#1B1918');
+          } else if (state.phase === '2a' || state.phase === '2b') {
+            svgEyeSub.textContent = 'Bevestigde achterbaak';
+            svgEyeVal.textContent = 'NAP: 1,350 m (IH +2,150)';
+            svgEyeBox.setAttribute('fill', '#F0FDF4');
+            svgEyeBox.setAttribute('stroke', '#86EFAC');
+            svgEyeVal.setAttribute('fill', '#166534');
+          } else if (state.phase === '3') {
+            var isA = state.activeStation === 'A';
+            var targetVb = isA ? VB_A_TARGET_MM : VB_B_TARGET_MM;
+            var curVb = IH_MM - (isA ? state.piketAElevMm : state.piketBElevMm);
+            var onTarget = curVb === targetVb;
+            svgEyeSub.textContent = isA ? 'Piket A (0 m)' : 'Piket B (20 m)';
+            svgEyeVal.textContent = 'Doel: ' + formatMmToMetersNL(targetVb, false) + ' m • Nu: ' + formatMmToMetersNL(curVb, false) + ' m';
+            svgEyeBox.setAttribute('fill', onTarget ? '#F0FDF4' : '#F8FAFC');
+            svgEyeBox.setAttribute('stroke', onTarget ? '#16A34A' : '#CBD5E1');
+            svgEyeVal.setAttribute('fill', onTarget ? '#166534' : '#1B1918');
+          } else if (state.phase === '4a') {
+            svgEyeSub.textContent = 'Sluitcontrole (begin: 1,350 m)';
+            svgEyeVal.textContent = 'Sluit: 1,352 m (Δ +2 mm)';
+            svgEyeBox.setAttribute('fill', '#F0F9FF');
+            svgEyeBox.setAttribute('stroke', '#38BDF8');
+            svgEyeVal.setAttribute('fill', '#0369A1');
+          } else if (state.phase === '4b') {
+            svgEyeSub.textContent = 'Statief aangestoten!';
+            svgEyeVal.textContent = 'Sluit: 1,390 m (Δ +40 mm)';
+            svgEyeBox.setAttribute('fill', '#FEF2F2');
+            svgEyeBox.setAttribute('stroke', '#F87171');
+            svgEyeVal.setAttribute('fill', '#B91C1C');
+          } else {
+            svgEyeSub.textContent = 'Sluitcontrole afgerond';
+            svgEyeVal.textContent = 'Meting goedgekeurd ✓';
+            svgEyeBox.setAttribute('fill', '#F0FDF4');
+            svgEyeBox.setAttribute('stroke', '#16A34A');
+            svgEyeVal.setAttribute('fill', '#166534');
+          }
+
+          renderSceneBaak();
+          renderEyepiece(state.eyepieceMm);
+        }
+
+        function renderFeedback() {
+          var fb = state.feedback;
+          feedbackPanel.setAttribute('data-feedback-type', fb.type);
+          fbTitle.textContent = fb.title;
+          fbBody.textContent = fb.body;
+
+          feedbackPanel.classList.remove('border-l-[#0284C7]', 'border-l-[#16A34A]', 'border-l-[#ED1A3B]', 'border-l-[#D97706]', 'bg-[#FEF2F2]', 'bg-[#F0FDF4]', 'bg-[#FFFBEB]');
+          fbBadge.classList.remove('bg-[#E0F2FE]', 'text-[#0369A1]', 'bg-[#DCFCE7]', 'text-[#15803D]', 'bg-[#FEE2E2]', 'text-[#B91C1C]', 'bg-[#FEF3C7]', 'text-[#B45309]');
+
+          if (fb.type === 'success') {
+            feedbackPanel.classList.add('border-l-[#16A34A]', 'bg-[#F0FDF4]');
+            fbBadge.classList.add('bg-[#DCFCE7]', 'text-[#15803D]');
+            fbBadge.textContent = '✓';
+          } else if (fb.type === 'error') {
+            feedbackPanel.classList.add('border-l-[#ED1A3B]', 'bg-[#FEF2F2]');
+            fbBadge.classList.add('bg-[#FEE2E2]', 'text-[#B91C1C]');
+            fbBadge.textContent = '!';
+          } else if (fb.type === 'warning') {
+            feedbackPanel.classList.add('border-l-[#D97706]', 'bg-[#FFFBEB]');
+            fbBadge.classList.add('bg-[#FEF3C7]', 'text-[#B45309]');
+            fbBadge.textContent = '!';
+          } else {
+            feedbackPanel.classList.add('border-l-[#0284C7]');
+            fbBadge.classList.add('bg-[#E0F2FE]', 'text-[#0369A1]');
+            fbBadge.textContent = 'i';
+          }
+        }
+
+        function renderChecklist() {
+          var steps = [
+            {
+              id: '1',
+              label: 'Achterbaak aflezen & IH berekenen',
+              status: state.ihConfirmed ? 'done' : 'active'
+            },
+            {
+              id: '2',
+              label: 'B.O.B. / B.K.B. & verhang berekenen',
+              status: state.calcConfirmed ? 'done' : ((state.phase === '2a' || state.phase === '2b') ? 'active' : 'pending')
+            },
+            {
+              id: '3',
+              label: state.calcConfirmed ? 'Piket A op maat stellen (2,600 m)' : 'Piket A op maat stellen',
+              status: state.piketALocked ? 'done' : (state.phase === '3' ? 'active' : 'pending')
+            },
+            {
+              id: '4',
+              label: 'Piket B & bouwlaser (0,5%) vastzetten',
+              status: state.laserLocked ? 'done' : (state.phase === '3' && state.piketALocked ? 'active' : 'pending')
+            },
+            {
+              id: '5',
+              label: 'Sluitcontrole op NAP-peilmerk',
+              status: state.completed ? 'done' : ((state.phase === '4a' || state.phase === '4b') ? 'active' : 'pending')
+            }
+          ];
+
+          checklistEl.innerHTML = steps.map(function (s) {
+            var dotClass = s.status === 'done'
+              ? 'bg-[#16A34A] text-white border-[#16A34A]'
+              : (s.status === 'active'
+                ? 'bg-westpoort-red text-white border-westpoort-red'
+                : 'bg-white text-westpoort-muted border-[#CBD5E1]');
+            var rowClass = s.status === 'done'
+              ? 'bg-[#F0FDF4] border-[#BBF7D0]'
+              : (s.status === 'active'
+                ? 'bg-westpoort-redSoft border-[#F8B4BF]'
+                : 'bg-[#F8FAFC] border-[#E2E5EA]');
+            var icon = s.status === 'done' ? '✓' : s.id;
+            return (
+              '<li data-testid="checklist-item" data-step-id="' + s.id + '" data-step-status="' + s.status + '" class="flex items-center gap-2.5 px-3 py-2 rounded-lg border text-xs sm:text-sm ' + rowClass + '">' +
+                '<span class="shrink-0 w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold ' + dotClass + '" aria-hidden="true">' + icon + '</span>' +
+                '<span class="font-medium text-westpoort-dark leading-snug">' + escapeHtml(s.label) + '</span>' +
+              '</li>'
+            );
+          }).join('');
+        }
+
+        function renderMeetstaat() {
+          var cells = [
+            { k: 'NAP-peilmerk', v: '+0,800 m NAP', ok: true },
+            { k: 'Achterbaak', v: state.ihConfirmed ? '1,350 m' : '—', ok: state.ihConfirmed },
+            { k: 'Instrumenthoogte', v: state.ihConfirmed ? '+2,150 m NAP' : '—', ok: state.ihConfirmed },
+            { k: 'B.O.B. Piket A', v: '-0,450 m NAP', ok: true },
+            { k: 'B.O.B. Piket B', v: state.calcConfirmed ? '-0,550 m NAP' : '—', ok: state.calcConfirmed },
+            { k: 'Voorbaak A', v: state.calcConfirmed ? '2,600 m' + (state.piketALocked ? ' ✓' : '') : '—', ok: state.piketALocked },
+            { k: 'Voorbaak B', v: state.calcConfirmed ? '2,700 m' + (state.piketBLocked ? ' ✓' : '') : '—', ok: state.piketBLocked },
+            { k: 'Sluitcontrole', v: state.completed ? '1,352 m (OK)' : (state.close4aDone ? '1,352 m ✓' : '—'), ok: state.completed }
+          ];
+          meetstaatGrid.innerHTML = cells.map(function (c) {
+            return (
+              '<div class="px-2.5 py-2 rounded-lg border ' + (c.ok ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-white border-[#E2E5EA]') + '">' +
+                '<div class="text-[11px] text-westpoort-muted leading-tight">' + escapeHtml(c.k) + '</div>' +
+                '<div class="font-bold text-westpoort-dark mt-0.5">' + escapeHtml(c.v) + '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        function renderActionPanel() {
+          actionPanel.setAttribute('data-phase', state.phase);
+
+          if (state.phase === '1') {
+            actionPanel.innerHTML =
+              '<div class="wp-fade-in space-y-3">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Stap 1 van 4</span>' +
+                  '<span class="text-xs text-westpoort-muted">NAP = +0,800 m</span>' +
+                '</div>' +
+                '<h2 class="text-base font-bold text-westpoort-dark">Achterbaak aflezen &amp; IH berekenen</h2>' +
+                '<p class="text-xs sm:text-sm text-westpoort-muted leading-relaxed">Lees de <strong>middendraad</strong> op de rode decimeter in de kijker af en bereken daarna de instrumenthoogte (<code class="px-1 py-0.5 rounded bg-[#F4F5F7] text-westpoort-dark">IH = NAP + Achterbaak</code>).</p>' +
+                '<form data-role="form-phase1" class="space-y-3" novalidate>' +
+                  '<div>' +
+                    '<label for="ex3-input-achterbaak" class="block text-xs font-semibold text-westpoort-dark mb-1">Achterbaak op NAP-peilmerk (in m)</label>' +
+                    '<input id="ex3-input-achterbaak" data-testid="input-achterbaak" type="text" inputmode="decimal" autocomplete="off" placeholder="bijv. 1,240" value="' + escapeHtml(state.draftAchterbaak) + '" class="tap-target w-full px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm wp-tabular font-semibold text-westpoort-dark focus:outline-none focus:ring-2 focus:ring-westpoort-red focus:border-westpoort-red"/>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label for="ex3-input-ih" class="block text-xs font-semibold text-westpoort-dark mb-1">Instrumenthoogte IH (in m NAP)</label>' +
+                    '<input id="ex3-input-ih" data-testid="input-ih" type="text" inputmode="decimal" autocomplete="off" placeholder="bijv. 2,040" value="' + escapeHtml(state.draftIh) + '" class="tap-target w-full px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm wp-tabular font-semibold text-westpoort-dark focus:outline-none focus:ring-2 focus:ring-westpoort-red focus:border-westpoort-red"/>' +
+                  '</div>' +
+                  '<button type="submit" data-testid="btn-check-phase1" class="tap-target w-full px-4 py-2.5 rounded-lg bg-westpoort-red hover:bg-westpoort-redDark text-white text-sm font-bold transition-colors">Controleer achterbaak &amp; IH</button>' +
+                '</form>' +
+              '</div>';
+
+            var form1 = actionPanel.querySelector('[data-role="form-phase1"]');
+            var btnCheck1 = actionPanel.querySelector('[data-testid="btn-check-phase1"]');
+            var inAb = actionPanel.querySelector('[data-testid="input-achterbaak"]');
+            var inIh = actionPanel.querySelector('[data-testid="input-ih"]');
+            inAb.addEventListener('input', function () { state.draftAchterbaak = inAb.value; });
+            inIh.addEventListener('input', function () { state.draftIh = inIh.value; });
+            btnCheck1.addEventListener('click', function (e) {
+              if (e && e.detail > 1) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+              }
+              if (e && typeof e.clientX === 'number') {
+                lastClickCoords = { x: e.clientX, y: e.clientY };
+              }
+            });
+            form1.addEventListener('submit', function (e) {
+              e.preventDefault();
+              handleCheckPhase1(inAb.value, inIh.value);
+            });
+            return;
+          }
+
+          if (state.phase === '2a') {
+            actionPanel.innerHTML =
+              '<div class="wp-fade-in space-y-3">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Stap 2a van 4</span>' +
+                  '<span class="text-xs text-westpoort-muted">IH = +2,150 m NAP</span>' +
+                '</div>' +
+                '<h2 class="text-base font-bold text-westpoort-dark">Maatvoeringstekening: B.O.B. vs. B.K.B.</h2>' +
+                '<p class="text-xs sm:text-sm text-westpoort-muted leading-relaxed">Op de tekening staan <strong>B.O.B.</strong> (bij het riool in de sleuf) en <strong>B.K.B.</strong> (bij de trottoirband). Welke omschrijving is juist?</p>' +
+                '<div class="space-y-2">' +
+                  '<button type="button" data-testid="btn-bob-opt-a" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors"><strong>A.</strong> B.O.B. = Bovenkant Ondergrondse Buis en B.K.B. = Binnenkant Buis</button>' +
+                  '<button type="button" data-testid="btn-bob-opt-b" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors"><strong>B.</strong> B.O.B. = Binnenonderkant Buis (waterlijn riool) en B.K.B. = Bovenkant Band (trottoirband)</button>' +
+                  '<button type="button" data-testid="btn-bob-opt-c" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors"><strong>C.</strong> B.O.B. = Bovenkant Band en B.K.B. = Binnenonderkant Buis</button>' +
+                '</div>' +
+              '</div>';
+
+            bindSingleClick(actionPanel.querySelector('[data-testid="btn-bob-opt-a"]'), function () { handleBobConcept('a'); });
+            bindSingleClick(actionPanel.querySelector('[data-testid="btn-bob-opt-b"]'), function () { handleBobConcept('b'); });
+            bindSingleClick(actionPanel.querySelector('[data-testid="btn-bob-opt-c"]'), function () { handleBobConcept('c'); });
+            return;
+          }
+
+          if (state.phase === '2b') {
+            actionPanel.innerHTML =
+              '<div class="wp-fade-in space-y-3">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Stap 2b van 4</span>' +
+                  '<span class="text-xs text-westpoort-muted">Verhang 5 mm/m (0,5%)</span>' +
+                '</div>' +
+                '<h2 class="text-base font-bold text-westpoort-dark">Ontwerphoogte &amp; gewenste voorbaken</h2>' +
+                '<div class="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E5EA] text-xs space-y-1 wp-tabular">' +
+                  '<div><strong>IH:</strong> +2,150 m NAP &bull; <strong>B.O.B. Piket A (0 m):</strong> -0,450 m NAP</div>' +
+                  '<div><strong>Afstand A &rarr; B:</strong> 20 m &bull; <strong>Afschot:</strong> 5 mm/m stroomafwaarts</div>' +
+                '</div>' +
+                '<form data-role="form-phase2" class="space-y-2.5" novalidate>' +
+                  '<div>' +
+                    '<label for="ex3-input-bob-b" class="block text-xs font-semibold text-westpoort-dark mb-1">B.O.B. Piket B (in m NAP)</label>' +
+                    '<input id="ex3-input-bob-b" data-testid="input-bob-b" type="text" inputmode="text" autocomplete="off" placeholder="bijv. -0,620" value="' + escapeHtml(state.draftBobB) + '" class="tap-target w-full px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm wp-tabular font-semibold text-westpoort-dark focus:outline-none focus:ring-2 focus:ring-westpoort-red"/>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label for="ex3-input-vb-a" class="block text-xs font-semibold text-westpoort-dark mb-1">Gewenste voorbaak Piket A (IH &minus; B.O.B. A, in m)</label>' +
+                    '<input id="ex3-input-vb-a" data-testid="input-vb-a" type="text" inputmode="decimal" autocomplete="off" placeholder="bijv. 2,480" value="' + escapeHtml(state.draftVbA) + '" class="tap-target w-full px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm wp-tabular font-semibold text-westpoort-dark focus:outline-none focus:ring-2 focus:ring-westpoort-red"/>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label for="ex3-input-vb-b" class="block text-xs font-semibold text-westpoort-dark mb-1">Gewenste voorbaak Piket B (IH &minus; B.O.B. B, in m)</label>' +
+                    '<input id="ex3-input-vb-b" data-testid="input-vb-b" type="text" inputmode="decimal" autocomplete="off" placeholder="bijv. 2,580" value="' + escapeHtml(state.draftVbB) + '" class="tap-target w-full px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm wp-tabular font-semibold text-westpoort-dark focus:outline-none focus:ring-2 focus:ring-westpoort-red"/>' +
+                  '</div>' +
+                  '<button type="submit" data-testid="btn-check-phase2" class="tap-target w-full px-4 py-2.5 rounded-lg bg-westpoort-red hover:bg-westpoort-redDark text-white text-sm font-bold transition-colors">Controleer berekening</button>' +
+                '</form>' +
+              '</div>';
+
+            var form2 = actionPanel.querySelector('[data-role="form-phase2"]');
+            var btnCheck2 = actionPanel.querySelector('[data-testid="btn-check-phase2"]');
+            var inBobB = actionPanel.querySelector('[data-testid="input-bob-b"]');
+            var inVbA = actionPanel.querySelector('[data-testid="input-vb-a"]');
+            var inVbB = actionPanel.querySelector('[data-testid="input-vb-b"]');
+            inBobB.addEventListener('input', function () { state.draftBobB = inBobB.value; });
+            inVbA.addEventListener('input', function () { state.draftVbA = inVbA.value; });
+            inVbB.addEventListener('input', function () { state.draftVbB = inVbB.value; });
+            btnCheck2.addEventListener('click', function (e) {
+              if (e && e.detail > 1) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+              }
+              if (e && typeof e.clientX === 'number') {
+                lastClickCoords = { x: e.clientX, y: e.clientY };
+              }
+            });
+            form2.addEventListener('submit', function (e) {
+              e.preventDefault();
+              handleCheckPhase2(inBobB.value, inVbA.value, inVbB.value);
+            });
+            return;
+          }
+
+          if (state.phase === '3') {
+            var isA = state.activeStation === 'A';
+            var curElev = isA ? state.piketAElevMm : state.piketBElevMm;
+            var targetElev = isA ? BOB_A_MM : BOB_B_MM;
+            var curVb = IH_MM - curElev;
+            var targetVb = isA ? VB_A_TARGET_MM : VB_B_TARGET_MM;
+            var isLocked = isA ? state.piketALocked : state.piketBLocked;
+            var onTarget = curElev === targetElev;
+
+            actionPanel.innerHTML =
+              '<div class="wp-fade-in space-y-3">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Stap 3 van 4</span>' +
+                  '<span class="text-xs text-westpoort-muted">Stel exact op kruisdraad</span>' +
+                '</div>' +
+                '<h2 class="text-base font-bold text-westpoort-dark">Piketten &amp; bouwlaser uitzetten</h2>' +
+
+                // Piket A / B Switcher
+                '<div class="grid grid-cols-2 gap-2">' +
+                  '<button type="button" data-testid="btn-select-piket-a" class="tap-target px-3 py-2 rounded-lg border text-xs sm:text-sm font-bold transition-colors ' + (isA ? 'bg-westpoort-dark text-white border-westpoort-dark' : (state.piketALocked ? 'bg-[#F0FDF4] text-[#166534] border-[#86EFAC]' : 'bg-white text-westpoort-dark border-[#CBD5E1] hover:bg-[#F8FAFC]')) + '">Piket A (0 m)' + (state.piketALocked ? ' ✓' : '') + '</button>' +
+                  '<button type="button" data-testid="btn-select-piket-b" class="tap-target px-3 py-2 rounded-lg border text-xs sm:text-sm font-bold transition-colors ' + (!isA ? 'bg-westpoort-dark text-white border-westpoort-dark' : (state.piketBLocked ? 'bg-[#F0FDF4] text-[#166534] border-[#86EFAC]' : 'bg-white text-westpoort-dark border-[#CBD5E1] hover:bg-[#F8FAFC]')) + '">Piket B (20 m)' + (state.piketBLocked ? ' ✓' : '') + '</button>' +
+                '</div>' +
+
+                // Live Telemetry Box
+                '<div class="p-3 rounded-lg border ' + (onTarget ? 'bg-[#F0FDF4] border-[#86EFAC]' : 'bg-[#F8FAFC] border-[#E2E5EA]') + ' space-y-1.5 wp-tabular">' +
+                  '<div class="flex items-center justify-between text-xs">' +
+                    '<span class="text-westpoort-muted">Gewenste voorbaak:</span>' +
+                    '<span class="font-bold text-westpoort-dark">' + formatMmToMetersNL(targetVb, false) + ' m</span>' +
+                  '</div>' +
+                  '<div class="flex items-center justify-between text-sm">' +
+                    '<span class="text-westpoort-muted">Huidige aflezing:</span>' +
+                    '<span data-testid="live-vb-readout" class="font-bold ' + (onTarget ? 'text-[#15803D]' : 'text-westpoort-red') + '">' + formatMmToMetersNL(curVb, false) + ' m</span>' +
+                  '</div>' +
+                  '<div class="flex items-center justify-between text-xs">' +
+                    '<span class="text-westpoort-muted">Pikethoogte B.O.B.:</span>' +
+                    '<span data-testid="live-elev-readout" class="font-semibold text-westpoort-dark">' + formatMmToMetersNL(curElev, true) + ' m NAP</span>' +
+                  '</div>' +
+                  (onTarget
+                    ? '<div class="text-xs font-bold text-[#15803D] pt-1 border-t border-[#BBF7D0]">✓ Exact op doelmaat! Klik op vastzetten.</div>'
+                    : '<div class="text-xs text-westpoort-muted pt-1 border-t border-[#E2E5EA]">Piket hoger (&uarr;) = baak daalt &bull; Piket dieper (&darr;) = baak stijgt</div>') +
+                '</div>' +
+
+                // Steppers (2x2 large touch buttons >= 48px high)
+                '<div class="grid grid-cols-2 gap-2">' +
+                  '<button type="button" data-testid="btn-step-up-5"' + (isLocked ? ' disabled' : '') + ' class="tap-target min-h-[48px] px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 text-sm font-bold text-westpoort-dark transition-colors">+5 cm &uarr;</button>' +
+                  '<button type="button" data-testid="btn-step-up-1"' + (isLocked ? ' disabled' : '') + ' class="tap-target min-h-[48px] px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 text-sm font-bold text-westpoort-dark transition-colors">+1 cm &uarr;</button>' +
+                  '<button type="button" data-testid="btn-step-down-5"' + (isLocked ? ' disabled' : '') + ' class="tap-target min-h-[48px] px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 text-sm font-bold text-westpoort-dark transition-colors">-5 cm &darr;</button>' +
+                  '<button type="button" data-testid="btn-step-down-1"' + (isLocked ? ' disabled' : '') + ' class="tap-target min-h-[48px] px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 text-sm font-bold text-westpoort-dark transition-colors">-1 cm &darr;</button>' +
+                '</div>' +
+
+                '<button type="button" data-testid="btn-lock-piket"' + (isLocked ? ' disabled' : '') + ' class="tap-target min-h-[48px] w-full px-4 py-2.5 rounded-lg ' + (onTarget && !isLocked ? 'bg-[#16A34A] hover:bg-[#15803D]' : 'bg-westpoort-red hover:bg-westpoort-redDark') + ' disabled:opacity-40 text-white text-sm font-bold transition-colors">' +
+                  (isLocked ? (isA ? 'Piket A staat vast ✓' : 'Piket B staat vast ✓') : (isA ? 'Piket A vastzetten' : 'Piket B vastzetten')) +
+                '</button>' +
+              '</div>';
+
+            bindSingleClick(actionPanel.querySelector('[data-testid="btn-select-piket-a"]'), function () { selectPiket('A'); });
+            bindSingleClick(actionPanel.querySelector('[data-testid="btn-select-piket-b"]'), function () { selectPiket('B'); });
+            actionPanel.querySelector('[data-testid="btn-step-up-5"]').addEventListener('click', function (e) { if (!isTransitionClickThrough(e)) stepPiket(50); });
+            actionPanel.querySelector('[data-testid="btn-step-up-1"]').addEventListener('click', function (e) { if (!isTransitionClickThrough(e)) stepPiket(10); });
+            actionPanel.querySelector('[data-testid="btn-step-down-1"]').addEventListener('click', function (e) { if (!isTransitionClickThrough(e)) stepPiket(-10); });
+            actionPanel.querySelector('[data-testid="btn-step-down-5"]').addEventListener('click', function (e) { if (!isTransitionClickThrough(e)) stepPiket(-50); });
+            bindSingleClick(actionPanel.querySelector('[data-testid="btn-lock-piket"]'), handleLockPiket);
+            return;
+          }
+
+          if (state.phase === '4a') {
+            actionPanel.innerHTML =
+              '<div class="wp-fade-in space-y-3">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Stap 4a van 4</span>' +
+                  '<span class="text-xs text-westpoort-muted">B1-K1-W3 Controle</span>' +
+                '</div>' +
+                '<h2 class="text-base font-bold text-westpoort-dark">Sluitcontrole op NAP-peilmerk</h2>' +
+                '<div class="p-3 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] text-xs space-y-1 wp-tabular">' +
+                  '<div><strong>Beginaflezing op NAP:</strong> 1,350 m</div>' +
+                  '<div><strong>Sluitaflezing op NAP:</strong> 1,352 m (zie kijker rechts)</div>' +
+                  '<div><strong>Sluitfout (&Delta;):</strong> +2 mm (GWW-tolerantie &le; &plusmn;3 mm)</div>' +
+                '</div>' +
+                '<div class="space-y-2">' +
+                  '<button type="button" data-testid="btn-close-4a-valid" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors"><strong>Meting geldig</strong> &mdash; sluitfout (+2 mm) valt binnen de tolerantie (&plusmn;3 mm)</button>' +
+                  '<button type="button" data-testid="btn-close-4a-reject" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors"><strong>Meting afkeuren</strong> &mdash; elk verschil vanaf 1 mm is fout</button>' +
+                  '<button type="button" data-testid="btn-close-4a-skip" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors"><strong>Sluitcontrole overslaan</strong> &mdash; de piketten staan al vast</button>' +
+                '</div>' +
+              '</div>';
+
+            bindSingleClick(actionPanel.querySelector('[data-testid="btn-close-4a-valid"]'), function () { handleClose4a('valid'); });
+            bindSingleClick(actionPanel.querySelector('[data-testid="btn-close-4a-reject"]'), function () { handleClose4a('reject'); });
+            bindSingleClick(actionPanel.querySelector('[data-testid="btn-close-4a-skip"]'), function () { handleClose4a('skip'); });
+            return;
+          }
+
+          if (state.phase === '4b') {
+            actionPanel.innerHTML =
+              '<div class="wp-fade-in space-y-3">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Stap 4b van 4</span>' +
+                  '<span class="text-xs font-semibold text-[#B91C1C]">Praktijkstoring!</span>' +
+                '</div>' +
+                '<h2 class="text-base font-bold text-westpoort-dark">Statief aangestoten tijdens meting</h2>' +
+                '<div class="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs space-y-1 wp-tabular">' +
+                  '<div><strong>Situatie:</strong> Een collega stoot tegen het statief.</div>' +
+                  '<div><strong>Sluitaflezing op NAP:</strong> 1,390 m (begin was 1,350 m)</div>' +
+                  '<div><strong>Sluitfout (&Delta;):</strong> <span class="font-bold text-[#B91C1C]">+40 mm (4 cm afwijking!)</span></div>' +
+                '</div>' +
+                '<div class="space-y-2">' +
+                  '<button type="button" data-testid="btn-close-4b-continue" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors">Doorgaan met buizen leggen &mdash; 4 cm maakt op 20 m weinig uit</button>' +
+                  '<button type="button" data-testid="btn-close-4b-patch" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors">Handmatig overal 4 cm bij optellen zonder opnieuw te meten</button>' +
+                  '<button type="button" data-testid="btn-close-4b-redo" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors">Meting afkeuren, waterpastoestel opnieuw waterpas opstellen en meting overdoen</button>' +
+                '</div>' +
+              '</div>';
+
+            bindSingleClick(actionPanel.querySelector('[data-testid="btn-close-4b-continue"]'), function () { handleClose4b('continue'); });
+            bindSingleClick(actionPanel.querySelector('[data-testid="btn-close-4b-patch"]'), function () { handleClose4b('patch'); });
+            bindSingleClick(actionPanel.querySelector('[data-testid="btn-close-4b-redo"]'), function () { handleClose4b('redo'); });
+            return;
+          }
+
+          // Completed summary
+          actionPanel.innerHTML =
+            '<div data-testid="completion-summary" class="wp-fade-in space-y-3">' +
+              '<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#166534] text-xs font-bold">✓ Oefening 3 afgerond</div>' +
+              '<h2 class="text-base font-bold text-westpoort-dark">Maatvoering &amp; sluitcontrole goedgekeurd!</h2>' +
+              '<p class="text-xs sm:text-sm text-westpoort-muted leading-relaxed">Je hebt de E-baak op het NAP-peilmerk afgelezen, de instrumenthoogte (<strong class="wp-tabular">+2,150 m NAP</strong>) en het afschot (<strong class="wp-tabular">5 mm/m = 0,5%</strong>) berekend, beide piketten + bouwlaser exact uitgezet en de sluitcontrole deskundig beoordeeld.</p>' +
+              '<div class="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E5EA] text-xs space-y-1 wp-tabular">' +
+                '<div><strong>Aantal fouten:</strong> ' + state.errorCount + '</div>' +
+                '<div><strong>KD-werkprocessen:</strong> B1-K1-W3, P5-K1-W2 / P6-K1-W3</div>' +
+              '</div>' +
+              '<button type="button" data-testid="btn-restart-summary" class="tap-target w-full px-4 py-2.5 rounded-lg bg-westpoort-dark hover:bg-[#33302E] text-white text-sm font-bold transition-colors">Opnieuw oefenen</button>' +
+            '</div>';
+
+          bindSingleClick(actionPanel.querySelector('[data-testid="btn-restart-summary"]'), reset);
+        }
+
+        function renderAll() {
+          rootEl.setAttribute('data-completed', state.completed ? 'true' : 'false');
+          errorCounterEl.textContent = String(state.errorCount);
+          glossaryModal.classList.toggle('hidden', !state.glossaryOpen);
+          updateSoundButton();
+          renderSvg();
+          renderFeedback();
+          renderChecklist();
+          renderMeetstaat();
+          renderActionPanel();
+        }
+
+        // Handlers
+        function handleCheckPhase1(rawAb, rawIh) {
+          state.draftAchterbaak = rawAb;
+          state.draftIh = rawIh;
+          var ab = parseDutchNumber(rawAb);
+          var ih = parseDutchNumber(rawIh);
+
+          if (Number.isNaN(ab) || Number.isNaN(ih)) {
+            state.errorCount++;
+            playSound(core, 'error');
+            setFeedback('error', 'Ongeldige invoer', 'Vul voor zowel de achterbaak als de instrumenthoogte (IH) een geldig getal in meters in (bijv. 1,240 en 2,040). Zowel een komma als een punt wordt geaccepteerd.');
+            renderAll();
+            triggerShake(actionPanel);
+            return;
+          }
+
+          if (!withinMm(ab, ACHTERBAAK_MM, 5)) {
+            state.errorCount++;
+            playSound(core, 'error');
+            var msgAb;
+            if (Math.abs(ab - 1350) <= 5 + 1e-6) {
+              msgAb = 'Let op de eenheid! Je vulde millimeters (1350) in. Vul de baakaflezing in meters in: 1,350 m.';
+            } else if (withinMm(Math.abs(ab - 1.350), 50, 5)) {
+              msgAb = 'Je zit precies 50 mm (1 hele E-figuur of een korte afstandsdraad) naast de middelste kruisdraad! Lees altijd de lange horizontale middendraad af: die ligt precies op de bovenkant van de rode E-figuur boven 1,300 m → 1,350 m.';
+            } else if (withinMm(ab, ACHTERBAAK_MM, 45)) {
+              msgAb = 'Kijk nog eens scherp naar de 10 mm-blokjes op de rode decimeter 1,3 m: elk gekleurd of wit blokje is 10 mm (0,010 m). De kruisdraad staat precies 5 blokjes (1 hele E = 50 mm) boven 1,300 m → 1,350 m.';
+            } else {
+              msgAb = 'De achterbaakaflezing klopt nog niet. Kijk in de kijker rechts: de rode 1,3 staat voor 1,300 m. Tel vanaf de 1,3-streep omhoog tot de middelste horizontale kruisdraad (1 hele E = 50 mm → 1,350 m).';
+            }
+            setFeedback('error', 'Achterbaak nog niet juist', msgAb);
+            renderAll();
+            triggerShake(actionPanel);
+            return;
+          }
+
+          if (!withinMm(ih, IH_MM, 5)) {
+            state.errorCount++;
+            playSound(core, 'error');
+            var msgIh;
+            if (withinMm(ih, -550, 5) || withinMm(ih, 550, 5)) {
+              msgIh = 'Tekenfout! Je hebt de achterbaak afgetrokken in plaats van opgeteld. De kijklijn van het waterpastoestel ligt altijd BOVEN het peilmerk. Bereken: IH = NAP-peilmerk + Achterbaak = +0,800 + 1,350 = +2,150 m NAP.';
+            } else if (Math.abs(ih - 2150) <= 5 + 1e-6) {
+              msgIh = 'Let op de eenheid! Vul de instrumenthoogte in meters in (+2,150 m NAP), niet in millimeters.';
+            } else {
+              msgIh = 'De instrumenthoogte (IH) klopt nog niet. Tel de hoogte van het NAP-peilmerk (+0,800 m NAP) en de achterbaak (1,350 m) bij elkaar op: IH = NAP + Achterbaak.';
+            }
+            setFeedback('error', 'Instrumenthoogte (IH) nog niet juist', msgIh);
+            renderAll();
+            triggerShake(actionPanel);
+            return;
+          }
+
+          state.ihConfirmed = true;
+          state.phase = '2a';
+          markPhaseTransition();
+          playSound(core, 'success');
+          setFeedback('success', 'Achterbaak en instrumenthoogte kloppen!', 'IH = +0,800 + 1,350 = +2,150 m NAP. De horizontale kijklijn ligt nu vast. Ga door naar stap 2: onderscheid B.O.B. / B.K.B. en het afschot berekenen.');
+          renderAll();
+        }
+
+        function handleBobConcept(choice) {
+          if (choice === 'b') {
+            state.bobConceptDone = true;
+            state.phase = '2b';
+            markPhaseTransition();
+            playSound(core, 'success');
+            setFeedback('success', 'Precies goed!', 'B.O.B. (Binnenonderkant Buis) bepaalt het verhang waarover het rioolwater stroomt, terwijl B.K.B. (Bovenkant Band) wordt gebruikt bij trottoir- en opsluitbanden. Bereken nu B.O.B. B en beide voorbaken.');
+            renderAll();
+          } else if (choice === 'a') {
+            state.errorCount++;
+            playSound(core, 'error');
+            setFeedback('error', 'Niet juist (B.O.B. / B.K.B.)', 'Als je op de bovenkant van de buis meet, veroorzaken verschillende diameters of wanddiktes verkeerd verhang. Bij riolering meten we op de waterlijn binnenin de buis (Binnenonderkant Buis).');
+            renderAll();
+            triggerShake(actionPanel);
+          } else {
+            state.errorCount++;
+            playSound(core, 'error');
+            setFeedback('error', 'Omgedraaid (B.O.B. / B.K.B.)', 'B.K.B. staat voor Bovenkant Band (langs de straat) en B.O.B. staat voor Binnenonderkant Buis (in de rioolsleuf).');
+            renderAll();
+            triggerShake(actionPanel);
+          }
+        }
+
+        function handleCheckPhase2(rawBobB, rawVbA, rawVbB) {
+          state.draftBobB = rawBobB;
+          state.draftVbA = rawVbA;
+          state.draftVbB = rawVbB;
+          var bobB = parseDutchNumber(rawBobB);
+          var vbA = parseDutchNumber(rawVbA);
+          var vbB = parseDutchNumber(rawVbB);
+
+          if (Number.isNaN(bobB) || Number.isNaN(vbA) || Number.isNaN(vbB)) {
+            state.errorCount++;
+            playSound(core, 'error');
+            setFeedback('error', 'Ongeldige invoer', 'Vul voor alle drie de velden een geldig getal in meters in (bijv. -0,620, 2,480 en 2,580).');
+            renderAll();
+            triggerShake(actionPanel);
+            return;
+          }
+
+          if (!withinMm(bobB, BOB_B_MM, 5)) {
+            state.errorCount++;
+            playSound(core, 'error');
+            var msgBob;
+            if (withinMm(bobB, -350, 5)) {
+              msgBob = 'Verkeerde richting! De rioolbuis loopt stroomafwaarts met 5 mm/m afschot over 20 m (20 × 0,005 = 0,100 m lager). Je telde 0,100 m op (-0,350), maar Piket B ligt lager: -0,450 - 0,100 = -0,550 m NAP.';
+            } else if (withinMm(bobB, 550, 5)) {
+              msgBob = 'Let op het minteken! B.O.B. A ligt onder NAP (-0,450 m NAP), dus 0,100 m dieper wordt -0,550 m NAP (met minteken).';
+            } else if (withinMm(Math.abs(bobB), 100, 5)) {
+              msgBob = '0,100 m (100 mm) is alleen het hoogteverschil over 20 m. Trek dit af van B.O.B. A (-0,450 m NAP) om B.O.B. B te krijgen: -0,450 - 0,100 = -0,550 m NAP.';
+            } else {
+              msgBob = 'B.O.B. B klopt nog niet. Bereken eerst het afschot: 20 m × 5 mm/m = 100 mm = 0,100 m omlaag. Dus B.O.B. B = -0,450 - 0,100 = -0,550 m NAP.';
+            }
+            setFeedback('error', 'B.O.B. Piket B nog niet juist', msgBob);
+            renderAll();
+            triggerShake(actionPanel);
+            return;
+          }
+
+          if (!withinMm(vbA, VB_A_TARGET_MM, 5)) {
+            state.errorCount++;
+            playSound(core, 'error');
+            var msgVbA = withinMm(vbA, 1700, 5)
+              ? 'Let op het minteken bij negatieve NAP-hoogtes! Gebruik Voorbaak = IH - B.O.B. Omdat B.O.B. A = -0,450 negatief is, wordt min-min plus: 2,150 - (-0,450) = 2,150 + 0,450 = 2,600 m.'
+              : 'De gewenste voorbaak voor Piket A klopt nog niet. Bereken VB_A = IH - B.O.B. A = 2,150 - (-0,450) = 2,600 m.';
+            setFeedback('error', 'Voorbaak Piket A nog niet juist', msgVbA);
+            renderAll();
+            triggerShake(actionPanel);
+            return;
+          }
+
+          if (!withinMm(vbB, VB_B_TARGET_MM, 5)) {
+            state.errorCount++;
+            playSound(core, 'error');
+            var msgVbB;
+            if (withinMm(vbB, 2500, 5)) {
+              msgVbB = 'Valkuil! Gouden regel bij waterpassen: hoe LAGER het punt, hoe HOGER de voorbaak! Piket B ligt 0,100 m lager onder de kijklijn dan Piket A, dus de baak zakt 10 cm en de voorbaak wordt 10 cm HOGER: 2,150 - (-0,550) = 2,700 m.';
+            } else if (withinMm(vbB, 1600, 5)) {
+              msgVbB = 'Let op het minteken! VB_B = IH - B.O.B. B = 2,150 - (-0,550) = 2,150 + 0,550 = 2,700 m.';
+            } else {
+              msgVbB = 'De gewenste voorbaak voor Piket B klopt nog niet. Gebruik VB_B = IH - B.O.B. B = 2,150 - (-0,550) = 2,700 m (lager punt = hogere voorbaak!).';
+            }
+            setFeedback('error', 'Voorbaak Piket B nog niet juist', msgVbB);
+            renderAll();
+            triggerShake(actionPanel);
+            return;
+          }
+
+          state.calcConfirmed = true;
+          state.phase = '3';
+          state.activeStation = 'A';
+          state.eyepieceMm = IH_MM - state.piketAElevMm;
+          markPhaseTransition();
+          playSound(core, 'success');
+          setFeedback('success', 'Uitstekend gerekend!', 'B.O.B. B = -0,550 m NAP, VB_A = 2,600 m en VB_B = 2,700 m (lager punt = hogere voorbaak). De baak staat nu op Piket A — stel eerst Piket A en daarna Piket B exact op maat in de kijker.');
+          renderAll();
+        }
+
+        function selectPiket(station) {
+          if (state.phase !== '3') {
+            playSound(core, 'click');
+            if (state.phase === '1' || state.phase === '2a' || state.phase === '2b') {
+              setFeedback('info', 'Eerst rekenen, dan uitzetten', 'Rond eerst stap 1 en stap 2 af (achterbaak, IH en gewenste voorbaken) voordat je de piketten in de sleuf op hoogte stelt.');
+              renderFeedback();
+            }
+            return;
+          }
+          playSound(core, 'click');
+          state.activeStation = station;
+          state.eyepieceMm = IH_MM - (station === 'A' ? state.piketAElevMm : state.piketBElevMm);
+          renderAll();
+        }
+
+        function stepPiket(deltaElevMm) {
+          if (state.phase !== '3') return;
+          if (state.activeStation === 'A' && !state.piketALocked) {
+            state.piketAElevMm = clamp(state.piketAElevMm + deltaElevMm, PIKET_A_MIN_MM, PIKET_A_MAX_MM);
+            state.eyepieceMm = IH_MM - state.piketAElevMm;
+            playSound(core, 'click');
+            renderAll();
+          } else if (state.activeStation === 'B' && !state.piketBLocked) {
+            state.piketBElevMm = clamp(state.piketBElevMm + deltaElevMm, PIKET_B_MIN_MM, PIKET_B_MAX_MM);
+            state.eyepieceMm = IH_MM - state.piketBElevMm;
+            playSound(core, 'click');
+            renderAll();
+          }
+        }
+
+        function handleLockPiket() {
+          if (state.phase !== '3') return;
+          var isA = state.activeStation === 'A';
+          if ((isA && state.piketALocked) || (!isA && state.piketBLocked)) return;
+
+          var curElev = isA ? state.piketAElevMm : state.piketBElevMm;
+          var targetElev = isA ? BOB_A_MM : BOB_B_MM;
+          var curVb = IH_MM - curElev;
+          var targetVb = isA ? VB_A_TARGET_MM : VB_B_TARGET_MM;
+          var piketLabel = isA ? 'Piket A' : 'Piket B';
+
+          if (curElev !== targetElev) {
+            state.errorCount++;
+            playSound(core, 'error');
+            var diffMm = curElev - targetElev;
+            var diffCm = Math.abs(diffMm) / 10;
+            var curVbStr = formatMmToMetersNL(curVb, false);
+            var targetVbStr = formatMmToMetersNL(targetVb, false);
+            var msg = diffMm > 0
+              ? piketLabel + ' staat nog ' + diffCm + ' cm te hoog! De baak staat op ' + curVbStr + ' m, maar moet op ' + targetVbStr + ' m staan. Sla het piket dieper (-5 cm / -1 cm ↓) zodat de baakaflezing stijgt.'
+              : piketLabel + ' staat nog ' + diffCm + ' cm te laag! De baak staat op ' + curVbStr + ' m, maar moet op ' + targetVbStr + ' m staan. Zet het piket hoger (+5 cm / +1 cm ↑) zodat de baakaflezing daalt.';
+            setFeedback('error', piketLabel + ' staat nog niet op maat', msg);
+            renderAll();
+            triggerShake(actionPanel);
+            return;
+          }
+
+          if (isA) state.piketALocked = true;
+          else state.piketBLocked = true;
+          playSound(core, 'success');
+
+          if (state.piketALocked && state.piketBLocked) {
+            state.laserLocked = true;
+            state.phase = '4a';
+            state.activeStation = 'NAP';
+            state.eyepieceMm = CLOSE_4A_MM;
+            setFeedback('success', 'Piketten & bouwlaser (0,5%) vastgezet!', 'Beide piketten staan exact op maat en de bouwlaser staat ingesteld op 0,5% (5 mm/m) verhang! Voer nu volgens B1-K1-W3 de sluitcontrole uit: de baak staat terug op het NAP-peilmerk.');
+          } else if (state.piketALocked) {
+            state.activeStation = 'B';
+            state.eyepieceMm = IH_MM - state.piketBElevMm;
+            setFeedback('success', 'Piket A staat exact op 2,600 m!', 'Piket A (B.O.B. -0,450 m NAP) is vastgezet. De baak is verplaatst naar Piket B (20 m). Stel Piket B nu in op 2,700 m.');
+          } else {
+            state.activeStation = 'A';
+            state.eyepieceMm = IH_MM - state.piketAElevMm;
+            setFeedback('success', 'Piket B staat exact op 2,700 m!', 'Piket B (B.O.B. -0,550 m NAP) is vastgezet. Stel nu nog Piket A (0 m) in op 2,600 m.');
+          }
+          renderAll();
+        }
+
+        function handleClose4a(choice) {
+          if (choice === 'valid') {
+            state.close4aDone = true;
+            state.phase = '4b';
+            state.eyepieceMm = CLOSE_4B_MM;
+            playSound(core, 'success');
+            setFeedback('success', 'Juist beoordeeld (+2 mm binnen tolerantie)!', 'Een sluitfout van +2 mm valt binnen de gebruikelijke tolerantie (±2 à ±3 mm) voor optisch waterpassen in de GWW. Test nu nog een realistische praktijkstoring (aangestoten statief).');
+            renderAll();
+          } else if (choice === 'reject') {
+            state.errorCount++;
+            playSound(core, 'error');
+            setFeedback('error', 'Te streng beoordeeld', 'Bij optisch aflezen op een E-baak wordt de laatste millimeter geschat. Een sluitfout van +2 mm valt volledig binnen de normale GWW-tolerantie (±2 à ±3 mm).');
+            renderAll();
+            triggerShake(actionPanel);
+          } else {
+            state.errorCount++;
+            playSound(core, 'error');
+            setFeedback('error', 'In strijd met B1-K1-W3!', 'Zonder sluitcontrole merk je een verzakt of aangestoten statief nooit op, met risico op verkeerde diepte of tegen-afschot in de riolering.');
+            renderAll();
+            triggerShake(actionPanel);
+          }
+        }
+
+        function handleClose4b(choice) {
+          if (choice === 'redo') {
+            state.completed = true;
+            state.phase = 'done';
+            state.activeStation = 'NAP';
+            state.eyepieceMm = ACHTERBAAK_MM;
+            playSound(core, 'fanfare');
+            setFeedback('success', 'Oefening 3 volledig afgerond!', 'Uitstekend! Bij een sluitfout van +40 mm keur je de meting altijd af, stel je het instrument opnieuw waterpas op en herhaal je de meting. Je beheerst waterpassen, peil en afschot volgens B1-K1-W3 en P5/P6.');
+            safeStorage.set('gww_progress_ex3', JSON.stringify({ completed: true, errors: state.errorCount }));
+            if (!state.completedReported) {
+              state.completedReported = true;
+              if (typeof opts.onComplete === 'function') {
+                opts.onComplete({
+                  id: 3,
+                  slug: 'oefening-3-maatvoeren-waterpassen',
+                  completed: true,
+                  errors: state.errorCount,
+                  timestamp: new Date().toISOString()
+                });
+              }
+            }
+            renderAll();
+          } else if (choice === 'continue') {
+            state.errorCount++;
+            playSound(core, 'error');
+            setFeedback('error', 'Fout — risico op tegen-afschot!', '40 mm afwijking over 20 m is 2 mm/m — bijna de helft van het hele verhang (5 mm/m). Dat leidt tot waterstagnatie, verstopping of zelfs tegen-afschot!');
+            renderAll();
+            triggerShake(actionPanel);
+          } else {
+            state.errorCount++;
+            playSound(core, 'error');
+            setFeedback('error', 'Nooit gokken of handmatig bijrekenen!', 'Je weet niet op welk moment het statief bewoog (vóór Piket A, tussen A en B, of erna) en of de compensator nog waterpas staat. Alleen opnieuw opstellen en overmeten geeft zekerheid.');
+            renderAll();
+            triggerShake(actionPanel);
+          }
+        }
+
+        function reset() {
+          clearAllTimers();
+          actionPanel.classList.remove('wp-shake');
+          feedbackPanel.classList.remove('wp-shake');
+          glossaryModal.classList.add('hidden');
+          lastClickCoords = null;
+          lastPhaseTransition = null;
+          state = createInitialState();
+          playSound(core, 'click');
+          renderAll();
+        }
+
+        function destroy() {
+          destroyed = true;
+          clearAllTimers();
+          docListeners.forEach(function (entry) {
+            document.removeEventListener(entry.type, entry.fn);
+          });
+          docListeners = [];
+          containerEl.innerHTML = '';
+        }
+
+        // Bind static shell listeners
+        btnReset.addEventListener('click', reset);
+
+        if (btnSound) {
+          btnSound.addEventListener('click', function () {
+            if (core.SoundFX && typeof core.SoundFX.toggleMute === 'function') {
+              core.SoundFX.toggleMute();
+            }
+            updateSoundButton();
+          });
+        }
+
+        btnGlossary.addEventListener('click', function () {
+          playSound(core, 'click');
+          setGlossaryOpen(true);
+        });
+        btnGlossaryClose.addEventListener('click', function () {
+          playSound(core, 'click');
+          setGlossaryOpen(false);
+        });
+        glossaryModal.addEventListener('click', function (e) {
+          if (e.target === glossaryModal) setGlossaryOpen(false);
+        });
+
+        addDocListener('keydown', function (e) {
+          if (e.key === 'Escape' && state.glossaryOpen) {
+            e.preventDefault();
+            setGlossaryOpen(false);
+          }
+        });
+
+        bindSvgButton(svgHitPiketA, function () { selectPiket('A'); });
+        bindSvgButton(svgHitPiketB, function () { selectPiket('B'); });
+
+        renderAll();
+
+        return {
+          destroy: destroy,
+          reset: reset
+        };
+      }
+
+      return {
+        id: 3,
+        slug: 'oefening-3-maatvoeren-waterpassen',
+        title: 'Maatvoeren: waterpassen, peil & afschot uitzetten',
+        level: 'Gevorderd',
+        kdCodes: ['B1-K1-W3', 'P5-K1-W2', 'P6-K1-W3'],
+        kdTitles: [
+          'B1-K1-W3 — Maatvoeren',
+          'P5-K1-W2 / P6-K1-W3 — Riool en rioolconstructies plaatsen/repareren (richting, diepte en verhang uitzetten)'
+        ],
+        kdSummary: 'B1-K1-W3 • P5-K1-W2 / P6-K1-W3 (KD Crebo 23303)',
+        mount: mount
+      };
+    })();
+  </script>
+
+  <script id="gww-standalone-boot">
+    (function () {
+      var mountEl = document.getElementById('app-mount');
+      if (mountEl && window.GWWExercises && window.GWWExercises[3]) {
+        window.GWWExercises[3].mount(mountEl, { standalone: true });
+      }
+    })();
+  </script>
+</body>
+</html>

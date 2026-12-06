@@ -1,0 +1,2240 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oefening 5: Wegfundering, banden stellen &amp; bestratingsverband — MBO College Westpoort</title>
+  <meta name="description" content="Interactieve MBO praktijkoefening Wegfundering, banden stellen &amp; bestratingsverband voor KD Grond-, water- en wegenbouw (Crebonr. 23303, 2022) — MBO College Westpoort (ROC van Amsterdam).">
+  <script>
+    (function () {
+      var embedParam = false;
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var val = (params.get('embed') || '').toLowerCase();
+        embedParam = val === 'true' || val === '1';
+      } catch (e) { embedParam = false; }
+      var inIframe = false;
+      try { inIframe = window.self !== window.top; } catch (e) { inIframe = true; }
+      if (embedParam || inIframe) {
+        document.documentElement.classList.add('is-embed');
+      }
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              westpoort: {
+                red: '#ED1A3B',
+                redDark: '#C9122F',
+                redSoft: '#FDF2F4',
+                dark: '#1B1918',
+                muted: '#57534E',
+                bg: '#F4F5F7'
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      --wp-red: #ED1A3B;
+      --wp-red-dark: #C9122F;
+      --wp-red-soft: #FDF2F4;
+      --wp-dark: #1B1918;
+      --wp-muted: #57534E;
+      --wp-bg: #F4F5F7;
+      --wp-surface: #FFFFFF;
+      --wp-border: #E2E5EA;
+    }
+    html, body {
+      background-color: var(--wp-bg);
+      color: var(--wp-dark);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Canvas / iframe embed mode (zero FOUC) */
+    html.is-embed .embed-hide { display: none !important; }
+    html.is-embed .embed-compact { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
+    html.is-embed header.wp-header { padding-top: 0.375rem !important; padding-bottom: 0.375rem !important; }
+
+    /* Tablet & keyboard ergonomics */
+    .tap-target {
+      min-height: 44px;
+      min-width: 44px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .svg-interactive { cursor: pointer; touch-action: manipulation; }
+    .svg-interactive:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid #ED1A3B;
+      outline-offset: 2px;
+    }
+
+    /* Subtle purposeful micro-interactions */
+    @keyframes wpShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-4px); }
+      40%, 80% { transform: translateX(4px); }
+    }
+    .wp-shake { animation: wpShake 0.32s ease-in-out; }
+    .ex5-tool-btn[aria-pressed="true"] {
+      border-color: #ED1A3B;
+      background-color: #FDF2F4;
+      box-shadow: 0 0 0 2px rgba(237, 26, 59, 0.22);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wp-shake { animation: none !important; }
+      * { transition-duration: 0.01ms !important; }
+    }
+
+    /* Screen vs print visibility for student name */
+    .print-only-name {
+      display: inline-block;
+      max-width: 100%;
+      box-sizing: border-box;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* Guaranteed 1-page A4 landscape certificate print CSS (shared contract) */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      html, body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print,
+      header,
+      nav,
+      footer,
+      #glossary-modal,
+      #certificate-section.hidden,
+      #certificate-section[hidden],
+      [data-testid="certificate-section"].hidden,
+      [data-testid="certificate-section"][hidden] {
+        display: none !important;
+      }
+      main,
+      #app-mount,
+      [data-testid="exercise-root"],
+      #certificate-section:not(.hidden):not([hidden]) {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+      }
+      #certificate-section:not(.hidden):not([hidden]) #certificate-printable {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: 184mm !important;
+        max-height: 184mm !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+        padding: 9mm 13mm !important;
+        border: 3px solid #1B1918 !important;
+        outline: 1px solid #ED1A3B !important;
+        outline-offset: -7px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .print-only-name {
+        display: inline-block !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+      }
+      .screen-only-input { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-westpoort-bg text-westpoort-dark">
+  <!-- Compact institutional header (locked standalone — no links to other exercises) -->
+  <header class="wp-header bg-white border-b border-[#E2E5EA] no-print">
+    <div class="max-w-[1200px] mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0" data-testid="westpoort-logo" data-logo-context="header">
+        <svg viewBox="0 0 40 40" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="shrink-0 w-9 h-9">
+          <rect x="1" y="1" width="38" height="38" rx="8" fill="#1B1918"/>
+          <rect x="6" y="7" width="28" height="3.8" rx="1.9" fill="#ED1A3B"/>
+          <path d="M8 14.5L12.4 30.5H16.6L20 20.2L23.4 30.5H27.6L32 14.5H28.1L25.3 25.1L22.1 14.5H17.9L14.7 25.1L11.9 14.5H8Z" fill="#FFFFFF"/>
+          <rect x="10" y="33.2" width="20" height="2.2" rx="1.1" fill="#ED1A3B"/>
+        </svg>
+        <div class="min-w-0">
+          <div class="text-sm sm:text-base font-bold tracking-tight text-westpoort-dark leading-tight truncate">MBO College Westpoort</div>
+          <div class="text-xs text-westpoort-muted leading-tight truncate">ROC van Amsterdam &bull; Grond-, water- en wegenbouw</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btn-glossary" data-testid="btn-glossary"
+          class="tap-target inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D4D8DF] bg-white hover:bg-[#F4F5F7] text-westpoort-dark text-xs sm:text-sm font-medium transition-colors">
+          <svg class="w-4 h-4 shrink-0 text-westpoort-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span>Vakbegrippen</span>
+        </button>
+        <button type="button" id="btn-sound-toggle" data-testid="btn-sound-toggle" aria-pressed="true"
+          class="tap-target inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#D4D8DF] bg-white hover:bg-[#F4F5F7] text-westpoort-dark transition-colors">
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main mount container -->
+  <main class="flex-1 w-full max-w-[1200px] mx-auto px-3 sm:px-5 py-4 embed-compact">
+    <div id="app-mount"></div>
+  </main>
+
+  <!-- Footer (strictly hidden in ?embed=true, iframe, and @media print) -->
+  <footer data-testid="site-footer" class="embed-hide no-print bg-white border-t border-[#E2E5EA] mt-auto">
+    <div class="max-w-[1200px] mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-westpoort-muted">
+      <span>MBO College Westpoort (ROC van Amsterdam) &bull; KD Grond-, water- en wegenbouw (Crebonr. 23303, Gewijzigd 2022)</span>
+      <span>Domein Bouw en infra (79000) &bull; P3 Opperman bestratingen &bull; P4 Straatmaker &bull; P5 Vakman gww &bull; P6 Allround vakman gww</span>
+    </div>
+  </footer>
+
+  <!-- Tap-to-open Vakbegrippen modal (zero hover-only info) -->
+  <div id="glossary-modal" data-testid="glossary-modal" role="dialog" aria-modal="true" aria-labelledby="glossary-title"
+    class="hidden fixed inset-0 z-50 bg-black/50 p-4 flex items-center justify-center no-print">
+    <div class="bg-white border border-[#E2E5EA] rounded-xl shadow-xl w-full max-w-xl max-h-[84vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-[#E2E5EA] bg-[#FAFAFB]">
+        <div>
+          <h2 id="glossary-title" class="text-base sm:text-lg font-bold text-westpoort-dark">Vakbegrippen &amp; Normen</h2>
+          <p class="text-xs text-westpoort-muted">Oefening 5 &bull; RAW H28/H83, CROW 324 &amp; Arbo</p>
+        </div>
+        <button type="button" id="btn-close-glossary" data-testid="btn-close-glossary"
+          class="tap-target inline-flex items-center justify-center px-3 py-2 rounded-lg border border-[#D4D8DF] bg-white hover:bg-[#F4F5F7] text-sm font-semibold text-westpoort-dark transition-colors">
+          Sluiten
+        </button>
+      </div>
+      <div id="glossary-body" class="p-4 sm:p-5 overflow-y-auto space-y-2.5"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       SHARED CORE RUNTIME (window.GWWCore) — Idempotent Contract for M1–M4
+       ========================================================================= */
+    window.GWWCore = window.GWWCore || (function () {
+      'use strict';
+
+      var WESTPOORT_LOGO_SVG =
+        '<svg viewBox="0 0 40 40" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="shrink-0">' +
+          '<rect x="1" y="1" width="38" height="38" rx="8" fill="#1B1918"/>' +
+          '<rect x="6" y="7" width="28" height="3.8" rx="1.9" fill="#ED1A3B"/>' +
+          '<path d="M8 14.5L12.4 30.5H16.6L20 20.2L23.4 30.5H27.6L32 14.5H28.1L25.3 25.1L22.1 14.5H17.9L14.7 25.1L11.9 14.5H8Z" fill="#FFFFFF"/>' +
+          '<rect x="10" y="33.2" width="20" height="2.2" rx="1.1" fill="#ED1A3B"/>' +
+        '</svg>';
+
+      var KD_META = Object.freeze({
+        dossierTitle: 'Grond-, water- en wegenbouw',
+        crebo: '23303',
+        version: 'Gewijzigd 2022',
+        domain: 'Bouw en infra (79000)',
+        validatedDate: '09-09-2021',
+        institution: 'MBO College Westpoort',
+        umbrella: 'ROC van Amsterdam',
+        profiles: Object.freeze({
+          P3: Object.freeze({ code: 'P3', name: 'Opperman bestratingen', level: 2, crebo: '25754' }),
+          P4: Object.freeze({ code: 'P4', name: 'Straatmaker', level: 3, crebo: '25755' }),
+          P5: Object.freeze({ code: 'P5', name: 'Vakman gww', level: 2, crebo: '25756' }),
+          P6: Object.freeze({ code: 'P6', name: 'Allround vakman gww', level: 3, crebo: '25750' })
+        }),
+        werkprocessen: Object.freeze({
+          'B1-K1-W1': 'Richt de verkeersafzetting in en onderhoudt deze',
+          'B1-K1-W2': 'Richt werkterrein in en onderhoudt het',
+          'B1-K1-W3': 'Maatvoeren',
+          'B1-K1-W4': 'Verricht voorbereidende werkzaamheden',
+          'B1-K1-W5': 'Verhardingen aanbrengen',
+          'B1-K1-W6': 'Werkterrein in afgesproken staat brengen',
+          'P3-K1-W1': 'Fundering controleren en baanmaken',
+          'P3-K1-W2': 'Banden en kolken, straatpotten en putranden, goten, verhardingen (opnieuw) stellen/plaatsen/straten/aanbrengen/repareren',
+          'P4-K1-W1': 'Fundering controleren en baanmaken',
+          'P4-K1-W2': 'Banden en kolken, straatpotten en putranden, goten, verhardingen (opnieuw) stellen/plaatsen/straten/aanbrengen/repareren',
+          'P5-K1-W1': 'Wegfundering aanbrengen',
+          'P5-K1-W2': 'Riool en rioolconstructies plaatsen/repareren',
+          'P5-K1-W3': 'Banden en kolken, straatpotten en putranden, goten, verhardingen (opnieuw) stellen/plaatsen/straten/aanbrengen/repareren',
+          'P6-K1-W1': 'Bemaling toepassen en onderhouden',
+          'P6-K1-W2': 'Wegfundering aanbrengen',
+          'P6-K1-W3': 'Riool en rioolconstructies plaatsen/repareren',
+          'P6-K1-W4': 'Banden en kolken, straatpotten en putranden, goten, verhardingen (opnieuw) stellen/plaatsen/straten/aanbrengen/repareren',
+          'P6-K2-W2': 'Bewaakt de kwaliteit en controleert op naleving van voorschriften'
+        })
+      });
+
+      var memStore = Object.create(null);
+      var safeStorage = {
+        get: function (key, fallback) {
+          try {
+            var raw = window.localStorage.getItem(key);
+            if (raw !== null) return JSON.parse(raw);
+          } catch (e) { /* blocked in strict iframe */ }
+          return Object.prototype.hasOwnProperty.call(memStore, key)
+            ? memStore[key]
+            : (fallback !== undefined ? fallback : null);
+        },
+        set: function (key, val) {
+          memStore[key] = val;
+          try {
+            window.localStorage.setItem(key, JSON.stringify(val));
+          } catch (e) { /* in-memory fallback retained */ }
+        },
+        remove: function (key) {
+          delete memStore[key];
+          try {
+            window.localStorage.removeItem(key);
+          } catch (e) { /* ignore */ }
+        }
+      };
+
+      function escapeHtml(str) {
+        if (str == null) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function parseDutchNumber(val) {
+        if (typeof val === 'number') return Number.isFinite(val) ? val : NaN;
+        if (val == null) return NaN;
+        var cleaned = String(val).trim().replace(/\s+/g, '').replace(',', '.');
+        if (!cleaned) return NaN;
+        var num = Number.parseFloat(cleaned);
+        return Number.isFinite(num) ? num : NaN;
+      }
+
+      function formatDutchDate(date) {
+        var d = date instanceof Date ? date : new Date();
+        try {
+          return new Intl.DateTimeFormat('nl-NL', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          }).format(d);
+        } catch (e) {
+          var months = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+          return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+        }
+      }
+
+      var SoundFX = (function () {
+        var ctx = null;
+        var muted = Boolean(safeStorage.get('gww_sound_muted', false));
+        var boundButtons = [];
+
+        function ensureContext() {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!ctx) ctx = new AudioCtx();
+          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            var res = ctx.resume();
+            if (res && typeof res.catch === 'function') res.catch(function () {});
+          }
+          return ctx;
+        }
+
+        function scheduleTone(c, type, startFreq, endFreq, startOffset, duration, peakGain) {
+          var now = c.currentTime + startOffset;
+          var osc = c.createOscillator();
+          var gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(startFreq, now);
+          if (endFreq !== startFreq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+          }
+          var safePeak = Math.min(0.09, Math.max(0.005, peakGain));
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(safePeak, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        function updateButtonVisual(btn) {
+          if (!btn) return;
+          var soundOn = !muted;
+          btn.setAttribute('aria-pressed', String(soundOn));
+          btn.setAttribute('aria-label', soundOn ? 'Geluid uitschakelen (nu aan)' : 'Geluid inschakelen (nu uit)');
+          btn.innerHTML = soundOn
+            ? '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span class="text-xs sm:text-sm font-medium">Geluid: aan</span>'
+            : '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg><span class="text-xs sm:text-sm font-medium">Geluid: uit</span>';
+        }
+
+        return {
+          isMuted: function () { return muted; },
+          setMuted: function (val) {
+            muted = Boolean(val);
+            safeStorage.set('gww_sound_muted', muted);
+            boundButtons.forEach(updateButtonVisual);
+          },
+          toggle: function () {
+            this.setMuted(!muted);
+            if (!muted) this.play('click');
+            return muted;
+          },
+          bindToggleButton: function (btn) {
+            if (!btn) return;
+            if (boundButtons.indexOf(btn) === -1) {
+              boundButtons.push(btn);
+              btn.addEventListener('click', function () { SoundFX.toggle(); });
+            }
+            updateButtonVisual(btn);
+          },
+          play: function (kind) {
+            if (muted) return;
+            try {
+              var c = ensureContext();
+              if (!c) return;
+              if (kind === 'click') {
+                scheduleTone(c, 'sine', 540, 410, 0, 0.055, 0.045);
+              } else if (kind === 'success') {
+                scheduleTone(c, 'triangle', 523.25, 523.25, 0, 0.09, 0.075);
+                scheduleTone(c, 'triangle', 659.25, 659.25, 0.085, 0.14, 0.075);
+              } else if (kind === 'error') {
+                scheduleTone(c, 'triangle', 220, 175, 0, 0.14, 0.065);
+                scheduleTone(c, 'triangle', 175, 148, 0.12, 0.14, 0.06);
+              } else if (kind === 'fanfare') {
+                scheduleTone(c, 'triangle', 523.25, 523.25, 0.00, 0.11, 0.085);
+                scheduleTone(c, 'triangle', 659.25, 659.25, 0.10, 0.11, 0.085);
+                scheduleTone(c, 'triangle', 783.99, 783.99, 0.20, 0.12, 0.085);
+                scheduleTone(c, 'triangle', 1046.5, 1046.5, 0.31, 0.24, 0.085);
+              }
+            } catch (e) { /* silent degradation */ }
+          }
+        };
+      })();
+
+      function createTimerRegistry() {
+        var timeouts = new Set();
+        var rafs = new Set();
+        return {
+          setTimeout: function (fn, ms) {
+            var id = window.setTimeout(function () {
+              timeouts.delete(id);
+              fn();
+            }, ms);
+            timeouts.add(id);
+            return id;
+          },
+          requestAnimationFrame: function (fn) {
+            var id = window.requestAnimationFrame(function (ts) {
+              rafs.delete(id);
+              fn(ts);
+            });
+            rafs.add(id);
+            return id;
+          },
+          clearAll: function () {
+            timeouts.forEach(function (id) { window.clearTimeout(id); });
+            timeouts.clear();
+            rafs.forEach(function (id) { window.cancelAnimationFrame(id); });
+            rafs.clear();
+          }
+        };
+      }
+
+      return {
+        SoundFX: SoundFX,
+        safeStorage: safeStorage,
+        escapeHtml: escapeHtml,
+        parseDutchNumber: parseDutchNumber,
+        formatDutchDate: formatDutchDate,
+        createTimerRegistry: createTimerRegistry,
+        WESTPOORT_LOGO_SVG: WESTPOORT_LOGO_SVG,
+        KD_META: KD_META
+      };
+    })();
+
+    /* =========================================================================
+       OEFENING 5 MODULE (window.GWWExercises[5]) — Wegfundering, banden & bestrating
+       ========================================================================= */
+    window.GWWExercises = window.GWWExercises || {};
+    window.GWWExercises[5] = (function () {
+      'use strict';
+
+      var KD_CODES = [
+        'P5-K1-W1', 'P6-K1-W2', 'B1-K1-W5',
+        'P3-K1-W1', 'P3-K1-W2', 'P4-K1-W1', 'P4-K1-W2',
+        'P5-K1-W3', 'P6-K1-W4'
+      ];
+
+      var KD_TITLES = {};
+      KD_CODES.forEach(function (code) {
+        KD_TITLES[code] = window.GWWCore.KD_META.werkprocessen[code] || code;
+      });
+
+      var GLOSSARY = [
+        { term: 'Cunet', def: 'Ontgraven grondbak waarin de wegconstructie van onder naar boven laagsgewijs wordt opgebouwd.' },
+        { term: 'Menggranulaat (0/31,5 mm)', def: 'Gebroken beton- en metselwerkgranulaat voor een draagkrachtige, ongebonden wegfundering (RAW Hoofdstuk 28).' },
+        { term: 'Straatlaag (vlijlaag)', def: 'Schone zandlaag van 30–50 mm (3–5 cm) dikte (RAW Hoofdstuk 83); een te dikke laag (> 5 cm) veroorzaakt spoorvorming.' },
+        { term: 'Dakprofiel / tonrondte (2,0–2,5%)', def: 'Dwarshelling van 20–25 mm/m vanaf de wegas naar beide goten tegen plasvorming, verweking en vorstschade.' },
+        { term: 'B.K.B. (Bovenkant Band)', def: 'Referentiehoogte voor de bovenzijde van de trottoirband, uitgezet met een strak gespannen metseldraad.' },
+        { term: 'Betonnen steunrug', def: 'Schuine opsluitrug van aardvochtig beton achter de trottoirband zodat zwaar verkeer de band niet wegkantelt.' },
+        { term: 'Arbo / CROW 324 tilgrens (25 kg)', def: 'Zware trottoirbanden (70–95 kg) stel je verplicht mechanisch (vacuümunit/bandenklem) of met 2 personen + bandentang.' },
+        { term: 'Keperverband (45° visgraat)', def: 'Sterkste rijbaanverband; verdeelt rem-, trek- en wringkrachten. Elleboogverband is voor opritten/parkeervakken; halfsteensverband alleen voor voetpaden.' },
+        { term: 'Bisschopsmuts & passtukken', def: 'Speciale 5-hoekige kantsteen of volwaardig passtuk (≥ halve steen) om 45° keperverband zonder brekende smalle spietjes (< 1/3 steen) op te sluiten.' },
+        { term: 'Afwerkvolgorde (RAW H83)', def: 'Puin vegen → inzanden met voegzand → overtollig zand wegvegen → aftrillen met trilplaat (+ na-invegen). Nooit aftrillen vóór inzanden!' }
+      ];
+
+      var CHECKLIST_DEF = [
+        { id: 'cunet-lagen', label: 'Cunet opbouwen (ondergrond \u2192 zandbed \u2192 menggranulaat \u2192 straatlaag 3\u20135 cm)' },
+        { id: 'cunet-afreien', label: 'Straatlaag afreien op dakprofiel / tonrondte (2,0\u20132,5%)' },
+        { id: 'band-draad', label: 'Metseldraad op B.K.B. spannen' },
+        { id: 'band-stellen', label: 'Trottoirband ergonomisch stellen + betonnen steunrug' },
+        { id: 'verband-keper', label: 'Rijbaanverband kiezen: keperverband (45\u00B0 visgraat)' },
+        { id: 'rand-passtukken', label: 'Kantopsluiting met bisschopsmuts / passtukken (\u2265 1/2 steen)' },
+        { id: 'afwerk-inzanden', label: 'Puin vegen, inzanden met voegzand & overtollig zand wegvegen' },
+        { id: 'afwerk-aftrillen', label: 'Aftrillen met trilplaat (+ na-invegen)' }
+      ];
+
+      var PHASE1_TOOLS = [
+        { id: 'menggranulaat', testid: 'tool-layer-menggranulaat', title: 'Menggranulaat 0/31,5 mm verdichten', sub: 'Ongebonden wegfundering (RAW H28)', stepReq: 3 },
+        { id: 'straatlaag-ok', testid: 'tool-layer-straatlaag-ok', title: 'Straatlaag 30\u201350 mm (3\u20135 cm)', sub: 'Schoon straat-/brekerzand (RAW H83)', stepReq: 4 },
+        { id: 'zandbed', testid: 'tool-layer-zandbed', title: 'Zandbed (onderbaan)', sub: 'Drainerend zand laagsgewijs verdichten', stepReq: 2 },
+        { id: 'ondergrond', testid: 'tool-layer-ondergrond', title: 'Ondergrond / cunetbodem', sub: 'Draagkracht controleren & verdichten', stepReq: 1 },
+        { id: 'straatlaag-10cm', testid: 'tool-layer-straatlaag-10cm', title: 'Straatlaag 100 mm (10 cm)', sub: 'Extra dikke zandlaag op fundering', stepReq: 99 }
+      ];
+
+      var PHASE2_TOOLS = [
+        { id: 'mechanisch', testid: 'tool-curb-mechanisch', title: 'Trottoirband stellen met vacu\u00FCmunit / 2-persoons bandentang', sub: 'Ergonomisch hulpmiddel voor band 70\u201395 kg (CROW 324)' },
+        { id: 'handmatig', testid: 'tool-curb-handmatig', title: 'Trottoirband alleen handmatig tillen & plaatsen', sub: 'Zonder mechanisch hulpmiddel of bandentang' },
+        { id: 'metseldraad', testid: 'tool-curb-metseldraad', title: 'Metseldraad op B.K.B. spannen', sub: 'Strakke lijn en referentiehoogte uitzetten' },
+        { id: 'steunrug', testid: 'tool-curb-steunrug', title: 'Betonnen steunrug aanbrengen', sub: 'Schuine opsluiting van aardvochtig beton achter de band' },
+        { id: 'zonder-steunrug', testid: 'tool-curb-zonder-steunrug', title: 'Geen steunrug (band vrij in zand plaatsen)', sub: 'Trottoirband zonder betonnen opsluiting' }
+      ];
+
+      var PHASE3A_TOOLS = [
+        { id: 'halfsteens', testid: 'tool-bond-halfsteens', title: 'Halfsteensverband', sub: 'Verspringende rijen met doorlopende langsvoegen' },
+        { id: 'keper', testid: 'tool-bond-keper', title: 'Keperverband (45\u00B0 visgraat)', sub: 'Onder 45\u00B0 in elkaar grijpende betonstraatstenen' },
+        { id: 'elleboog', testid: 'tool-bond-elleboog', title: 'Elleboogverband (90\u00B0)', sub: 'Haaks haakverband op 0\u00B0/90\u00B0 ten opzichte van de band' }
+      ];
+
+      var PHASE3B_TOOLS = [
+        { id: 'spietjes', testid: 'tool-edge-spietjes', title: 'Smalle spietjes (< 1/3 steen)', sub: 'Kleine geknipte driehoekige reststukjes langs de band' },
+        { id: 'bisschopsmuts', testid: 'tool-edge-bisschopsmuts', title: 'Bisschopsmuts / passtukken (\u2265 halve steen)', sub: 'Speciale 5-hoekige kantstenen & volwaardige passtukken' }
+      ];
+
+      var PHASE4_TOOLS = [
+        { id: 'inzanden', testid: 'tool-finish-inzanden', title: 'Inzanden / invegen met voegzand', sub: 'Voegen volledig vullen met schoon voegzand', stepReq: 2 },
+        { id: 'aftrillen', testid: 'tool-finish-aftrillen', title: 'Aftrillen met trilplaat (+ na-invegen)', sub: 'Van rand naar midden aftrillen en voegen na-invegen', stepReq: 4 },
+        { id: 'puin', testid: 'tool-finish-puin', title: 'Puin & steengruis van bestrating vegen', sub: 'Stenen volledig schoonmaken voor het inzanden', stepReq: 1 },
+        { id: 'overtollig', testid: 'tool-finish-overtollig', title: 'Overtollig zand wegvegen', sub: 'Los zand van de stenen vegen voor een krasvrij oppervlak', stepReq: 3 }
+      ];
+
+      function createInitialState() {
+        return {
+          phase: 1,
+          cunetStep: 0,
+          profileState: 'none',
+          curbMetseldraad: false,
+          curbPlaced: false,
+          curbSteunrug: false,
+          curbErrorEffect: null,
+          pavingSubstep: 'bond',
+          previewBond: null,
+          confirmedBond: null,
+          bondErrorEffect: null,
+          previewEdge: null,
+          confirmedEdge: null,
+          edgeErrorEffect: null,
+          finishStep: 0,
+          finishErrorEffect: null,
+          selectedTool: null,
+          errorCount: 0,
+          completed: false,
+          feedback: {
+            type: 'info',
+            title: 'Fase 1 \u2014 Cunet en wegfundering opbouwen',
+            body: 'Bouw de wegfundering van onder naar boven op. Kies eerst de juiste laag in het paneel en tik daarna op het cunet in de dwarsdoorsnede (of gebruik de knop "Toepassen").',
+            norm: 'KD: P5-K1-W1 / P6-K1-W2 \u2022 P3/P4-K1-W1 \u2022 RAW H28 & H83'
+          }
+        };
+      }
+
+      /* Build procedural SVG graphics for upper BSS cap, edge blocks, puin, sand drifts */
+      function buildBssCapSegments() {
+        var out = '';
+        for (var x = 230; x < 678; x += 28) {
+          var x2 = Math.min(678, x + 28);
+          var yTop1 = 128 - Math.max(0, 8 * (1 - Math.abs(x - 454) / 224));
+          var yTop2 = 128 - Math.max(0, 8 * (1 - Math.abs(x2 - 454) / 224));
+          var shade = ((x / 28) % 2 === 0) ? '#B86B4B' : '#A85E40';
+          out += '<polygon points="' + x.toFixed(1) + ',' + yTop1.toFixed(1) + ' ' +
+            x2.toFixed(1) + ',' + yTop2.toFixed(1) + ' ' +
+            x2.toFixed(1) + ',' + (yTop2 + 12).toFixed(1) + ' ' +
+            x.toFixed(1) + ',' + (yTop1 + 12).toFixed(1) +
+            '" fill="' + shade + '" class="ex5-bss-seg" stroke="#3F3A36" stroke-width="1"/>';
+        }
+        return out;
+      }
+
+      function buildEdgeSawtoothOpen() {
+        var out = '<rect x="196" y="370" width="516" height="22" fill="#EED397"/>';
+        for (var x = 196; x < 712; x += 45.25) {
+          var mid = x + 22.6;
+          var end = Math.min(712, x + 45.25);
+          out += '<polygon points="' + x.toFixed(1) + ',392 ' + mid.toFixed(1) + ',376 ' + end.toFixed(1) + ',392" fill="#B86B4B" stroke="#3F3A36" stroke-width="1"/>';
+          out += '<line x1="' + x.toFixed(1) + '" y1="370" x2="' + end.toFixed(1) + '" y2="370" stroke="#B45309" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>';
+        }
+        return out;
+      }
+
+      function buildEdgeSpietjes() {
+        var out = '<rect x="196" y="370" width="516" height="22" fill="#EED397"/>';
+        var errOverlay = '<rect x="196" y="370" width="516" height="22" fill="#FEE2E2" fill-opacity="0.72"/>';
+        for (var x = 196; x < 700; x += 45.25) {
+          var mid = x + 22.6;
+          var end = Math.min(712, x + 45.25);
+          out += '<polygon points="' + x.toFixed(1) + ',392 ' + mid.toFixed(1) + ',376 ' + end.toFixed(1) + ',392" fill="#B86B4B" stroke="#3F3A36" stroke-width="1"/>';
+          /* Tiny triangular cut slivers (< 1/3 brick) shown neutrally in preview */
+          out += '<polygon points="' + (x + 2).toFixed(1) + ',371 ' + (x + 17).toFixed(1) + ',371 ' + (x + 8).toFixed(1) + ',384" fill="#C47857" stroke="#3F3A36" stroke-width="1.1"/>';
+          out += '<polygon points="' + (mid + 4).toFixed(1) + ',371 ' + (end - 3).toFixed(1) + ',371 ' + (mid + 12).toFixed(1) + ',384" fill="#B86B4B" stroke="#3F3A36" stroke-width="1.1"/>';
+          /* Red fracture highlight & cracks revealed strictly AFTER applying spietjes */
+          errOverlay += '<polygon points="' + (x + 2).toFixed(1) + ',371 ' + (x + 17).toFixed(1) + ',371 ' + (x + 8).toFixed(1) + ',384" fill="#FCA5A5" stroke="#DC2626" stroke-width="1.2"/>';
+          errOverlay += '<polygon points="' + (mid + 4).toFixed(1) + ',371 ' + (end - 3).toFixed(1) + ',371 ' + (mid + 12).toFixed(1) + ',384" fill="#FCA5A5" stroke="#DC2626" stroke-width="1.2"/>';
+          errOverlay += '<polyline points="' + (x + 8).toFixed(1) + ',372 ' + (x + 11).toFixed(1) + ',377 ' + (x + 7).toFixed(1) + ',381" fill="none" stroke="#991B1B" stroke-width="1.4"/>';
+        }
+        return out + '<g id="ex5-spietjes-err" style="display:none">' + errOverlay + '</g>';
+      }
+
+      function buildEdgeBisschopsmuts() {
+        var out = '<rect x="196" y="370" width="516" height="22" class="ex5-edge-joint-bg" fill="#3F3A36"/>';
+        var idx = 0;
+        for (var x = 196; x < 712; x += 45.25) {
+          var end = Math.min(712, x + 45.25);
+          var mid = (x + end) / 2;
+          var shade = (idx % 2 === 0) ? '#A65B3D' : '#BC6F4E';
+          /* Pentagonal bisschopsmuts: flat top against curb, mitered 45-deg lower point interlocking into herringbone */
+          out += '<polygon class="ex5-bisschop-stone" points="' +
+            (x + 0.8).toFixed(1) + ',370.8 ' +
+            (end - 0.8).toFixed(1) + ',370.8 ' +
+            (end - 0.8).toFixed(1) + ',381.5 ' +
+            mid.toFixed(1) + ',391.2 ' +
+            (x + 0.8).toFixed(1) + ',381.5" fill="' + shade + '" stroke="#3F3A36" stroke-width="1.2"/>';
+          /* Interlocking lower half-teeth */
+          out += '<polygon class="ex5-bisschop-stone" points="' +
+            (x + 0.8).toFixed(1) + ',383 ' +
+            (mid - 0.8).toFixed(1) + ',392 ' +
+            (x + 0.8).toFixed(1) + ',392" fill="#C47857" stroke="#3F3A36" stroke-width="1"/>';
+          out += '<polygon class="ex5-bisschop-stone" points="' +
+            (end - 0.8).toFixed(1) + ',383 ' +
+            (end - 0.8).toFixed(1) + ',392 ' +
+            (mid + 0.8).toFixed(1) + ',392" fill="#9E563A" stroke="#3F3A36" stroke-width="1"/>';
+          idx++;
+        }
+        return out;
+      }
+
+      function buildCurbSegments(yTop) {
+        var out = '';
+        for (var i = 0; i < 6; i++) {
+          var x = 196 + i * 86;
+          out += '<rect x="' + x + '" y="' + yTop + '" width="86" height="16" fill="#9CA3AF" stroke="#475569" stroke-width="1.3"/>';
+          out += '<line x1="' + (x + 2) + '" y1="' + (yTop + 3) + '" x2="' + (x + 84) + '" y2="' + (yTop + 3) + '" stroke="#CBD5E1" stroke-width="1.2"/>';
+        }
+        return out;
+      }
+
+      function buildTrottoirTilesTopDown() {
+        var out = '<rect x="196" y="332" width="516" height="22" fill="#E5E4E0" stroke="#CBD5E1" stroke-width="1"/>';
+        for (var x = 228; x < 712; x += 32) {
+          out += '<line x1="' + x + '" y1="332" x2="' + x + '" y2="354" stroke="#CBD5E1" stroke-width="1"/>';
+        }
+        out += '<line x1="196" y1="343" x2="712" y2="343" stroke="#CBD5E1" stroke-width="0.9"/>';
+        return out;
+      }
+
+      function buildPuinChips() {
+        var chips = [
+          '240,404 249,401 252,409 243,411',
+          '294,432 303,428 306,437 297,438',
+          '338,408 346,404 350,411 341,414',
+          '388,452 398,447 401,456 390,458',
+          '432,418 441,414 444,423 434,425',
+          '474,444 483,440 486,448 477,451',
+          '522,402 531,399 534,407 524,409',
+          '564,436 574,432 577,441 566,443',
+          '610,414 619,411 622,419 612,421',
+          '652,450 662,446 665,455 654,457',
+          '318,460 326,456 329,464 320,466',
+          '542,464 551,461 554,469 544,471'
+        ];
+        var colors = ['#78716C', '#A8A29E', '#D6D3D1', '#57534E'];
+        return chips.map(function (pts, i) {
+          return '<polygon points="' + pts + '" fill="' + colors[i % colors.length] + '" stroke="#292524" stroke-width="0.8"/>';
+        }).join('');
+      }
+
+      function buildHerringbonePatternContent(jointColor) {
+        var b1 = '#B86B4B', b2 = '#A85E40', b3 = '#C27756', b4 = '#9C553A';
+        return '' +
+          '<rect width="64" height="64" fill="' + jointColor + '"/>' +
+          /* 4 Horizontal 32x16 bricks */
+          '<rect x="0.8" y="0.8" width="30.4" height="14.4" rx="0.8" fill="' + b1 + '"/>' +
+          '<rect x="16.8" y="16.8" width="30.4" height="14.4" rx="0.8" fill="' + b2 + '"/>' +
+          '<rect x="32.8" y="32.8" width="30.4" height="14.4" rx="0.8" fill="' + b3 + '"/>' +
+          '<rect x="48.8" y="48.8" width="15.2" height="14.4" fill="' + b4 + '"/>' +
+          '<rect x="0" y="48.8" width="15.2" height="14.4" fill="' + b4 + '"/>' +
+          /* 4 Vertical 16x32 bricks */
+          '<rect x="0.8" y="16.8" width="14.4" height="30.4" rx="0.8" fill="' + b3 + '"/>' +
+          '<rect x="16.8" y="32.8" width="14.4" height="30.4" rx="0.8" fill="' + b1 + '"/>' +
+          '<rect x="32.8" y="48.8" width="14.4" height="15.2" fill="' + b2 + '"/>' +
+          '<rect x="32.8" y="0" width="14.4" height="15.2" fill="' + b2 + '"/>' +
+          '<rect x="48.8" y="0.8" width="14.4" height="30.4" rx="0.8" fill="' + b4 + '"/>';
+      }
+
+      function buildSvgMarkup() {
+        return '' +
+          '<svg data-testid="exercise-svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" ' +
+          'class="w-full h-auto block select-none" role="img" ' +
+          'aria-label="Dwarsdoorsnede en bovenaanzicht van een woonstraat met wegfundering, trottoirband en rijbaanbestrating">' +
+          '<defs>' +
+            '<linearGradient id="ex5-sky-grad" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#F1F5F9"/>' +
+              '<stop offset="100%" stop-color="#F8FAFC"/>' +
+            '</linearGradient>' +
+            '<pattern id="ex5-pat-trottoir-soil" width="16" height="16" patternUnits="userSpaceOnUse">' +
+              '<rect width="16" height="16" fill="#E8EAEF"/>' +
+              '<line x1="0" y1="16" x2="16" y2="0" stroke="#D5D9E2" stroke-width="1"/>' +
+            '</pattern>' +
+            '<pattern id="ex5-pat-zandbed" width="24" height="16" patternUnits="userSpaceOnUse">' +
+              '<rect width="24" height="16" fill="#E8CB8B"/>' +
+              '<circle cx="4" cy="4" r="1.1" fill="#C9A55A"/>' +
+              '<circle cx="14" cy="6" r="0.9" fill="#F5E1B2"/>' +
+              '<circle cx="20" cy="12" r="1.2" fill="#C9A55A"/>' +
+              '<circle cx="8" cy="13" r="1.0" fill="#B89248"/>' +
+              '<circle cx="18" cy="3" r="0.8" fill="#B89248"/>' +
+            '</pattern>' +
+            '<pattern id="ex5-pat-granulaat" width="32" height="24" patternUnits="userSpaceOnUse">' +
+              '<rect width="32" height="24" fill="#94A3B8"/>' +
+              '<polygon points="2,4 9,2 11,9 4,11" fill="#64748B"/>' +
+              '<polygon points="13,3 22,5 20,12 12,10" fill="#CBD5E1"/>' +
+              '<polygon points="24,2 31,6 28,13 22,11" fill="#475569"/>' +
+              '<polygon points="3,14 11,13 13,21 5,22" fill="#E2E8F0"/>' +
+              '<polygon points="15,14 23,13 26,21 16,22" fill="#64748B"/>' +
+              '<polygon points="26,15 31,14 31,22 25,22" fill="#CBD5E1"/>' +
+            '</pattern>' +
+            '<pattern id="ex5-pat-keper-open" width="64" height="64" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+              buildHerringbonePatternContent('#3B3531') +
+            '</pattern>' +
+            '<pattern id="ex5-pat-keper-sanded" width="64" height="64" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+              buildHerringbonePatternContent('#F2D68F') +
+            '</pattern>' +
+            '<pattern id="ex5-pat-elleboog" width="64" height="64" patternUnits="userSpaceOnUse">' +
+              buildHerringbonePatternContent('#3B3531') +
+            '</pattern>' +
+            '<pattern id="ex5-pat-halfsteens" width="32" height="32" patternUnits="userSpaceOnUse">' +
+              '<rect width="32" height="32" fill="#3B3531"/>' +
+              '<rect x="0.8" y="0.8" width="30.4" height="14.4" rx="0.8" fill="#B86B4B"/>' +
+              '<rect x="0" y="16.8" width="15.2" height="14.4" fill="#A85E40"/>' +
+              '<rect x="16.8" y="16.8" width="15.2" height="14.4" fill="#C07454"/>' +
+            '</pattern>' +
+            '<clipPath id="ex5-bay-clip"><rect x="196" y="370" width="516" height="112"/></clipPath>' +
+          '</defs>' +
+
+          /* =================== UPPER SCENE: DWARSDORSNEDE (y: 0..274) =================== */
+          '<rect x="0" y="0" width="960" height="275" fill="url(#ex5-sky-grad)"/>' +
+
+          /* Subtle residential street backdrop silhouettes (purely decorative, zero text) */
+          '<g opacity="0.45" pointer-events="none">' +
+            '<path d="M 14,108 L 14,56 L 56,42 L 98,56 L 98,108 Z" fill="#DDE4EE" stroke="#CBD5E1" stroke-width="1"/>' +
+            '<rect x="28" y="70" width="16" height="18" rx="1" fill="#F8FAFC"/>' +
+            '<rect x="64" y="70" width="16" height="18" rx="1" fill="#F8FAFC"/>' +
+            '<path d="M 102,108 L 102,64 L 154,64 L 154,108 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="1"/>' +
+            '<rect x="114" y="76" width="14" height="14" rx="1" fill="#F8FAFC"/>' +
+            '<rect x="134" y="76" width="12" height="14" rx="1" fill="#F8FAFC"/>' +
+            '<path d="M 708,110 C 708,94 720,86 734,88 C 742,88 746,96 746,110 Z" fill="#CBD5E1"/>' +
+          '</g>' +
+
+          /* Existing Left Trottoir & Subsoil */
+          '<polygon points="12,108 202,112 202,120 12,116" fill="#D6D3D1" stroke="#9CA3AF" stroke-width="1"/>' +
+          '<rect x="12" y="116" width="190" height="150" fill="url(#ex5-pat-trottoir-soil)" stroke="#CBD5E1" stroke-width="1"/>' +
+          /* Tile joints on trottoir */
+          '<line x1="50" y1="109" x2="50" y2="117" stroke="#A8A29E" stroke-width="1"/>' +
+          '<line x1="90" y1="110" x2="90" y2="118" stroke="#A8A29E" stroke-width="1"/>' +
+          '<line x1="130" y1="111" x2="130" y2="119" stroke="#A8A29E" stroke-width="1"/>' +
+          '<line x1="170" y1="111" x2="170" y2="119" stroke="#A8A29E" stroke-width="1"/>' +
+
+          /* Right Reference Curb + Steunrug + Short Trottoir Edge */
+          '<rect x="706" y="110" width="32" height="10" fill="#D6D3D1" stroke="#9CA3AF" stroke-width="1"/>' +
+          '<rect x="706" y="120" width="32" height="146" fill="url(#ex5-pat-trottoir-soil)" stroke="#CBD5E1" stroke-width="1"/>' +
+          '<polygon points="706,128 732,164 706,164" fill="#94A3B8" stroke="#64748B" stroke-width="1.2"/>' +
+          '<polygon points="678,118 684,110 706,110 706,164 678,164" fill="#9CA3AF" stroke="#475569" stroke-width="1.4"/>' +
+
+          /* Cunet Pit Enclosure Background */
+          '<rect x="230" y="128" width="448" height="138" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>' +
+
+          /* --- PHASE 1: 4 BUILDABLE CUNET LAYERS --- */
+          /* Layer 1: Ondergrond / Cunetbodem (y: 224..266) */
+          '<g id="ex5-layer1-loose">' +
+            '<path d="M 230,228 Q 285,220 340,229 T 454,225 T 568,230 T 678,226 L 678,266 L 230,266 Z" fill="#A88B73" stroke="#785A42" stroke-width="1.4" stroke-dasharray="5 3"/>' +
+          '</g>' +
+          '<g id="ex5-layer1-compacted" style="display:none">' +
+            '<rect x="230" y="224" width="448" height="42" fill="#85654B" stroke="#5C4432" stroke-width="1.2"/>' +
+            '<line x1="238" y1="235" x2="670" y2="235" stroke="#6B4F39" stroke-width="1.2" stroke-dasharray="14 8" opacity="0.65"/>' +
+            '<line x1="246" y1="248" x2="664" y2="248" stroke="#6B4F39" stroke-width="1.2" stroke-dasharray="14 8" opacity="0.65"/>' +
+            '<line x1="238" y1="259" x2="670" y2="259" stroke="#6B4F39" stroke-width="1.2" stroke-dasharray="14 8" opacity="0.65"/>' +
+          '</g>' +
+
+          /* Layer 2: Zandbed / Onderbaan (y: 188..224) */
+          '<rect id="ex5-layer2-empty" x="230" y="188" width="448" height="36" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6 4"/>' +
+          '<rect id="ex5-layer2-placed" x="230" y="188" width="448" height="36" fill="url(#ex5-pat-zandbed)" stroke="#C8A252" stroke-width="1.2" style="display:none"/>' +
+
+          /* Layer 3: Menggranulaat 0/31,5 mm (y: 144..188) */
+          '<rect id="ex5-layer3-empty" x="230" y="150" width="448" height="38" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6 4"/>' +
+          '<polygon id="ex5-layer3-placed" points="230,152 454,144 678,152 678,188 230,188" fill="url(#ex5-pat-granulaat)" stroke="#475569" stroke-width="1.3" style="display:none"/>' +
+
+          /* Layer 4: Straatlaag 30-50 mm (y: 132..152) */
+          '<rect id="ex5-layer4-empty" x="230" y="132" width="448" height="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6 4"/>' +
+          '<polygon id="ex5-layer4-rough" points="230,136 678,136 678,152 454,144 230,152" fill="#F3D999" stroke="#D97706" stroke-width="1.1" stroke-dasharray="4 3" style="display:none"/>' +
+          '<polygon id="ex5-layer4-screeded" points="230,140 454,132 678,140 678,152 454,144 230,152" fill="#F3D999" stroke="#D97706" stroke-width="1.2" style="display:none"/>' +
+
+          /* Distractor: 10 cm thick sagging straatlaag + wheel rutting */
+          '<g id="ex5-layer4-error10cm" style="display:none">' +
+            '<path d="M 230,124 Q 300,124 340,136 Q 380,124 454,124 Q 528,124 568,136 Q 608,124 678,124 L 678,152 L 454,144 L 230,152 Z" fill="#FDE68A" stroke="#DC2626" stroke-width="2"/>' +
+            '<path d="M 314,124 Q 340,140 366,124" fill="none" stroke="#DC2626" stroke-width="2.6"/>' +
+            '<path d="M 542,124 Q 568,140 594,124" fill="none" stroke="#DC2626" stroke-width="2.6"/>' +
+          '</g>' +
+
+          /* Upper BSS Brick Surface Cap (visible once keperverband confirmed in Phase 3a) */
+          '<g id="ex5-upper-bss-cap" style="display:none">' + buildBssCapSegments() + '</g>' +
+
+          /* --- DYNAMIC DAKPROFIEL / TONRONDTE INDICATOR (y: 78..116) --- */
+          '<g id="ex5-profile-none">' +
+            '<line x1="236" y1="100" x2="672" y2="100" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="6 5"/>' +
+            '<line x1="454" y1="74" x2="454" y2="96" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3 3"/>' +
+          '</g>' +
+          '<g id="ex5-profile-ok" style="display:none">' +
+            '<polyline points="234,104 454,90 674,104" fill="none" stroke="#059669" stroke-width="2.6"/>' +
+            '<line x1="454" y1="74" x2="454" y2="94" stroke="#059669" stroke-width="1.8"/>' +
+            '<circle cx="454" cy="90" r="3.5" fill="#059669"/>' +
+            /* Rainwater runoff arrows down both slopes */
+            '<line x1="418" y1="95" x2="288" y2="103" stroke="#0284C7" stroke-width="2"/>' +
+            '<polyline points="296,99 286,103 296,107" fill="none" stroke="#0284C7" stroke-width="2"/>' +
+            '<line x1="490" y1="95" x2="620" y2="103" stroke="#0284C7" stroke-width="2"/>' +
+            '<polyline points="612,99 622,103 612,107" fill="none" stroke="#0284C7" stroke-width="2"/>' +
+          '</g>' +
+          '<g id="ex5-profile-err0" style="display:none">' +
+            '<line x1="234" y1="104" x2="674" y2="104" stroke="#DC2626" stroke-width="2.4" stroke-dasharray="6 4"/>' +
+            '<ellipse cx="340" cy="133" rx="38" ry="4.5" fill="#38BDF8" fill-opacity="0.82" stroke="#0284C7" stroke-width="1"/>' +
+            '<ellipse cx="454" cy="133" rx="44" ry="4.5" fill="#38BDF8" fill-opacity="0.82" stroke="#0284C7" stroke-width="1"/>' +
+            '<ellipse cx="568" cy="133" rx="38" ry="4.5" fill="#38BDF8" fill-opacity="0.82" stroke="#0284C7" stroke-width="1"/>' +
+          '</g>' +
+          '<g id="ex5-profile-err6" style="display:none">' +
+            '<polyline points="234,110 454,78 674,110" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-dasharray="5 3"/>' +
+            '<circle cx="454" cy="78" r="3.5" fill="#DC2626"/>' +
+          '</g>' +
+
+          /* --- PHASE 2: LEFT CURB, METSELDRAAD & STEUNRUG ASSEMBLY --- */
+          /* Steunrug slot / placed */
+          '<polygon id="ex5-steunrug-empty" points="202,128 174,164 202,164" fill="none" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4 3"/>' +
+          '<g id="ex5-steunrug-placed" style="display:none">' +
+            '<polygon points="202,128 174,164 202,164" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>' +
+            '<circle cx="194" cy="148" r="1.4" fill="#475569"/>' +
+            '<circle cx="187" cy="157" r="1.3" fill="#475569"/>' +
+            '<circle cx="196" cy="158" r="1.2" fill="#E2E8F0"/>' +
+          '</g>' +
+          /* Curb silhouette / placed */
+          '<polygon id="ex5-curb-empty" points="202,110 224,110 230,118 230,164 202,164" fill="#F1F5F9" fill-opacity="0.7" stroke="#64748B" stroke-width="1.4" stroke-dasharray="4 3"/>' +
+          '<g id="ex5-curb-placed" style="display:none">' +
+            '<polygon points="202,110 224,110 230,118 230,164 202,164" fill="#9CA3AF" stroke="#334155" stroke-width="1.6"/>' +
+            '<line x1="204" y1="113" x2="223" y2="113" stroke="#E2E8F0" stroke-width="1.5"/>' +
+          '</g>' +
+          /* Curb Error Effects */
+          '<g id="ex5-curb-err-ring" style="display:none">' +
+            '<rect x="172" y="104" width="62" height="64" rx="4" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="5 3"/>' +
+          '</g>' +
+          /* Gespannen Metseldraad op B.K.B. (y=110) */
+          '<g id="ex5-metseldraad-placed" style="display:none">' +
+            '<line x1="190" y1="92" x2="190" y2="162" stroke="#475569" stroke-width="2.6"/>' +
+            '<rect x="187" y="90" width="6" height="5" rx="1" fill="#ED1A3B"/>' +
+            '<line x1="190" y1="110" x2="240" y2="110" stroke="#ED1A3B" stroke-width="2.5"/>' +
+            '<circle cx="226" cy="110" r="3.6" fill="#ED1A3B" stroke="#FFFFFF" stroke-width="1.4"/>' +
+          '</g>' +
+
+          /* --- HORIZONTAL DIVIDER (y: 275..284) --- */
+          '<rect x="0" y="275" width="960" height="9" fill="#E2E5EA"/>' +
+          '<line x1="0" y1="275" x2="960" y2="275" stroke="#CBD5E1" stroke-width="1"/>' +
+          '<line x1="0" y1="284" x2="960" y2="284" stroke="#CBD5E1" stroke-width="1"/>' +
+
+          /* =================== LOWER SCENE: BOVENAANZICHT RIJBAANVAK (y: 285..540) =================== */
+          '<rect x="0" y="285" width="960" height="255" fill="#F8FAFC"/>' +
+
+          /* Upper Trottoir Strip (y: 332..354) */
+          buildTrottoirTilesTopDown() +
+
+          /* Upper Trottoirband Border (y: 354..370) */
+          '<rect id="ex5-topdown-curb-empty" x="196" y="354" width="516" height="16" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="6 4"/>' +
+          '<g id="ex5-topdown-curb-placed" style="display:none">' + buildCurbSegments(354) + '</g>' +
+
+          /* Lower Trottoirband Border (y: 482..498) */
+          '<g id="ex5-topdown-lower-curb">' + buildCurbSegments(482) + '</g>' +
+
+          /* Main Carriageway Paving Field (x: 196..712, y: 370..482) */
+          '<g clip-path="url(#ex5-bay-clip)">' +
+            '<rect id="ex5-bay-soil" x="196" y="370" width="516" height="112" fill="#C9B39B"/>' +
+            '<g id="ex5-bay-sand" style="display:none">' +
+              '<rect x="196" y="370" width="516" height="112" fill="#EED397"/>' +
+              '<line x1="196" y1="392" x2="712" y2="392" stroke="#D9B86C" stroke-width="1" stroke-dasharray="10 8"/>' +
+              '<line x1="196" y1="424" x2="712" y2="424" stroke="#D9B86C" stroke-width="1" stroke-dasharray="10 8"/>' +
+              '<line x1="196" y1="456" x2="712" y2="456" stroke="#D9B86C" stroke-width="1" stroke-dasharray="10 8"/>' +
+            '</g>' +
+            /* Dynamic bond fills */
+            '<rect id="ex5-bay-keper-open" x="196" y="370" width="516" height="112" fill="url(#ex5-pat-keper-open)" style="display:none"/>' +
+            '<rect id="ex5-bay-keper-sanded" x="196" y="370" width="516" height="112" fill="url(#ex5-pat-keper-sanded)" style="display:none"/>' +
+            '<g id="ex5-bay-elleboog" style="display:none">' +
+              '<rect x="196" y="370" width="516" height="112" fill="url(#ex5-pat-elleboog)"/>' +
+              '<rect id="ex5-elleboog-warn" x="198" y="372" width="512" height="108" fill="none" stroke="#D97706" stroke-width="3.5" stroke-dasharray="8 5" style="display:none"/>' +
+            '</g>' +
+            '<g id="ex5-bay-halfsteens" style="display:none">' +
+              '<rect x="196" y="370" width="516" height="112" fill="url(#ex5-pat-halfsteens)"/>' +
+              /* Red longitudinal shear / creep arrows shown on rejection */
+              '<g id="ex5-halfsteens-arrows" style="display:none">' +
+                '<line x1="250" y1="402" x2="386" y2="402" stroke="#DC2626" stroke-width="3.2"/>' +
+                '<polyline points="374,395 388,402 374,409" fill="none" stroke="#DC2626" stroke-width="3.2"/>' +
+                '<line x1="396" y1="434" x2="532" y2="434" stroke="#DC2626" stroke-width="3.2"/>' +
+                '<polyline points="520,427 534,434 520,441" fill="none" stroke="#DC2626" stroke-width="3.2"/>' +
+                '<line x1="510" y1="466" x2="646" y2="466" stroke="#DC2626" stroke-width="3.2"/>' +
+                '<polyline points="634,459 648,466 634,473" fill="none" stroke="#DC2626" stroke-width="3.2"/>' +
+              '</g>' +
+            '</g>' +
+
+            /* Edge Passtukken / Bisschopsmuts Strip (y: 370..392) */
+            '<g id="ex5-edge-open" style="display:none">' + buildEdgeSawtoothOpen() + '</g>' +
+            '<g id="ex5-edge-spietjes" style="display:none">' + buildEdgeSpietjes() + '</g>' +
+            '<g id="ex5-edge-bisschopsmuts" style="display:none">' + buildEdgeBisschopsmuts() + '</g>' +
+
+            /* Phase 4 Overlays */
+            '<g id="ex5-overlay-puin" style="display:none">' + buildPuinChips() + '</g>' +
+            '<g id="ex5-overlay-overtollig" style="display:none">' +
+              '<path d="M 248,398 Q 310,388 370,404 Q 315,418 250,410 Z" fill="#FDE68A" fill-opacity="0.65"/>' +
+              '<path d="M 386,422 Q 464,410 536,428 Q 470,444 390,434 Z" fill="#FDE68A" fill-opacity="0.65"/>' +
+              '<path d="M 526,396 Q 604,386 672,402 Q 612,418 530,410 Z" fill="#FDE68A" fill-opacity="0.65"/>' +
+              '<path d="M 276,450 Q 354,440 426,456 Q 360,472 280,464 Z" fill="#FDE68A" fill-opacity="0.65"/>' +
+              '<path d="M 468,454 Q 554,444 634,462 Q 560,476 474,468 Z" fill="#FDE68A" fill-opacity="0.65"/>' +
+              /* Clean broom resting on left bay margin */
+              '<g transform="translate(212,418)">' +
+                '<rect x="0" y="0" width="26" height="8" rx="2" fill="#92400E" stroke="#451A03" stroke-width="1"/>' +
+                '<rect x="2" y="8" width="22" height="6" rx="1" fill="#D97706"/>' +
+                '<line x1="13" y1="0" x2="26" y2="-28" stroke="#B45309" stroke-width="3.2" stroke-linecap="round"/>' +
+              '</g>' +
+            '</g>' +
+            '<g id="ex5-overlay-vibrate-err" style="display:none">' +
+              '<circle cx="290" cy="418" r="10" fill="none" stroke="#DC2626" stroke-width="2.6"/>' +
+              '<path d="M 284,412 L 296,424 M 296,412 L 284,424" stroke="#DC2626" stroke-width="2.4"/>' +
+              '<circle cx="410" cy="442" r="10" fill="none" stroke="#DC2626" stroke-width="2.6"/>' +
+              '<path d="M 404,436 L 416,448 M 416,436 L 404,448" stroke="#DC2626" stroke-width="2.4"/>' +
+              '<circle cx="520" cy="416" r="10" fill="none" stroke="#DC2626" stroke-width="2.6"/>' +
+              '<path d="M 514,410 L 526,422 M 526,410 L 514,422" stroke="#DC2626" stroke-width="2.4"/>' +
+              '<circle cx="624" cy="444" r="10" fill="none" stroke="#DC2626" stroke-width="2.6"/>' +
+              '<path d="M 618,438 L 630,450 M 630,438 L 618,450" stroke="#DC2626" stroke-width="2.4"/>' +
+            '</g>' +
+            '<g id="ex5-overlay-trilplaat" style="display:none">' +
+              /* Compaction pass sheen tracks */
+              '<rect x="196" y="394" width="440" height="24" fill="#FFFFFF" fill-opacity="0.16"/>' +
+              '<rect x="196" y="424" width="440" height="24" fill="#FFFFFF" fill-opacity="0.14"/>' +
+              '<rect x="196" y="454" width="440" height="24" fill="#FFFFFF" fill-opacity="0.16"/>' +
+              /* Top-down vector trilplaat */
+              '<g transform="translate(636,414)">' +
+                '<rect x="4" y="6" width="52" height="40" rx="4" fill="#334155" stroke="#0F172A" stroke-width="1.6"/>' +
+                '<rect x="12" y="12" width="32" height="28" rx="3" fill="#ED1A3B" stroke="#991B1B" stroke-width="1.2"/>' +
+                '<rect x="18" y="17" width="16" height="18" rx="2" fill="#1B1918"/>' +
+                '<line x1="4" y1="14" x2="-16" y2="6" stroke="#1B1918" stroke-width="3" stroke-linecap="round"/>' +
+                '<line x1="4" y1="38" x2="-16" y2="46" stroke="#1B1918" stroke-width="3" stroke-linecap="round"/>' +
+                '<line x1="-16" y1="6" x2="-16" y2="46" stroke="#1B1918" stroke-width="3.6" stroke-linecap="round"/>' +
+              '</g>' +
+            '</g>' +
+          '</g>' +
+
+          /* Crisp bay frame */
+          '<rect x="196" y="370" width="516" height="112" fill="none" stroke="#475569" stroke-width="1.3"/>' +
+
+          /* =================== INTERACTIVE SVG HIT TARGETS (>= 44x44) =================== */
+          /* 1. Cunet Zone (Phase 1) */
+          '<g data-testid="svg-zone-cunet" class="svg-interactive" tabindex="0" role="button" ' +
+             'aria-label="Cunet en wegfundering \u2014 tik om gekozen funderingslaag te plaatsen">' +
+            '<rect id="ex5-hl-cunet" x="230" y="112" width="448" height="154" rx="4" fill="transparent" stroke="#ED1A3B" stroke-width="2.5" stroke-dasharray="8 5"/>' +
+            '<rect x="230" y="112" width="448" height="154" fill="transparent" pointer-events="all"/>' +
+          '</g>' +
+          /* 2. Curb Zone (Phase 2) */
+          '<g data-testid="svg-zone-curb" class="svg-interactive" tabindex="0" role="button" ' +
+             'aria-label="Trottoirbandzone \u2014 tik om metseldraad, trottoirband of steunrug toe te passen">' +
+            '<rect id="ex5-hl-curb" x="164" y="84" width="66" height="88" rx="4" fill="transparent" stroke="#ED1A3B" stroke-width="2.5" stroke-dasharray="6 4" style="display:none"/>' +
+            '<rect x="164" y="84" width="66" height="88" fill="transparent" pointer-events="all"/>' +
+          '</g>' +
+          /* 3. Paving Bay Zone (Phase 3a & Phase 4) */
+          '<g data-testid="svg-zone-paving" class="svg-interactive" tabindex="0" role="button" ' +
+             'aria-label="Rijbaanvak \u2014 tik om gekozen bestratingsverband of afwerkstap toe te passen">' +
+            '<rect id="ex5-hl-paving" x="196" y="370" width="516" height="114" rx="4" fill="transparent" stroke="#ED1A3B" stroke-width="2.5" stroke-dasharray="8 5" style="display:none"/>' +
+            '<rect x="196" y="370" width="516" height="114" fill="transparent" pointer-events="all"/>' +
+          '</g>' +
+          /* 4. Edge Passtukken Zone (Phase 3b ONLY) */
+          '<g data-testid="svg-zone-edge" class="svg-interactive" tabindex="0" role="button" style="pointer-events:none" ' +
+             'aria-label="Randopsluiting langs trottoirband \u2014 tik om gekozen passtukken te plaatsen">' +
+            '<rect id="ex5-hl-edge" x="196" y="352" width="516" height="64" rx="4" fill="transparent" stroke="#ED1A3B" stroke-width="2.5" stroke-dasharray="7 4" style="display:none"/>' +
+            '<rect x="196" y="352" width="516" height="64" fill="transparent" pointer-events="all"/>' +
+          '</g>' +
+
+          /* =================== LEADER LINES (Pure Vector) =================== */
+          '<g stroke="#64748B" stroke-width="1.3" fill="none" pointer-events="none">' +
+            '<polyline points="190,65 198,65 208,108"/><circle cx="208" cy="108" r="2.8" fill="#64748B"/>' +
+            '<polyline points="170,137 202,137"/><circle cx="202" cy="137" r="2.8" fill="#64748B"/>' +
+            '<polyline points="170,187 190,156"/><circle cx="190" cy="156" r="2.8" fill="#64748B"/>' +
+            '<polyline points="742,127 726,127 668,142"/><circle cx="668" cy="142" r="2.8" fill="#64748B"/>' +
+            '<polyline points="742,165 668,168"/><circle cx="668" cy="168" r="2.8" fill="#64748B"/>' +
+            '<polyline points="742,203 668,206"/><circle cx="668" cy="206" r="2.8" fill="#64748B"/>' +
+            '<polyline points="742,241 668,245"/><circle cx="668" cy="245" r="2.8" fill="#64748B"/>' +
+            '<polyline points="186,361 196,361"/><circle cx="196" cy="361" r="2.8" fill="#64748B"/>' +
+            '<polyline points="186,399 206,382"/><circle cx="206" cy="382" r="2.8" fill="#64748B"/>' +
+            '<polyline points="190,447 204,447"/><circle cx="204" cy="447" r="2.8" fill="#64748B"/>' +
+          '</g>' +
+
+          /* =================== EXACT 22 FIXED TEXT PILLS (ZERO OVERLAP) =================== */
+          '<g font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" text-anchor="middle" pointer-events="none">' +
+            /* 1. U-TITLE */
+            '<rect x="14" y="10" width="268" height="28" rx="6" fill="#1B1918"/>' +
+            '<text id="ex5-txt-utitle" x="148" y="29" font-size="14" font-weight="700" fill="#FFFFFF">Dwarsdoorsnede woonstraat</text>' +
+            /* 2. U-PHASE */
+            '<rect id="ex5-pill-uphase" x="724" y="10" width="222" height="28" rx="6" fill="#ED1A3B"/>' +
+            '<text id="ex5-txt-uphase" x="835" y="29" font-size="13" font-weight="700" fill="#FFFFFF">Fase 1/4: Wegfundering</text>' +
+            /* 3. U-SLOPE */
+            '<rect id="ex5-pill-uslope" x="324" y="46" width="260" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-uslope" x="454" y="63.5" font-size="13" font-weight="600" fill="#334155">Dwarsprofiel: nog afreien</text>' +
+            /* 4. L1-BKB */
+            '<rect id="ex5-pill-l1" x="14" y="52" width="176" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-l1" x="102" y="69.5" font-size="13" font-weight="600" fill="#334155">Metseldraad B.K.B.</text>' +
+            /* 5. L2-BAND */
+            '<rect id="ex5-pill-l2" x="14" y="124" width="156" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-l2" x="92" y="141.5" font-size="13" font-weight="600" fill="#334155">Band: plaatsen</text>' +
+            /* 6. L3-STEUN */
+            '<rect id="ex5-pill-l3" x="14" y="174" width="156" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-l3" x="92" y="191.5" font-size="13" font-weight="600" fill="#334155">Steunrug: mist</text>' +
+            /* 7. L4-TROT */
+            '<rect id="ex5-pill-l4" x="14" y="228" width="172" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-l4" x="100" y="245.5" font-size="13" font-weight="600" fill="#475569">Bestaand trottoir</text>' +
+            /* 8. R1-L4 */
+            '<rect id="ex5-pill-r1" x="742" y="114" width="204" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-r1" x="844" y="131.5" font-size="13" font-weight="600" fill="#475569">4. Straatlaag (leeg)</text>' +
+            /* 9. R2-L3 */
+            '<rect id="ex5-pill-r2" x="742" y="152" width="204" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-r2" x="844" y="169.5" font-size="13" font-weight="600" fill="#475569">3. Granulaat (leeg)</text>' +
+            /* 10. R3-L2 */
+            '<rect id="ex5-pill-r3" x="742" y="190" width="204" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-r3" x="844" y="207.5" font-size="13" font-weight="600" fill="#475569">2. Zandbed (leeg)</text>' +
+            /* 11. R4-L1 */
+            '<rect id="ex5-pill-r4" x="742" y="228" width="204" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-r4" x="844" y="245.5" font-size="13" font-weight="600" fill="#475569">1. Cunetbodem los</text>' +
+            /* 12. B-TITLE */
+            '<rect x="14" y="292" width="268" height="28" rx="6" fill="#1B1918"/>' +
+            '<text id="ex5-txt-btitle" x="148" y="311" font-size="14" font-weight="700" fill="#FFFFFF">Bovenaanzicht rijbaanvak</text>' +
+            /* 13. B-DIR */
+            '<rect x="330" y="293" width="248" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-bdir" x="454" y="310.5" font-size="13" font-weight="600" fill="#1B1918">Rijrichting autoverkeer \u2192</text>' +
+            /* 14. B-BOND */
+            '<rect id="ex5-pill-bbond" x="682" y="293" width="264" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-bbond" x="814" y="310.5" font-size="13" font-weight="600" fill="#334155">Verband: nog kiezen</text>' +
+            /* 15. BL1 */
+            '<rect id="ex5-pill-bl1" x="14" y="348" width="172" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-bl1" x="100" y="365.5" font-size="13" font-weight="600" fill="#475569">Opsluiting: band</text>' +
+            /* 16. BL2 */
+            '<rect id="ex5-pill-bl2" x="14" y="386" width="172" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-bl2" x="100" y="403.5" font-size="13" font-weight="600" fill="#475569">Rand: passtukken</text>' +
+            /* 17. BL3 */
+            '<rect id="ex5-pill-bl3" x="14" y="434" width="176" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-bl3" x="102" y="451.5" font-size="13" font-weight="600" fill="#475569">Rijbaan (BSS 80mm)</text>' +
+            /* 18. BR1 */
+            '<rect id="ex5-pill-br1" x="726" y="336" width="220" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-br1" x="836" y="353.5" font-size="13" font-weight="600" fill="#475569">1. Puin vegen</text>' +
+            /* 19. BR2 */
+            '<rect id="ex5-pill-br2" x="726" y="374" width="220" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-br2" x="836" y="391.5" font-size="13" font-weight="600" fill="#475569">2. Inzanden (voegen)</text>' +
+            /* 20. BR3 */
+            '<rect id="ex5-pill-br3" x="726" y="412" width="220" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-br3" x="836" y="429.5" font-size="13" font-weight="600" fill="#475569">3. Overtollig zand</text>' +
+            /* 21. BR4 */
+            '<rect id="ex5-pill-br4" x="726" y="450" width="220" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1"/>' +
+            '<text id="ex5-txt-br4" x="836" y="467.5" font-size="13" font-weight="600" fill="#475569">4. Aftrillen + navegen</text>' +
+            /* 22. B-STATUS */
+            '<rect id="ex5-pill-bstatus" x="196" y="504" width="516" height="26" rx="6" fill="#1B1918"/>' +
+            '<text id="ex5-txt-bstatus" x="454" y="521.5" font-size="13" font-weight="600" fill="#FFFFFF">Kies funderingslaag en tik op het cunet</text>' +
+          '</g>' +
+          '</svg>';
+      }
+
+      function stylePill(rectEl, txtEl, tone, text) {
+        if (!rectEl || !txtEl) return;
+        txtEl.textContent = text;
+        if (tone === 'ok') {
+          rectEl.setAttribute('fill', '#ECFDF5');
+          rectEl.setAttribute('stroke', '#059669');
+          txtEl.setAttribute('fill', '#065F46');
+        } else if (tone === 'error') {
+          rectEl.setAttribute('fill', '#FEF2F2');
+          rectEl.setAttribute('stroke', '#DC2626');
+          txtEl.setAttribute('fill', '#991B1B');
+        } else if (tone === 'warn') {
+          rectEl.setAttribute('fill', '#FFFBEB');
+          rectEl.setAttribute('stroke', '#D97706');
+          txtEl.setAttribute('fill', '#92400E');
+        } else if (tone === 'brand') {
+          rectEl.setAttribute('fill', '#ED1A3B');
+          rectEl.setAttribute('stroke', '#ED1A3B');
+          txtEl.setAttribute('fill', '#FFFFFF');
+        } else if (tone === 'done-dark') {
+          rectEl.setAttribute('fill', '#059669');
+          rectEl.setAttribute('stroke', '#059669');
+          txtEl.setAttribute('fill', '#FFFFFF');
+        } else {
+          rectEl.setAttribute('fill', '#FFFFFF');
+          rectEl.setAttribute('stroke', '#CBD5E1');
+          txtEl.setAttribute('fill', '#334155');
+        }
+      }
+
+      function mount(containerEl, opts) {
+        opts = opts || {};
+        var timers = window.GWWCore.createTimerRegistry();
+        var abortController = (typeof AbortController === 'function') ? new AbortController() : null;
+        var state = createInitialState();
+
+        containerEl.innerHTML =
+          '<section data-testid="exercise-root" data-exercise-id="5" data-completed="false" class="space-y-4">' +
+            /* Exercise Header Card */
+            '<div class="bg-white border border-[#E2E5EA] rounded-xl p-3.5 sm:p-4 shadow-sm">' +
+              '<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">' +
+                '<div class="min-w-0">' +
+                  '<div class="flex flex-wrap items-center gap-2 mb-1">' +
+                    '<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-westpoort-redSoft text-westpoort-redDark border border-[#F5C2CB]">Oefening 5 &bull; Gevorderd+</span>' +
+                    '<span id="ex5-phase-badge" data-testid="phase-indicator" data-phase="1" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#F4F5F7] text-westpoort-dark border border-[#E2E5EA]">Fase 1 van 4</span>' +
+                  '</div>' +
+                  '<h1 class="text-lg sm:text-xl font-bold tracking-tight text-westpoort-dark leading-snug">Wegfundering, banden stellen &amp; bestratingsverband</h1>' +
+                  '<p class="text-xs text-westpoort-muted mt-0.5">KD: P5-K1-W1 / P6-K1-W2 &bull; B1-K1-W5 &bull; P3/P4-K1-W1 &amp; W2 &bull; P5-K1-W3 / P6-K1-W4</p>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                  '<div class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#F4F5F7] border border-[#E2E5EA] text-xs sm:text-sm font-medium text-westpoort-dark">' +
+                    '<span>Fouten:</span>' +
+                    '<strong id="ex5-error-counter" data-testid="error-counter" class="font-bold text-westpoort-dark">0</strong>' +
+                  '</div>' +
+                  '<button type="button" id="ex5-btn-reset" data-testid="btn-reset" ' +
+                    'class="tap-target inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-[#1B1918] bg-white hover:bg-[#F4F5F7] text-xs sm:text-sm font-semibold text-westpoort-dark transition-colors">' +
+                    'Opnieuw' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            /* 2-Column Workspace Grid */
+            '<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">' +
+              /* Left Column: SVG + Active Control Deck */
+              '<div class="lg:col-span-8 space-y-3">' +
+                '<div class="bg-white border border-[#E2E5EA] rounded-xl p-2 sm:p-3 shadow-sm overflow-hidden">' +
+                  buildSvgMarkup() +
+                '</div>' +
+
+                /* Feedback Panel (placed cleanly right under SVG for immediate visibility on mobile/tablet & desktop) */
+                '<div id="ex5-feedback-panel" data-testid="feedback-panel" role="status" aria-live="polite" data-feedback-type="info" ' +
+                  'class="bg-white border border-[#E2E5EA] border-l-4 border-l-slate-600 rounded-xl p-3.5 sm:p-4 shadow-sm">' +
+                  '<div class="flex items-start justify-between gap-2">' +
+                    '<div class="min-w-0">' +
+                      '<div id="ex5-fb-title" class="text-sm sm:text-base font-bold text-westpoort-dark"></div>' +
+                      '<p id="ex5-fb-body" class="text-xs sm:text-sm text-[#334155] mt-1 leading-relaxed"></p>' +
+                      '<div id="ex5-fb-norm" class="text-[11px] font-medium text-westpoort-muted mt-1.5"></div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+
+                /* Active Phase Toolbox Card */
+                '<div id="ex5-toolbox-card" class="bg-white border border-[#E2E5EA] rounded-xl p-3.5 sm:p-4 shadow-sm">' +
+                  '<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">' +
+                    '<div>' +
+                      '<h2 id="ex5-toolbox-title" class="text-sm sm:text-base font-bold text-westpoort-dark"></h2>' +
+                      '<p id="ex5-toolbox-hint" class="text-xs text-westpoort-muted mt-0.5"></p>' +
+                    '</div>' +
+                    '<button type="button" id="ex5-btn-apply" data-testid="btn-apply-selection" ' +
+                      'class="tap-target shrink-0 inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-westpoort-red hover:bg-westpoort-redDark disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold transition-colors">' +
+                      'Toepassen op tekening' +
+                    '</button>' +
+                  '</div>' +
+                  '<div id="ex5-toolbox-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>' +
+                '</div>' +
+
+                /* Completion Summary Banner (hidden until completed) */
+                '<div id="ex5-completion-summary" data-testid="completion-summary" class="hidden bg-emerald-50 border border-emerald-300 rounded-xl p-4 sm:p-5">' +
+                  '<h2 class="text-base sm:text-lg font-bold text-emerald-900">Woonstraat vakkundig opgeleverd!</h2>' +
+                  '<p id="ex5-completion-text" class="text-sm text-emerald-800 mt-1"></p>' +
+                  '<div class="mt-3 flex flex-wrap gap-2 text-xs font-medium text-emerald-900">' +
+                    '<span class="px-2.5 py-1 rounded-md bg-white border border-emerald-200">Cunet &amp; 2,0\u20132,5% dakprofiel</span>' +
+                    '<span class="px-2.5 py-1 rounded-md bg-white border border-emerald-200">B.K.B. + bandentang + steunrug</span>' +
+                    '<span class="px-2.5 py-1 rounded-md bg-white border border-emerald-200">Keperverband + bisschopsmuts</span>' +
+                    '<span class="px-2.5 py-1 rounded-md bg-white border border-emerald-200">Inzanden v\u00F3\u00F3r aftrillen</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+
+              /* Right Column: Progress Checklist + Practice Context */
+              '<aside class="lg:col-span-4 space-y-3">' +
+                '<div class="bg-white border border-[#E2E5EA] rounded-xl p-3.5 sm:p-4 shadow-sm">' +
+                  '<div class="flex items-center justify-between gap-2 mb-2.5">' +
+                    '<h2 class="text-sm sm:text-base font-bold text-westpoort-dark">Voortgangschecklist</h2>' +
+                    '<span id="ex5-checklist-count" class="text-xs font-semibold text-westpoort-muted">0 / 8</span>' +
+                  '</div>' +
+                  '<ol id="ex5-checklist" data-testid="progress-checklist" class="space-y-2"></ol>' +
+                '</div>' +
+
+                '<div class="bg-white border border-[#E2E5EA] rounded-xl p-3.5 sm:p-4 shadow-sm">' +
+                  '<h2 class="text-sm font-bold text-westpoort-dark mb-1.5">Praktijkopdracht &amp; Normen</h2>' +
+                  '<p class="text-xs text-[#334155] leading-relaxed">' +
+                    'Je legt een nieuwe woonstraat met rijbaan (betonstraatstenen 80 mm) aan langs een bestaand trottoir. ' +
+                    'Werk strikt in de juiste vakvolgorde volgens <strong>RAW Hoofdstuk 28 &amp; 83</strong>, <strong>CROW-publicatie 324</strong> en de <strong>Arbowet</strong> (max. 25 kg handmatig tillen).' +
+                  '</p>' +
+                  '<div class="mt-2.5 pt-2.5 border-t border-[#E2E5EA] text-[11px] text-westpoort-muted space-y-1">' +
+                    '<div><strong>Profielen (Crebo 23303, 2022):</strong> P5 Vakman gww (25756), P6 Allround vakman gww (25750), P3 Opperman bestratingen (25754) &amp; P4 Straatmaker (25755).</div>' +
+                    '<div><strong>Bediening:</strong> Tik een optie aan en tik op het rood omlijnde vak in de tekening \u00F3f op <em>Toepassen op tekening</em>.</div>' +
+                  '</div>' +
+                '</div>' +
+              '</aside>' +
+            '</div>' +
+          '</section>';
+
+        var rootEl = containerEl.querySelector('[data-testid="exercise-root"]');
+        var errorCounterEl = containerEl.querySelector('#ex5-error-counter');
+        var phaseBadgeEl = containerEl.querySelector('#ex5-phase-badge');
+        var feedbackPanelEl = containerEl.querySelector('#ex5-feedback-panel');
+        var fbTitleEl = containerEl.querySelector('#ex5-fb-title');
+        var fbBodyEl = containerEl.querySelector('#ex5-fb-body');
+        var fbNormEl = containerEl.querySelector('#ex5-fb-norm');
+        var toolboxCardEl = containerEl.querySelector('#ex5-toolbox-card');
+        var toolboxTitleEl = containerEl.querySelector('#ex5-toolbox-title');
+        var toolboxHintEl = containerEl.querySelector('#ex5-toolbox-hint');
+        var toolboxGridEl = containerEl.querySelector('#ex5-toolbox-grid');
+        var applyBtnEl = containerEl.querySelector('#ex5-btn-apply');
+        var checklistEl = containerEl.querySelector('#ex5-checklist');
+        var checklistCountEl = containerEl.querySelector('#ex5-checklist-count');
+        var completionEl = containerEl.querySelector('#ex5-completion-summary');
+        var completionTextEl = containerEl.querySelector('#ex5-completion-text');
+        var resetBtnEl = containerEl.querySelector('#ex5-btn-reset');
+
+        var zoneCunet = containerEl.querySelector('[data-testid="svg-zone-cunet"]');
+        var zoneCurb = containerEl.querySelector('[data-testid="svg-zone-curb"]');
+        var zonePaving = containerEl.querySelector('[data-testid="svg-zone-paving"]');
+        var zoneEdge = containerEl.querySelector('[data-testid="svg-zone-edge"]');
+
+        function q(sel) { return containerEl.querySelector(sel); }
+        function setVis(sel, visible) {
+          var el = q(sel);
+          if (el) el.style.display = visible ? '' : 'none';
+        }
+
+        function triggerShake(el) {
+          if (!el) return;
+          el.classList.remove('wp-shake');
+          void el.offsetWidth;
+          el.classList.add('wp-shake');
+          timers.setTimeout(function () { el.classList.remove('wp-shake'); }, 360);
+        }
+
+        function setFeedback(type, title, body, norm) {
+          state.feedback = { type: type, title: title, body: body, norm: norm || '' };
+        }
+
+        function registerError(title, body, norm) {
+          state.errorCount += 1;
+          setFeedback('error', title, body, norm);
+          window.GWWCore.SoundFX.play('error');
+          render();
+          triggerShake(feedbackPanelEl);
+        }
+
+        function handleApplyActiveAction() {
+          if (state.completed) return;
+          if (state.phase === 1 && state.cunetStep === 4) {
+            return; /* Direct-tap profile buttons handle substep 1e */
+          }
+          if (!state.selectedTool) {
+            setFeedback(
+              'info',
+              'Kies eerst een optie',
+              'Kies eerst een materiaal of handeling in het paneel onder de tekening en tik daarna op het gemarkeerde deel van de tekening (of op "Toepassen op tekening").',
+              'Selecteer en plaats (tablet- en muisvriendelijk)'
+            );
+            window.GWWCore.SoundFX.play('click');
+            render();
+            return;
+          }
+
+          var tool = state.selectedTool;
+
+          /* ---- PHASE 1 (layers 1..4) ---- */
+          if (state.phase === 1) {
+            if (tool === 'straatlaag-10cm') {
+              state.profileState = 'error-10cm';
+              registerError(
+                'Fout: straatlaag van 10 cm veroorzaakt spoorvorming',
+                'Fout volgens RAW Hoofdstuk 83! Een straatlaag van 10 cm (100 mm) is veel te dik: onder wielbelasting zakt het zand ongelijkmatig in en ontstaat snel spoorvorming. Gebruik altijd een straatlaag van 30\u201350 mm (3\u20135 cm).',
+                'RAW Hoofdstuk 83 \u2022 P3/P4-K1-W1'
+              );
+              return;
+            }
+            if (state.cunetStep === 0) {
+              if (tool === 'ondergrond') {
+                state.cunetStep = 1;
+                state.profileState = 'none';
+                state.selectedTool = null;
+                setFeedback(
+                  'success',
+                  'Stap 1/4: Ondergrond verdicht',
+                  'Goed! De ondergrond (cunetbodem) is gecontroleerd op draagkracht en verdicht. Nu heb je een stabiele basis om het cunet van onder naar boven op te bouwen.',
+                  'KD: P3/P4-K1-W1 \u2022 P5-K1-W1 / P6-K1-W2'
+                );
+                window.GWWCore.SoundFX.play('success');
+                render();
+                return;
+              }
+              registerError(
+                'Verkeerde volgorde in het cunet',
+                'Verkeerde volgorde! Controleer en verdicht eerst de ondergrond (cunetbodem). Bouw je op een slappe of ongelijkmatige bodem, dan verzakt de hele wegconstructie (P3/P4-K1-W1).',
+                'KD: P3/P4-K1-W1 \u2022 RAW H28'
+              );
+              return;
+            }
+            if (state.cunetStep === 1) {
+              if (tool === 'zandbed') {
+                state.cunetStep = 2;
+                state.profileState = 'none';
+                state.selectedTool = null;
+                setFeedback(
+                  'success',
+                  'Stap 2/4: Zandbed aangebracht',
+                  'Prima! Het drainerende zandbed (onderbaan) is laagsgewijs aangebracht en verdicht voor een vorstvrije basis en goede waterafvoer.',
+                  'KD: P5-K1-W1 / P6-K1-W2 \u2022 RAW H28'
+                );
+                window.GWWCore.SoundFX.play('success');
+                render();
+                return;
+              }
+              registerError(
+                'Verkeerde volgorde: zandbed ontbreekt',
+                'Verkeerde volgorde! Breng op de verdichte cunetbodem eerst het drainerende zandbed (onderbaan) aan v\u00F3\u00F3r het menggranulaat.',
+                'KD: P5-K1-W1 / P6-K1-W2 \u2022 RAW H28'
+              );
+              return;
+            }
+            if (state.cunetStep === 2) {
+              if (tool === 'menggranulaat') {
+                state.cunetStep = 3;
+                state.profileState = 'none';
+                state.selectedTool = null;
+                setFeedback(
+                  'success',
+                  'Stap 3/4: Menggranulaat 0/31,5 mm verdicht',
+                  'Uitstekend! De wegfundering van menggranulaat 0/31,5 mm is aangebracht en verdicht tot de vereiste draagkracht (P5-K1-W1 / P6-K1-W2).',
+                  'KD: P5-K1-W1 / P6-K1-W2 \u2022 RAW H28'
+                );
+                window.GWWCore.SoundFX.play('success');
+                render();
+                return;
+              }
+              registerError(
+                'Verkeerde volgorde: wegfundering ontbreekt',
+                'Verkeerde volgorde! Voor een rijbaan moet onder de straatlaag eerst de draagkrachtige funderingslaag van menggranulaat 0/31,5 mm worden aangebracht en verdicht (P5-K1-W1 / P6-K1-W2).',
+                'KD: P5-K1-W1 / P6-K1-W2 \u2022 RAW H28'
+              );
+              return;
+            }
+            if (state.cunetStep === 3) {
+              if (tool === 'straatlaag-ok') {
+                state.cunetStep = 4;
+                state.profileState = 'none';
+                state.selectedTool = null;
+                setFeedback(
+                  'success',
+                  'Stap 4/4: Straatlaag 30\u201350 mm aangebracht',
+                  'Juist! De straatlaag (vlijlaag) van 30\u201350 mm (3\u20135 cm) voldoet aan RAW Hoofdstuk 83. Rei de baan nu af op het juiste dwarsprofiel met een van de drie profielknoppen.',
+                  'KD: P3/P4-K1-W1 \u2022 RAW H83'
+                );
+                window.GWWCore.SoundFX.play('success');
+                render();
+                return;
+              }
+            }
+            return;
+          }
+
+          /* ---- PHASE 2 (curb) ---- */
+          if (state.phase === 2) {
+            if (tool === 'handmatig') {
+              state.curbErrorEffect = 'handmatig';
+              registerError(
+                'STOP \u2014 Arbo-overtreding (tilgrens > 25 kg)',
+                'STOP \u2014 Arbo-overtreding (CROW 324)! Een trottoirband weegt 70\u201395 kg en overschrijdt de maximale handmatige tilgrens van 25 kg ruim. Gebruik verplicht een vacu\u00FCmunit/bandenklem aan een minigraver of een 2-persoons bandentang.',
+                'Arbowet / Arbocatalogus Bouw & Infra \u2022 CROW 324'
+              );
+              return;
+            }
+            if (tool === 'zonder-steunrug') {
+              state.curbErrorEffect = 'zonder-steunrug';
+              registerError(
+                'Fout: trottoirband zonder betonnen steunrug',
+                'Fout volgens RAW/CROW! Zonder betonnen steunrug aan de achterzijde drukt verkeersbelasting de trottoirband naar buiten of schuin, waardoor de bestrating openloopt en verzakt.',
+                'KD: P3/P4-K1-W2 \u2022 P5-K1-W3 / P6-K1-W4 \u2022 RAW H83'
+              );
+              return;
+            }
+            if (!state.curbMetseldraad) {
+              if (tool === 'metseldraad') {
+                state.curbMetseldraad = true;
+                state.curbErrorEffect = null;
+                state.selectedTool = null;
+                setFeedback(
+                  'success',
+                  'Metseldraad op B.K.B. gespannen',
+                  'Goed uitgezet! De metseldraad staat strak op B.K.B. (Bovenkant Band), zodat je de trottoirband exact op lijn en hoogte kunt stellen (P3/P4-K1-W2).',
+                  'KD: P3/P4-K1-W2 \u2022 B1-K1-W3'
+                );
+                window.GWWCore.SoundFX.play('success');
+                render();
+                return;
+              }
+              state.curbErrorEffect = 'order';
+              registerError(
+                'Verkeerde volgorde: eerst metseldraad spannen',
+                'Verkeerde volgorde! Span eerst de metseldraad op B.K.B. (Bovenkant Band) zodat de band strak op lijn en op de voorgeschreven hoogte komt te staan.',
+                'KD: P3/P4-K1-W2 \u2022 P5-K1-W3'
+              );
+              return;
+            }
+            if (!state.curbPlaced) {
+              if (tool === 'mechanisch') {
+                state.curbPlaced = true;
+                state.curbErrorEffect = null;
+                state.selectedTool = null;
+                setFeedback(
+                  'success',
+                  'Trottoirband ergonomisch gesteld',
+                  'Vakkundig en ergonomisch geplaatst! Zware trottoirbanden (70\u201395 kg) stel je altijd met een vacu\u00FCmunit/bandenklem of 2-persoons bandentang (Arbo/CROW 324). Breng nu de opsluiting achter de band aan.',
+                  'KD: P3/P4-K1-W2 \u2022 CROW 324 \u2022 Arbo'
+                );
+                window.GWWCore.SoundFX.play('success');
+                render();
+                return;
+              }
+              state.curbErrorEffect = 'order';
+              registerError(
+                'Verkeerde volgorde: eerst trottoirband stellen',
+                'Verkeerde volgorde! Stel eerst de trottoirband op lijn en hoogte voordat je de aardvochtige betonnen steunrug erachter aanbrengt.',
+                'KD: P3/P4-K1-W2 \u2022 RAW H83'
+              );
+              return;
+            }
+            if (!state.curbSteunrug && tool === 'steunrug') {
+              state.curbSteunrug = true;
+              state.curbErrorEffect = null;
+              state.phase = 3;
+              state.pavingSubstep = 'bond';
+              state.selectedTool = null;
+              setFeedback(
+                'success',
+                'Betonnen steunrug aangebracht \u2014 Door naar Fase 3',
+                'Steunrug zit er strak achter! De schuine steunrug van aardvochtig beton voorkomt dat de band wegkantelt onder zwaar verkeer. Ga door naar Fase 3: kies het rijbaanverband en de passtukken.',
+                'KD: P5-K1-W3 / P6-K1-W4 \u2022 B1-K1-W5'
+              );
+              window.GWWCore.SoundFX.play('success');
+              render();
+              return;
+            }
+            return;
+          }
+
+          /* ---- PHASE 3 (paving bond + edge passtukken) ---- */
+          if (state.phase === 3) {
+            if (state.pavingSubstep === 'bond') {
+              if (tool === 'halfsteens') {
+                state.bondErrorEffect = 'halfsteens';
+                registerError(
+                  'Ongeschikt voor een rijbaan: halfsteensverband',
+                  'Ongeschikt voor een rijbaan! Halfsteensverband heeft doorlopende langsvoegen. Remmende en optrekkende voertuigen schuiven de stenen weg, waardoor direct spoorvorming ontstaat. Gebruik halfsteensverband alleen voor voetpaden of trottoirs.',
+                  'KD: B1-K1-W5 \u2022 RAW H83'
+                );
+                return;
+              }
+              if (tool === 'elleboog') {
+                state.bondErrorEffect = 'elleboog';
+                registerError(
+                  'Zwakker op een doorgaande rijbaan: elleboogverband',
+                  'Zwakker op een doorgaande rijbaan! Elleboogverband is wel bruikbaar voor opritten, parkeervakken of woonerven, maar op een rijbaan met rem- en wringkrachten is keperverband (45\u00B0 visgraat) aanzienlijk sterker en de juiste keuze.',
+                  'KD: B1-K1-W5 \u2022 RAW H83 / CROW'
+                );
+                return;
+              }
+              if (tool === 'keper') {
+                state.confirmedBond = 'keper';
+                state.previewBond = 'keper';
+                state.bondErrorEffect = null;
+                state.pavingSubstep = 'edge';
+                state.selectedTool = null;
+                setFeedback(
+                  'success',
+                  'Keperverband (45\u00B0 visgraat) aangebracht',
+                  'Juiste keuze! Keperverband (45\u00B0 visgraat) vergrendelt de betonstraatstenen in alle richtingen en vangt rem-, trek- en wringkrachten optimaal op (B1-K1-W5). Sluit nu de rand langs de trottoirband op met deugdelijke passtukken.',
+                  'KD: B1-K1-W5 \u2022 P3/P4-K1-W2 \u2022 RAW H83'
+                );
+                window.GWWCore.SoundFX.play('success');
+                render();
+                return;
+              }
+              return;
+            }
+            if (state.pavingSubstep === 'edge') {
+              if (tool === 'spietjes') {
+                state.previewEdge = 'spietjes';
+                state.edgeErrorEffect = 'spietjes';
+                registerError(
+                  'Fout: smalle spietjes (< 1/3 steen) breken los',
+                  'Fout volgens RAW/CROW! Smalle spietjes (kleiner dan 1/3 steen) breken snel kapot onder autoverkeer, raken los en laten voeg- en straatzand wegspoelen. Gebruik een bisschopsmuts of volwaardig passtuk (minimaal circa halve steen).',
+                  'KD: P3/P4-K1-W2 \u2022 RAW H83'
+                );
+                return;
+              }
+              if (tool === 'bisschopsmuts') {
+                state.confirmedEdge = 'bisschopsmuts';
+                state.previewEdge = 'bisschopsmuts';
+                state.edgeErrorEffect = null;
+                state.pavingSubstep = 'done';
+                state.phase = 4;
+                state.selectedTool = null;
+                setFeedback(
+                  'success',
+                  'Kantopsluiting met bisschopsmuts gereed \u2014 Door naar Fase 4',
+                  'Strak opgesloten! Met bisschopsmutsen en volwaardige passtukken (\u2265 halve steen) blijft de kantopsluiting duurzaam heel. Rond het straatvak nu af in Fase 4 (afwerken in de verplichte volgorde).',
+                  'KD: B1-K1-W5 \u2022 P3/P4-K1-W2 \u2022 RAW H83'
+                );
+                window.GWWCore.SoundFX.play('success');
+                render();
+                return;
+              }
+            }
+            return;
+          }
+
+          /* ---- PHASE 4 (finishing sequence 0..4) ---- */
+          if (state.phase === 4) {
+            if (tool === 'aftrillen' && state.finishStep < 2) {
+              state.finishErrorEffect = 'vibrate-before-sand';
+              registerError(
+                'STOP \u2014 Nooit aftrillen v\u00F3\u00F3r het inzanden!',
+                'STOP \u2014 Nooit aftrillen v\u00F3\u00F3r het inzanden! Zonder voegzand in de voegen "klapperen" de stenen onder de trilplaat hard tegen elkaar, waardoor hoeken en randen afbrokkelen en het verband verschuift. Veeg eerst puin weg, zand de voegen in en veeg overtollig zand af (B1-K1-W5 / RAW H83).',
+                'KD: B1-K1-W5 \u2022 RAW Hoofdstuk 83'
+              );
+              return;
+            }
+            if (tool === 'aftrillen' && state.finishStep === 2) {
+              state.finishErrorEffect = 'vibrate-excess-sand';
+              registerError(
+                'Wacht nog met aftrillen: eerst overtollig zand wegvegen',
+                'Wacht nog met aftrillen! Veeg eerst het overtollige voegzand van de stenen weg. Los zand onder de trilplaat veroorzaakt krassen op de stenen en een ongelijkmatige verdichting.',
+                'KD: B1-K1-W5 \u2022 RAW Hoofdstuk 83'
+              );
+              return;
+            }
+            if (state.finishStep === 0) {
+              if (tool === 'puin') {
+                state.finishStep = 1;
+                state.finishErrorEffect = null;
+                state.selectedTool = null;
+                setFeedback(
+                  'success',
+                  'Afwerkstap 1/4: Puin en steengruis weggeveegd',
+                  'Stap 1 gereed! Puin en steengruis zijn weggeveegd zodat er geen krassen of steenbreuk ontstaan bij het aftrillen.',
+                  'KD: B1-K1-W5 \u2022 RAW H83'
+                );
+                window.GWWCore.SoundFX.play('success');
+                render();
+                return;
+              }
+              if (tool === 'inzanden') {
+                registerError(
+                  'Verkeerde volgorde: eerst puin vegen',
+                  'Veeg eerst het puin en steengruis van het straatwerk! Anders veeg je steengruis de voegen in en beschadig je de stenen tijdens het aftrillen.',
+                  'KD: B1-K1-W5 \u2022 RAW H83'
+                );
+                return;
+              }
+              if (tool === 'overtollig') {
+                registerError(
+                  'Verkeerde volgorde: er is nog niet ingezand',
+                  'Er is nog niet ingezand! Veeg eerst het puin weg (stap 1) en veeg daarna eerst het voegzand in de voegen (stap 2).',
+                  'KD: B1-K1-W5 \u2022 RAW H83'
+                );
+                return;
+              }
+            }
+            if (state.finishStep === 1) {
+              if (tool === 'inzanden') {
+                state.finishStep = 2;
+                state.finishErrorEffect = null;
+                state.selectedTool = null;
+                setFeedback(
+                  'success',
+                  'Afwerkstap 2/4: Voegen ingezand met voegzand',
+                  'Stap 2 gereed! Het voegzand zit tussen de stenen en voorkomt dat ze tijdens het aftrillen tegen elkaar klapperen en afbrokkelen.',
+                  'KD: B1-K1-W5 \u2022 RAW H83'
+                );
+                window.GWWCore.SoundFX.play('success');
+                render();
+                return;
+              }
+              if (tool === 'overtollig') {
+                registerError(
+                  'Verkeerde volgorde: eerst voegen inzanden',
+                  'Er is nog niet ingezand! Veeg eerst het voegzand in de voegen (stap 2) voordat je het overtollige zand van de stenen veegt.',
+                  'KD: B1-K1-W5 \u2022 RAW H83'
+                );
+                return;
+              }
+            }
+            if (state.finishStep === 2) {
+              if (tool === 'overtollig') {
+                state.finishStep = 3;
+                state.finishErrorEffect = null;
+                state.selectedTool = null;
+                setFeedback(
+                  'success',
+                  'Afwerkstap 3/4: Overtollig zand weggeveegd',
+                  'Stap 3 gereed! Het overtollige zand is van de stenen geveegd zodat de trilplaat vlak en zonder krassen kan werken. Nu mag je aftrillen!',
+                  'KD: B1-K1-W5 \u2022 RAW H83'
+                );
+                window.GWWCore.SoundFX.play('success');
+                render();
+                return;
+              }
+            }
+            if (state.finishStep === 3 && tool === 'aftrillen') {
+              state.finishStep = 4;
+              state.phase = 5;
+              state.completed = true;
+              state.finishErrorEffect = null;
+              state.selectedTool = null;
+              setFeedback(
+                'success',
+                'Uitstekend opgeleverd! Alle 4 fases voltooid',
+                'Uitstekend opgeleverd! De rijbaan is van buitenrand naar midden afgetrild en nageveegd zodat alle gezakte voegen weer vol zitten. De woonstraat voldoet volledig aan RAW H83, CROW 324 en KD B1-K1-W5!',
+                'KD: P5-K1-W1/W3 \u2022 P6-K1-W2/W4 \u2022 B1-K1-W5 \u2022 P3/P4-K1-W1/W2'
+              );
+              window.GWWCore.SoundFX.play('fanfare');
+              window.GWWCore.safeStorage.set('gww_progress_ex5', {
+                completed: true,
+                errors: state.errorCount
+              });
+              if (typeof opts.onComplete === 'function') {
+                opts.onComplete({
+                  exerciseId: 5,
+                  completed: true,
+                  errors: state.errorCount
+                });
+              }
+              render();
+              return;
+            }
+          }
+        }
+
+        function handleProfileChoice(choice) {
+          if (state.phase !== 1 || state.cunetStep !== 4) return;
+          if (choice === '0pct') {
+            state.profileState = 'error-0pct';
+            registerError(
+              'Fout: vlak afreien (0%) geeft plasvorming en vorstschade',
+              'Fout volgens RAW/CROW! Bij een vlak profiel (0%) blijft regenwater als plassen op de rijbaan staan. Water trekt de fundering in en veroorzaakt verweking en vorstschade. Rei de baan af op 2,0\u20132,5% dakprofiel/tonrondte.',
+              'KD: P3/P4-K1-W1 \u2022 RAW H83'
+            );
+            return;
+          }
+          if (choice === '6pct') {
+            state.profileState = 'error-6pct';
+            registerError(
+              'Fout: 6,0% dwarshelling is te steil',
+              'Te steil! 6,0% dwarshelling is te steil voor een woonstraat: voegzand spoelt weg en verkeer rijdt scheef. Gebruik 2,0\u20132,5% (20\u201325 mm/m) volgens RAW/CROW.',
+              'KD: P3/P4-K1-W1 \u2022 RAW H83'
+            );
+            return;
+          }
+          if (choice === 'dakprofiel') {
+            state.cunetStep = 5;
+            state.profileState = 'ok-dakprofiel';
+            state.phase = 2;
+            state.selectedTool = null;
+            setFeedback(
+              'success',
+              'Dakprofiel 2,0\u20132,5% (tonrondte) gereed \u2014 Door naar Fase 2',
+              'Perfect afgereid! Met een dakprofiel/tonrondte van 2,0\u20132,5% (20\u201325 mm/m) loopt regenwater snel naar beide goten. Ga verder naar Fase 2: trottoirband stellen.',
+              'KD: P3/P4-K1-W1 & W2 \u2022 CROW 324'
+            );
+            window.GWWCore.SoundFX.play('success');
+            render();
+          }
+        }
+
+        function handleZoneClick(zoneName) {
+          if (state.completed) return;
+          var expectedZone =
+            state.phase === 1 ? 'cunet' :
+            state.phase === 2 ? 'curb' :
+            (state.phase === 3 && state.pavingSubstep === 'edge') ? 'edge' :
+            'paving';
+
+          if (state.phase === 1 && state.cunetStep === 4) {
+            setFeedback(
+              'info',
+              'Kies het juiste dwarsprofiel',
+              'Kies hieronder direct het juiste dwarsprofiel om de straatlaag af te reien (0%, 2,0\u20132,5% dakprofiel, of 6,0%).',
+              'RAW Hoofdstuk 83'
+            );
+            window.GWWCore.SoundFX.play('click');
+            render();
+            return;
+          }
+
+          if (zoneName !== expectedZone) {
+            var zoneLabels = {
+              cunet: 'het cunet (bovenaan in de dwarsdoorsnede)',
+              curb: 'de trottoirbandzone (links naast het cunet)',
+              paving: 'het rijbaanvak (onderaan in het bovenaanzicht)',
+              edge: 'de randopsluiting langs de trottoirband (bovenrand rijbaanvak)'
+            };
+            setFeedback(
+              'info',
+              'Werk in het actief gemarkeerde vak',
+              'Je werkt nu in Fase ' + state.phase + '. Kies een optie in het paneel en tik op ' + zoneLabels[expectedZone] + '.',
+              'Volg de rood gestippelde zone op de tekening'
+            );
+            window.GWWCore.SoundFX.play('click');
+            render();
+            return;
+          }
+          handleApplyActiveAction();
+        }
+
+        function getChecklistStatuses() {
+          return {
+            'cunet-lagen': state.cunetStep >= 4 ? 'done' : 'active',
+            'cunet-afreien': state.cunetStep >= 5 ? 'done' : (state.cunetStep === 4 ? 'active' : 'pending'),
+            'band-draad': state.curbMetseldraad ? 'done' : (state.phase === 2 ? 'active' : 'pending'),
+            'band-stellen': (state.curbPlaced && state.curbSteunrug) ? 'done' : (state.phase === 2 && state.curbMetseldraad ? 'active' : 'pending'),
+            'verband-keper': state.confirmedBond === 'keper' ? 'done' : (state.phase === 3 && state.pavingSubstep === 'bond' ? 'active' : 'pending'),
+            'rand-passtukken': state.confirmedEdge === 'bisschopsmuts' ? 'done' : (state.phase === 3 && state.pavingSubstep === 'edge' ? 'active' : 'pending'),
+            'afwerk-inzanden': state.finishStep >= 3 ? 'done' : (state.phase === 4 && state.finishStep < 3 ? 'active' : 'pending'),
+            'afwerk-aftrillen': state.finishStep >= 4 ? 'done' : (state.phase === 4 && state.finishStep === 3 ? 'active' : 'pending')
+          };
+        }
+
+        function renderSvg() {
+          /* Cunet layers */
+          setVis('#ex5-layer1-loose', state.cunetStep < 1);
+          setVis('#ex5-layer1-compacted', state.cunetStep >= 1);
+          setVis('#ex5-layer2-empty', state.cunetStep < 2);
+          setVis('#ex5-layer2-placed', state.cunetStep >= 2);
+          setVis('#ex5-layer3-empty', state.cunetStep < 3);
+          setVis('#ex5-layer3-placed', state.cunetStep >= 3);
+
+          var show10cm = state.profileState === 'error-10cm';
+          setVis('#ex5-layer4-error10cm', show10cm);
+          setVis('#ex5-layer4-empty', !show10cm && state.cunetStep < 4);
+          setVis('#ex5-layer4-rough', !show10cm && state.cunetStep === 4);
+          setVis('#ex5-layer4-screeded', !show10cm && state.cunetStep >= 5);
+
+          /* Profile lines */
+          setVis('#ex5-profile-none', state.profileState === 'none' || state.profileState === 'error-10cm');
+          setVis('#ex5-profile-ok', state.profileState === 'ok-dakprofiel');
+          setVis('#ex5-profile-err0', state.profileState === 'error-0pct');
+          setVis('#ex5-profile-err6', state.profileState === 'error-6pct');
+
+          /* Upper BSS cap & joint color */
+          var hasKeper = state.confirmedBond === 'keper';
+          setVis('#ex5-upper-bss-cap', hasKeper);
+          if (hasKeper) {
+            var segStroke = state.finishStep >= 2 ? '#F2D68F' : '#3F3A36';
+            containerEl.querySelectorAll('.ex5-bss-seg').forEach(function (el) {
+              el.setAttribute('stroke', segStroke);
+            });
+          }
+
+          /* Curb assembly */
+          setVis('#ex5-metseldraad-placed', state.curbMetseldraad);
+          setVis('#ex5-curb-empty', !state.curbPlaced);
+          setVis('#ex5-curb-placed', state.curbPlaced);
+          setVis('#ex5-steunrug-empty', !state.curbSteunrug);
+          setVis('#ex5-steunrug-placed', state.curbSteunrug);
+          setVis('#ex5-curb-err-ring', Boolean(state.curbErrorEffect));
+
+          /* Top-down curb */
+          setVis('#ex5-topdown-curb-empty', !state.curbPlaced);
+          setVis('#ex5-topdown-curb-placed', state.curbPlaced);
+
+          /* Top-down carriageway bond */
+          var activeBond = state.confirmedBond || state.previewBond;
+          setVis('#ex5-bay-soil', state.cunetStep < 5 && !activeBond);
+          setVis('#ex5-bay-sand', state.cunetStep >= 5 && !activeBond);
+          var sanded = state.finishStep >= 2;
+          setVis('#ex5-bay-keper-open', activeBond === 'keper' && !sanded);
+          setVis('#ex5-bay-keper-sanded', activeBond === 'keper' && sanded);
+          setVis('#ex5-bay-elleboog', activeBond === 'elleboog');
+          setVis('#ex5-elleboog-warn', state.bondErrorEffect === 'elleboog');
+          setVis('#ex5-bay-halfsteens', activeBond === 'halfsteens');
+          setVis('#ex5-halfsteens-arrows', state.bondErrorEffect === 'halfsteens');
+
+          /* Edge strip */
+          var showEdgeOpen = state.confirmedBond === 'keper' && state.confirmedEdge !== 'bisschopsmuts' && state.previewEdge !== 'bisschopsmuts' && state.previewEdge !== 'spietjes';
+          var showEdgeSpietjes = state.confirmedBond === 'keper' && state.confirmedEdge !== 'bisschopsmuts' && state.previewEdge === 'spietjes';
+          var showEdgeBisschop = state.confirmedBond === 'keper' && (state.confirmedEdge === 'bisschopsmuts' || state.previewEdge === 'bisschopsmuts');
+          setVis('#ex5-edge-open', showEdgeOpen);
+          setVis('#ex5-edge-spietjes', showEdgeSpietjes);
+          setVis('#ex5-spietjes-err', showEdgeSpietjes && state.edgeErrorEffect === 'spietjes');
+          setVis('#ex5-edge-bisschopsmuts', showEdgeBisschop);
+          if (showEdgeBisschop) {
+            var edgeJoint = sanded ? '#F2D68F' : '#3F3A36';
+            var bgEl = q('.ex5-edge-joint-bg');
+            if (bgEl) bgEl.setAttribute('fill', edgeJoint);
+            containerEl.querySelectorAll('.ex5-bisschop-stone').forEach(function (el) {
+              el.setAttribute('stroke', edgeJoint);
+            });
+          }
+
+          /* Phase 4 overlays */
+          setVis('#ex5-overlay-puin', state.phase === 4 && state.finishStep === 0);
+          setVis('#ex5-overlay-overtollig', state.phase === 4 && state.finishStep === 2);
+          setVis('#ex5-overlay-vibrate-err', state.finishErrorEffect === 'vibrate-before-sand');
+          setVis('#ex5-overlay-trilplaat', state.finishStep >= 4);
+
+          /* Interactive zone highlights & pointer-events exclusivity */
+          var isEdgeStep = state.phase === 3 && state.pavingSubstep === 'edge';
+          setVis('#ex5-hl-cunet', state.phase === 1 && state.cunetStep < 4);
+          setVis('#ex5-hl-curb', state.phase === 2);
+          setVis('#ex5-hl-paving', (state.phase === 3 && state.pavingSubstep === 'bond') || state.phase === 4);
+          setVis('#ex5-hl-edge', isEdgeStep);
+          zoneEdge.style.pointerEvents = isEdgeStep ? 'all' : 'none';
+          zonePaving.style.pointerEvents = isEdgeStep ? 'none' : 'all';
+
+          /* Update all dynamic pills (strictly inside the 22 fixed text slots) */
+          var phaseTexts = {
+            1: 'Fase 1/4: Wegfundering',
+            2: 'Fase 2/4: Band stellen',
+            3: 'Fase 3/4: Bestrating',
+            4: 'Fase 4/4: Afwerken',
+            5: 'Voltooid (4/4 fases)'
+          };
+          stylePill(q('#ex5-pill-uphase'), q('#ex5-txt-uphase'), state.completed ? 'done-dark' : 'brand', phaseTexts[state.phase]);
+
+          if (state.profileState === 'ok-dakprofiel') {
+            stylePill(q('#ex5-pill-uslope'), q('#ex5-txt-uslope'), 'ok', 'Dakprofiel 2,5% (tonrond)');
+          } else if (state.profileState === 'error-10cm') {
+            stylePill(q('#ex5-pill-uslope'), q('#ex5-txt-uslope'), 'error', 'Fout: 10 cm (spoorvorming)');
+          } else if (state.profileState === 'error-0pct') {
+            stylePill(q('#ex5-pill-uslope'), q('#ex5-txt-uslope'), 'error', 'Fout: 0% vlak (plassen!)');
+          } else if (state.profileState === 'error-6pct') {
+            stylePill(q('#ex5-pill-uslope'), q('#ex5-txt-uslope'), 'error', 'Fout: 6% is te steil');
+          } else {
+            stylePill(q('#ex5-pill-uslope'), q('#ex5-txt-uslope'), 'neutral', 'Dwarsprofiel: nog afreien');
+          }
+
+          stylePill(q('#ex5-pill-l1'), q('#ex5-txt-l1'), state.curbMetseldraad ? 'ok' : 'neutral', state.curbMetseldraad ? 'B.K.B. draad \u2713' : 'Metseldraad B.K.B.');
+          stylePill(q('#ex5-pill-l2'), q('#ex5-txt-l2'), state.curbPlaced ? 'ok' : (state.curbErrorEffect === 'handmatig' ? 'error' : 'neutral'), state.curbPlaced ? 'Band gesteld \u2713' : 'Band: plaatsen');
+          stylePill(q('#ex5-pill-l3'), q('#ex5-txt-l3'), state.curbSteunrug ? 'ok' : (state.curbErrorEffect === 'zonder-steunrug' ? 'error' : 'neutral'), state.curbSteunrug ? 'Steunrug OK \u2713' : 'Steunrug: mist');
+
+          stylePill(q('#ex5-pill-r4'), q('#ex5-txt-r4'), state.cunetStep >= 1 ? 'ok' : 'neutral', state.cunetStep >= 1 ? '1. Ondergrond OK \u2713' : '1. Cunetbodem los');
+          stylePill(q('#ex5-pill-r3'), q('#ex5-txt-r3'), state.cunetStep >= 2 ? 'ok' : 'neutral', state.cunetStep >= 2 ? '2. Zandbed OK \u2713' : '2. Zandbed (leeg)');
+          stylePill(q('#ex5-pill-r2'), q('#ex5-txt-r2'), state.cunetStep >= 3 ? 'ok' : 'neutral', state.cunetStep >= 3 ? '3. Granulaat 0/31,5' : '3. Granulaat (leeg)');
+          stylePill(q('#ex5-pill-r1'), q('#ex5-txt-r1'), state.cunetStep >= 4 ? 'ok' : (show10cm ? 'error' : 'neutral'), state.cunetStep >= 4 ? '4. Straatlaag 3-5 cm' : '4. Straatlaag (leeg)');
+
+          if (state.confirmedBond === 'keper') {
+            stylePill(q('#ex5-pill-bbond'), q('#ex5-txt-bbond'), 'ok', 'Keperverband (45\u00B0 visgraat)');
+          } else if (state.bondErrorEffect === 'halfsteens') {
+            stylePill(q('#ex5-pill-bbond'), q('#ex5-txt-bbond'), 'error', 'Fout: Halfsteensverband');
+          } else if (state.bondErrorEffect === 'elleboog') {
+            stylePill(q('#ex5-pill-bbond'), q('#ex5-txt-bbond'), 'warn', 'Zwakker: Elleboogverband');
+          } else if (state.previewBond === 'keper') {
+            stylePill(q('#ex5-pill-bbond'), q('#ex5-txt-bbond'), 'neutral', 'Keperverband (45\u00B0 visgraat)');
+          } else {
+            stylePill(q('#ex5-pill-bbond'), q('#ex5-txt-bbond'), 'neutral', 'Verband: nog kiezen');
+          }
+
+          if (state.confirmedEdge === 'bisschopsmuts') {
+            stylePill(q('#ex5-pill-bl2'), q('#ex5-txt-bl2'), 'ok', 'Bisschopsmuts OK');
+          } else if (state.edgeErrorEffect === 'spietjes') {
+            stylePill(q('#ex5-pill-bl2'), q('#ex5-txt-bl2'), 'error', 'Fout: spietjes!');
+          } else if (state.previewEdge === 'spietjes' || state.previewEdge === 'bisschopsmuts') {
+            stylePill(q('#ex5-pill-bl2'), q('#ex5-txt-bl2'), 'neutral', 'Rand: voorbeeld');
+          } else {
+            stylePill(q('#ex5-pill-bl2'), q('#ex5-txt-bl2'), 'neutral', 'Rand: passtukken');
+          }
+
+          stylePill(q('#ex5-pill-br1'), q('#ex5-txt-br1'), state.finishStep >= 1 ? 'ok' : 'neutral', state.finishStep >= 1 ? '1. Puin geveegd \u2713' : '1. Puin vegen');
+          stylePill(q('#ex5-pill-br2'), q('#ex5-txt-br2'), state.finishStep >= 2 ? 'ok' : 'neutral', state.finishStep >= 2 ? '2. Ingezand \u2713' : '2. Inzanden (voegen)');
+          stylePill(q('#ex5-pill-br3'), q('#ex5-txt-br3'), state.finishStep >= 3 ? 'ok' : 'neutral', state.finishStep >= 3 ? '3. Schoongeveegd \u2713' : '3. Overtollig zand');
+          stylePill(q('#ex5-pill-br4'), q('#ex5-txt-br4'), state.finishStep >= 4 ? 'ok' : 'neutral', state.finishStep >= 4 ? '4. Afgetrild \u2713' : '4. Aftrillen + navegen');
+
+          var statusMsg = 'Kies funderingslaag en tik op het cunet';
+          if (state.phase === 1 && state.cunetStep === 4) statusMsg = 'Kies het juiste dakprofiel (2,0-2,5%)';
+          else if (state.phase === 2) statusMsg = 'Stel metseldraad, trottoirband en steunrug';
+          else if (state.phase === 3 && state.pavingSubstep === 'bond') statusMsg = 'Kies het bestratingsverband voor de rijbaan';
+          else if (state.phase === 3 && state.pavingSubstep === 'edge') statusMsg = 'Sluit de rand langs de band met passtukken';
+          else if (state.phase === 4) statusMsg = 'Werk het straatvak af in de juiste volgorde';
+          else if (state.completed) statusMsg = 'Woonstraat vakkundig aangelegd volgens RAW';
+          q('#ex5-txt-bstatus').textContent = statusMsg;
+          q('#ex5-pill-bstatus').setAttribute('fill', state.completed ? '#065F46' : '#1B1918');
+        }
+
+        function renderToolbox() {
+          if (state.completed) {
+            toolboxCardEl.classList.add('hidden');
+            completionEl.classList.remove('hidden');
+            completionTextEl.textContent = state.errorCount === 0
+              ? 'Foutloos uitgevoerd (0 fouten)! Je hebt het cunet, het dakprofiel, de trottoirband met steunrug, het keperverband met bisschopsmuts en de verplichte afwerkvolgorde volledig volgens RAW H28/H83 en CROW 324 toegepast.'
+              : 'Afgerond met ' + state.errorCount + ' ' + (state.errorCount === 1 ? 'verbeterpunt' : 'verbeterpunten') + '. Klik op "Opnieuw" om de hele aanleg nogmaals foutloos te oefenen.';
+            return;
+          }
+
+          toolboxCardEl.classList.remove('hidden');
+          completionEl.classList.add('hidden');
+
+          var activeEl = document.activeElement;
+          var focusedToolId = (activeEl && toolboxGridEl.contains(activeEl)) ? activeEl.getAttribute('data-tool-id') : null;
+          var focusedProfileId = (activeEl && toolboxGridEl.contains(activeEl)) ? activeEl.getAttribute('data-profile-id') : null;
+
+          var html = '';
+          if (state.phase === 1 && state.cunetStep < 4) {
+            toolboxTitleEl.textContent = 'Fase 1 — Kies de volgende cunetlaag (van onder naar boven)';
+            toolboxHintEl.textContent = 'Tik eerst een materiaal aan en tik daarna op het cunet in de tekening of op "Toepassen op tekening".';
+            applyBtnEl.classList.remove('hidden');
+            applyBtnEl.disabled = !state.selectedTool;
+            PHASE1_TOOLS.forEach(function (t) {
+              var isDone = t.stepReq <= state.cunetStep;
+              var isSelected = state.selectedTool === t.id;
+              html += '<button type="button" data-testid="' + t.testid + '" data-tool-id="' + t.id + '" ' +
+                'aria-pressed="' + String(isSelected) + '" ' + (isDone ? 'disabled ' : '') +
+                'class="ex5-tool-btn tap-target w-full text-left px-3.5 py-2.5 rounded-lg border transition-colors ' +
+                (isDone ? 'border-emerald-300 bg-emerald-50 text-emerald-900 opacity-85 cursor-default' : 'border-[#D4D8DF] bg-white hover:bg-[#F8FAFC] text-westpoort-dark') + '">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="text-xs sm:text-sm font-semibold leading-snug">' + window.GWWCore.escapeHtml(t.title) + '</span>' +
+                  (isDone ? '<span class="shrink-0 text-xs font-bold text-emerald-700">\u2713 Gereed</span>' : '') +
+                '</div>' +
+                '<div class="text-[11px] text-westpoort-muted mt-0.5">' + window.GWWCore.escapeHtml(t.sub) + '</div>' +
+              '</button>';
+            });
+          } else if (state.phase === 1 && state.cunetStep === 4) {
+            toolboxTitleEl.textContent = 'Fase 1e — Straatlaag afreien op het juiste dwarsprofiel';
+            toolboxHintEl.textContent = 'Tik direct op het juiste dwarsprofiel voor een woonstraat met elementenverharding (RAW H83).';
+            applyBtnEl.classList.add('hidden');
+            var profiles = [
+              { id: '0pct', testid: 'btn-profile-0pct', title: 'Vlak afreien (0%)', sub: 'Horizontaal over de hele rijbaanbreedte' },
+              { id: 'dakprofiel', testid: 'btn-profile-dakprofiel', title: 'Dakprofiel / tonrondte (2,0\u20132,5%)', sub: '20\u201325 mm/m afschot vanuit het midden naar beide goten' },
+              { id: '6pct', testid: 'btn-profile-6pct', title: 'Steil profiel (6,0%)', sub: '60 mm/m sterke dakhelling naar de zijkanten' }
+            ];
+            profiles.forEach(function (p) {
+              html += '<button type="button" data-testid="' + p.testid + '" data-profile-id="' + p.id + '" ' +
+                'class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#D4D8DF] bg-white hover:border-westpoort-red hover:bg-westpoort-redSoft text-westpoort-dark transition-colors">' +
+                '<div class="text-xs sm:text-sm font-semibold leading-snug">' + window.GWWCore.escapeHtml(p.title) + '</div>' +
+                '<div class="text-[11px] text-westpoort-muted mt-0.5">' + window.GWWCore.escapeHtml(p.sub) + '</div>' +
+              '</button>';
+            });
+          } else if (state.phase === 2) {
+            toolboxTitleEl.textContent = 'Fase 2 — Trottoirband uitzetten, ergonomisch stellen & opsluiten';
+            toolboxHintEl.textContent = 'Kies de juiste stap in volgorde en tik op de trottoirbandzone (links naast het cunet) of op "Toepassen op tekening".';
+            applyBtnEl.classList.remove('hidden');
+            applyBtnEl.disabled = !state.selectedTool;
+            PHASE2_TOOLS.forEach(function (t) {
+              var isDone = (t.id === 'metseldraad' && state.curbMetseldraad) ||
+                           (t.id === 'mechanisch' && state.curbPlaced) ||
+                           (t.id === 'steunrug' && state.curbSteunrug);
+              var isSelected = state.selectedTool === t.id;
+              html += '<button type="button" data-testid="' + t.testid + '" data-tool-id="' + t.id + '" ' +
+                'aria-pressed="' + String(isSelected) + '" ' + (isDone ? 'disabled ' : '') +
+                'class="ex5-tool-btn tap-target w-full text-left px-3.5 py-2.5 rounded-lg border transition-colors ' +
+                (isDone ? 'border-emerald-300 bg-emerald-50 text-emerald-900 opacity-85 cursor-default' : 'border-[#D4D8DF] bg-white hover:bg-[#F8FAFC] text-westpoort-dark') + '">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="text-xs sm:text-sm font-semibold leading-snug">' + window.GWWCore.escapeHtml(t.title) + '</span>' +
+                  (isDone ? '<span class="shrink-0 text-xs font-bold text-emerald-700">\u2713 Gereed</span>' : '') +
+                '</div>' +
+                '<div class="text-[11px] text-westpoort-muted mt-0.5">' + window.GWWCore.escapeHtml(t.sub) + '</div>' +
+              '</button>';
+            });
+          } else if (state.phase === 3 && state.pavingSubstep === 'bond') {
+            toolboxTitleEl.textContent = 'Fase 3a — Kies het bestratingsverband voor de rijbaan';
+            toolboxHintEl.textContent = 'Tik een verband aan om het direct live in het bovenaanzicht te bekijken, en tik daarna op het rijbaanvak of op "Toepassen op tekening".';
+            applyBtnEl.classList.remove('hidden');
+            applyBtnEl.disabled = !state.selectedTool;
+            PHASE3A_TOOLS.forEach(function (t) {
+              var isSelected = state.selectedTool === t.id;
+              html += '<button type="button" data-testid="' + t.testid + '" data-tool-id="' + t.id + '" ' +
+                'aria-pressed="' + String(isSelected) + '" ' +
+                'class="ex5-tool-btn tap-target w-full text-left px-3.5 py-2.5 rounded-lg border border-[#D4D8DF] bg-white hover:bg-[#F8FAFC] text-westpoort-dark transition-colors">' +
+                '<div class="text-xs sm:text-sm font-semibold leading-snug">' + window.GWWCore.escapeHtml(t.title) + '</div>' +
+                '<div class="text-[11px] text-westpoort-muted mt-0.5">' + window.GWWCore.escapeHtml(t.sub) + '</div>' +
+              '</button>';
+            });
+          } else if (state.phase === 3 && state.pavingSubstep === 'edge') {
+            toolboxTitleEl.textContent = 'Fase 3b — Randopsluiting langs de trottoirband';
+            toolboxHintEl.textContent = 'Kies hoe je de 45\u00B0 keperrand langs de trottoirband afsluit en tik op de randzone of op "Toepassen op tekening".';
+            applyBtnEl.classList.remove('hidden');
+            applyBtnEl.disabled = !state.selectedTool;
+            PHASE3B_TOOLS.forEach(function (t) {
+              var isSelected = state.selectedTool === t.id;
+              html += '<button type="button" data-testid="' + t.testid + '" data-tool-id="' + t.id + '" ' +
+                'aria-pressed="' + String(isSelected) + '" ' +
+                'class="ex5-tool-btn tap-target w-full text-left px-3.5 py-2.5 rounded-lg border border-[#D4D8DF] bg-white hover:bg-[#F8FAFC] text-westpoort-dark transition-colors">' +
+                '<div class="text-xs sm:text-sm font-semibold leading-snug">' + window.GWWCore.escapeHtml(t.title) + '</div>' +
+                '<div class="text-[11px] text-westpoort-muted mt-0.5">' + window.GWWCore.escapeHtml(t.sub) + '</div>' +
+              '</button>';
+            });
+          } else if (state.phase === 4) {
+            toolboxTitleEl.textContent = 'Fase 4 — Straatvak afwerken in verplichte volgorde (RAW H83)';
+            toolboxHintEl.textContent = 'Kies steeds de eerstvolgende afwerkstap en tik op het rijbaanvak of op "Toepassen op tekening".';
+            applyBtnEl.classList.remove('hidden');
+            applyBtnEl.disabled = !state.selectedTool;
+            PHASE4_TOOLS.forEach(function (t) {
+              var isDone = t.stepReq <= state.finishStep;
+              var isSelected = state.selectedTool === t.id;
+              html += '<button type="button" data-testid="' + t.testid + '" data-tool-id="' + t.id + '" ' +
+                'aria-pressed="' + String(isSelected) + '" ' + (isDone ? 'disabled ' : '') +
+                'class="ex5-tool-btn tap-target w-full text-left px-3.5 py-2.5 rounded-lg border transition-colors ' +
+                (isDone ? 'border-emerald-300 bg-emerald-50 text-emerald-900 opacity-85 cursor-default' : 'border-[#D4D8DF] bg-white hover:bg-[#F8FAFC] text-westpoort-dark') + '">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="text-xs sm:text-sm font-semibold leading-snug">' + window.GWWCore.escapeHtml(t.title) + '</span>' +
+                  (isDone ? '<span class="shrink-0 text-xs font-bold text-emerald-700">\u2713 Gereed</span>' : '') +
+                '</div>' +
+                '<div class="text-[11px] text-westpoort-muted mt-0.5">' + window.GWWCore.escapeHtml(t.sub) + '</div>' +
+              '</button>';
+            });
+          }
+
+          toolboxGridEl.innerHTML = html;
+
+          if (focusedToolId) {
+            var nextToolBtn = toolboxGridEl.querySelector('button[data-tool-id="' + focusedToolId + '"]:not([disabled])');
+            if (nextToolBtn) {
+              try { nextToolBtn.focus({ preventScroll: true }); } catch (e) { nextToolBtn.focus(); }
+            }
+          } else if (focusedProfileId) {
+            var nextProfileBtn = toolboxGridEl.querySelector('button[data-profile-id="' + focusedProfileId + '"]:not([disabled])');
+            if (nextProfileBtn) {
+              try { nextProfileBtn.focus({ preventScroll: true }); } catch (e) { nextProfileBtn.focus(); }
+            }
+          }
+        }
+
+        function renderChecklist() {
+          var statuses = getChecklistStatuses();
+          var doneCount = 0;
+          var html = CHECKLIST_DEF.map(function (item, idx) {
+            var st = statuses[item.id] || 'pending';
+            if (st === 'done') doneCount++;
+            var badge = st === 'done'
+              ? '<span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-bold inline-flex items-center justify-center shrink-0">\u2713</span>'
+              : (st === 'active'
+                ? '<span class="w-5 h-5 rounded-full bg-westpoort-red text-white text-[11px] font-bold inline-flex items-center justify-center shrink-0">' + (idx + 1) + '</span>'
+                : '<span class="w-5 h-5 rounded-full bg-[#E2E5EA] text-[#57534E] text-[11px] font-bold inline-flex items-center justify-center shrink-0">' + (idx + 1) + '</span>');
+            var rowCls = st === 'done'
+              ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
+              : (st === 'active' ? 'bg-westpoort-redSoft/60 border-[#F5C2CB] text-westpoort-dark font-medium' : 'bg-[#FAFAFB] border-[#E2E5EA] text-westpoort-muted');
+            return '<li data-testid="checklist-item" data-step-id="' + item.id + '" data-step-status="' + st + '" ' +
+              'class="flex items-start gap-2.5 p-2 rounded-lg border text-xs leading-snug ' + rowCls + '">' +
+              badge + '<span>' + window.GWWCore.escapeHtml(item.label) + '</span></li>';
+          }).join('');
+          checklistEl.innerHTML = html;
+          checklistCountEl.textContent = doneCount + ' / ' + CHECKLIST_DEF.length;
+        }
+
+        function renderFeedback() {
+          var fb = state.feedback;
+          feedbackPanelEl.setAttribute('data-feedback-type', fb.type);
+          var borderMap = {
+            info: 'border-l-slate-600 bg-white',
+            success: 'border-l-emerald-600 bg-emerald-50/40',
+            error: 'border-l-westpoort-red bg-red-50/50',
+            warning: 'border-l-amber-600 bg-amber-50/50'
+          };
+          feedbackPanelEl.className = 'border border-[#E2E5EA] border-l-4 rounded-xl p-3.5 sm:p-4 shadow-sm ' + (borderMap[fb.type] || borderMap.info);
+          fbTitleEl.textContent = fb.title;
+          fbBodyEl.textContent = fb.body;
+          fbNormEl.textContent = fb.norm;
+        }
+
+        function render() {
+          rootEl.setAttribute('data-completed', String(state.completed));
+          errorCounterEl.textContent = String(state.errorCount);
+          phaseBadgeEl.setAttribute('data-phase', String(state.phase));
+          phaseBadgeEl.textContent = state.completed ? 'Voltooid (4/4 fases)' : ('Fase ' + state.phase + ' van 4');
+          renderSvg();
+          renderFeedback();
+          renderToolbox();
+          renderChecklist();
+        }
+
+        function resetExercise() {
+          timers.clearAll();
+          state = createInitialState();
+          window.GWWCore.SoundFX.play('click');
+          render();
+        }
+
+        /* Delegated toolbox events */
+        toolboxGridEl.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn || btn.disabled) return;
+          var profileId = btn.getAttribute('data-profile-id');
+          if (profileId) {
+            handleProfileChoice(profileId);
+            return;
+          }
+          var toolId = btn.getAttribute('data-tool-id');
+          if (!toolId) return;
+          state.selectedTool = toolId;
+          if (state.phase === 3 && state.pavingSubstep === 'bond') {
+            state.previewBond = toolId;
+            state.bondErrorEffect = null;
+          } else if (state.phase === 3 && state.pavingSubstep === 'edge') {
+            state.previewEdge = toolId;
+            state.edgeErrorEffect = null;
+          }
+          window.GWWCore.SoundFX.play('click');
+          render();
+        });
+
+        applyBtnEl.addEventListener('click', function () {
+          handleApplyActiveAction();
+        });
+
+        resetBtnEl.addEventListener('click', function () {
+          resetExercise();
+        });
+
+        function bindZone(el, name) {
+          if (!el) return;
+          el.addEventListener('click', function () { handleZoneClick(name); });
+          el.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleZoneClick(name);
+            }
+          });
+        }
+        bindZone(zoneCunet, 'cunet');
+        bindZone(zoneCurb, 'curb');
+        bindZone(zonePaving, 'paving');
+        bindZone(zoneEdge, 'edge');
+
+        render();
+
+        return {
+          reset: resetExercise,
+          destroy: function () {
+            timers.clearAll();
+            if (abortController) abortController.abort();
+            containerEl.innerHTML = '';
+          }
+        };
+      }
+
+      return {
+        id: 5,
+        slug: 'oefening-5-wegfundering-bestrating',
+        title: 'Wegfundering, banden stellen & bestratingsverband',
+        level: 'Gevorderd+',
+        kdCodes: KD_CODES,
+        kdTitles: KD_TITLES,
+        kdSummary: 'P5-K1-W1 / P6-K1-W2 (Wegfundering), B1-K1-W5 (Verhardingen), P3/P4-K1-W1 & W2, P5-K1-W3 / P6-K1-W4',
+        glossary: GLOSSARY,
+        mount: mount
+      };
+    })();
+
+    /* =========================================================================
+       STANDALONE BOOTSTRAP (Locked single exercise)
+       ========================================================================= */
+    (function () {
+      'use strict';
+      var mountEl = document.getElementById('app-mount');
+      if (!mountEl) return;
+
+      window.GWWCore.SoundFX.bindToggleButton(document.getElementById('btn-sound-toggle'));
+
+      var ex = window.GWWExercises[5];
+      var glossaryModal = document.getElementById('glossary-modal');
+      var glossaryBody = document.getElementById('glossary-body');
+      var btnGlossary = document.getElementById('btn-glossary');
+      var btnCloseGlossary = document.getElementById('btn-close-glossary');
+
+      if (glossaryBody && ex && ex.glossary) {
+        glossaryBody.innerHTML = ex.glossary.map(function (item) {
+          return '<div class="p-3 rounded-lg bg-[#FAFAFB] border border-[#E2E5EA]">' +
+            '<div class="text-xs sm:text-sm font-bold text-westpoort-dark">' + window.GWWCore.escapeHtml(item.term) + '</div>' +
+            '<p class="text-xs text-[#334155] mt-0.5 leading-relaxed">' + window.GWWCore.escapeHtml(item.def) + '</p>' +
+          '</div>';
+        }).join('');
+      }
+
+      function openGlossary() {
+        if (!glossaryModal) return;
+        glossaryModal.classList.remove('hidden');
+        window.GWWCore.SoundFX.play('click');
+        if (btnCloseGlossary) btnCloseGlossary.focus();
+      }
+      function closeGlossary() {
+        if (!glossaryModal) return;
+        glossaryModal.classList.add('hidden');
+        if (btnGlossary) btnGlossary.focus();
+      }
+
+      if (btnGlossary) btnGlossary.addEventListener('click', openGlossary);
+      if (btnCloseGlossary) btnCloseGlossary.addEventListener('click', closeGlossary);
+      if (glossaryModal) {
+        glossaryModal.addEventListener('click', function (e) {
+          if (e.target === glossaryModal) closeGlossary();
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && glossaryModal && !glossaryModal.classList.contains('hidden')) {
+          closeGlossary();
+        }
+      });
+
+      ex.mount(mountEl, { standalone: true });
+    })();
+  </script>
+</body>
+</html>
