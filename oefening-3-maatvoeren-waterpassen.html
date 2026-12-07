@@ -26,6 +26,7 @@
               westpoort: {
                 red: '#ED1A3B',
                 redDark: '#C9122F',
+                redHover: '#A60E26',
                 redSoft: '#FDF2F4',
                 dark: '#1B1918',
                 muted: '#57534E',
@@ -41,11 +42,14 @@
     :root {
       --wp-red: #ED1A3B;
       --wp-red-dark: #C9122F;
+      --wp-red-hover: #A60E26;
+      --wp-red-soft: #FDF2F4;
       --wp-dark: #1B1918;
       --wp-muted: #57534E;
       --wp-bg: #F4F5F7;
       --wp-surface: #FFFFFF;
-      --wp-border: #E2E5EA;
+      --wp-border: #DDE1E8;
+      --wp-border-subtle: #E2E5EA;
     }
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
@@ -53,80 +57,199 @@
       color: var(--wp-dark);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.45;
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
     }
+    h1, h2, h3 { letter-spacing: -0.015em; }
+    .tabular-nums, .wp-tabular { font-variant-numeric: tabular-nums; }
+
+    /* Offline-resilient visibility (T2_F2_05: keep modals hidden if Tailwind CDN is aborted) */
+    .hidden { display: none; }
+    [hidden],
+    .wp-modal-hidden,
+    [data-testid="glossary-modal"].hidden,
+    [data-testid="glossary-modal"].wp-modal-hidden {
+      display: none !important;
+    }
+
+    /* Embed mode (applied synchronously in <head> before first paint — zero FOUC) */
     html.is-embed .embed-hide { display: none !important; }
     html.is-embed .embed-compact { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
-    .tap-target { min-height: 44px; min-width: 44px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-    .svg-interactive { cursor: pointer; touch-action: manipulation; }
-    .svg-interactive:focus-visible { outline: 3px solid #ED1A3B; outline-offset: 2px; }
-    .svg-interactive:focus:not(:focus-visible) { outline: none; }
+    html.is-embed .embed-header-slim,
+    html.is-embed header.wp-header { padding-top: 0.375rem !important; padding-bottom: 0.375rem !important; }
+
+    /* Unified Card Surface (PROJECT.md §8.4) */
     .wp-card {
       background-color: var(--wp-surface);
       border: 1px solid var(--wp-border);
-      border-radius: 14px;
-      box-shadow: 0 1px 2px rgba(27, 25, 24, 0.04), 0 4px 12px rgba(27, 25, 24, 0.03);
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(27, 25, 24, 0.05), 0 4px 12px rgba(27, 25, 24, 0.03);
     }
-    .wp-tabular { font-variant-numeric: tabular-nums; }
+
+    /* Touch-first controls (>= 44x44px — T1_F4_01, T2_F4_04) */
+    .tap-target {
+      min-height: 44px;
+      min-width: 44px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 110ms ease, box-shadow 150ms ease;
+    }
+    .tap-target:active:not(:disabled) { transform: scale(0.985); }
+
+    /* WCAG AA Button Variants (#C9122F = 5.82:1; #15803D = 5.02:1; Disabled slate = 6.04:1) */
+    .wp-btn-primary {
+      background-color: var(--wp-red-dark);
+      color: #FFFFFF;
+      border: 1px solid var(--wp-red-dark);
+    }
+    .wp-btn-primary:hover:not(:disabled) {
+      background-color: var(--wp-red-hover);
+      border-color: var(--wp-red-hover);
+    }
+    .wp-btn-success {
+      background-color: #15803D;
+      color: #FFFFFF;
+      border: 1px solid #15803D;
+    }
+    .wp-btn-success:hover:not(:disabled) {
+      background-color: #166534;
+      border-color: #166534;
+    }
+    .wp-btn-secondary {
+      background-color: #FFFFFF;
+      color: var(--wp-dark);
+      border: 1px solid #D4D8DF;
+    }
+    .wp-btn-secondary:hover:not(:disabled) {
+      background-color: #F8F9FB;
+      border-color: #B4BAC4;
+    }
+    .wp-btn-primary:disabled,
+    .wp-btn-success:disabled,
+    .wp-btn-secondary:disabled {
+      background-color: #E2E5EA;
+      border-color: #CBD5E1;
+      color: #57534E;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .wp-btn-selected {
+      background-color: var(--wp-red-soft) !important;
+      border-color: var(--wp-red) !important;
+      color: var(--wp-dark) !important;
+      box-shadow: 0 0 0 2px rgba(237, 26, 59, 0.22);
+    }
+
+    /* SVG & Keyboard Focus Ergonomics */
+    .svg-interactive { cursor: pointer; touch-action: manipulation; }
+    .svg-interactive:focus:not(:focus-visible) { outline: none; }
+    .svg-interactive:focus-visible,
+    .tap-target:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--wp-red);
+      outline-offset: 2px;
+    }
+
+    /* Flush-Bar Feedback Panel (PROJECT.md §8.4 — ZERO pinched corners, >= 4.5:1 directly on panel for T2_F3_03) */
+    .wp-feedback {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid #CBD5E1;
+      padding: 0.85rem 1rem 0.85rem 1.15rem;
+      background-color: #F8FAFC;
+      color: #1E293B;
+      box-shadow: 0 1px 2px rgba(27, 25, 24, 0.04);
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+    .wp-feedback::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 4px;
+      background-color: #0369A1;
+    }
+    .wp-feedback[data-feedback-type="info"] {
+      background-color: #F8FAFC;
+      border-color: #CBD5E1;
+      color: #1E293B;
+    }
+    .wp-feedback[data-feedback-type="info"]::before { background-color: #0369A1; }
+    .wp-feedback[data-feedback-type="info"] [data-slot="feedback-icon"] { color: #0369A1; }
+
+    .wp-feedback[data-feedback-type="success"] {
+      background-color: #F0FDF4;
+      border-color: #BBF7D0;
+      color: #14532D;
+    }
+    .wp-feedback[data-feedback-type="success"]::before { background-color: #15803D; }
+    .wp-feedback[data-feedback-type="success"] [data-slot="feedback-icon"] { color: #15803D; }
+
+    .wp-feedback[data-feedback-type="error"] {
+      background-color: #FEF2F2;
+      border-color: #FECACA;
+      color: #7F1D1D;
+    }
+    .wp-feedback[data-feedback-type="error"]::before { background-color: #ED1A3B; }
+    .wp-feedback[data-feedback-type="error"] [data-slot="feedback-icon"] { color: #C9122F; }
+
+    .wp-feedback[data-feedback-type="warning"] {
+      background-color: #FFFBEB;
+      border-color: #FDE68A;
+      color: #78350F;
+    }
+    .wp-feedback[data-feedback-type="warning"]::before { background-color: #B45309; }
+    .wp-feedback[data-feedback-type="warning"] [data-slot="feedback-icon"] { color: #B45309; }
+
+    /* Error shake ONLY (NO wp-fade-in opacity-0 animation!) */
     @keyframes wpShake {
       0%, 100% { transform: translateX(0); }
       20%, 60% { transform: translateX(-4px); }
       40%, 80% { transform: translateX(4px); }
     }
     .wp-shake { animation: wpShake 0.32s ease-in-out; }
-    @keyframes wpFadeIn {
-      from { opacity: 0; transform: translateY(3px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .wp-fade-in { animation: wpFadeIn 0.18s ease-out; }
     @media (prefers-reduced-motion: reduce) {
-      .wp-shake, .wp-fade-in { animation: none !important; transition: none !important; }
+      .wp-shake { animation: none !important; transition: none !important; }
+      * { transition-duration: 0.01ms !important; }
     }
+
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
       html, body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; height: auto !important; }
-      .no-print, header, nav, footer { display: none !important; }
-      #certificate-printable {
-        display: block !important;
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-        padding: 20px 28px !important;
-        border: 3px solid #1B1918 !important;
-        box-shadow: none !important;
-        background: #FFFFFF !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-      }
-      .print-only-name { display: inline !important; }
-      .screen-only-input { display: none !important; }
+      .no-print, header, nav, footer, [data-testid="glossary-modal"] { display: none !important; }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-westpoort-bg text-westpoort-dark antialiased">
-  <header class="bg-white border-b border-[#E2E5EA] no-print">
-    <div class="max-w-[1360px] mx-auto px-3 sm:px-6 py-2.5 embed-compact flex flex-wrap items-center justify-between gap-2">
+  <header class="wp-header bg-white border-t-[3px] border-t-[#ED1A3B] border-b border-[#E2E5EA] no-print">
+    <div class="max-w-[1260px] mx-auto px-3 sm:px-5 py-2.5 embed-header-slim flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0" data-testid="westpoort-logo">
         <svg viewBox="0 0 340.16 170.08" width="84" height="42" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="MBO College Westpoort — ROC van Amsterdam" focusable="false" class="shrink-0 h-10 sm:h-11 w-auto block rounded-[3px] overflow-hidden"><rect x="0" y="0" width="170.08" height="170.08" fill="#FFFFFF"/><rect x="0.75" y="0.75" width="169.33" height="168.58" fill="none" stroke="#E2E5EA" stroke-width="1.5"/><rect x="170.08" y="0" width="170.08" height="170.08" fill="#ED1A3B"/><g fill="#ED1A3B"><path d="M27.84,108.78h2.1l2.05,5.38h.03l2.06-5.38h1.97l-3.03,7.68h-2.05l-3.14-7.68Z" /> <path d="M42.04,115.4h-.05c-.54.86-1.44,1.25-2.46,1.25-1.42,0-2.8-.78-2.8-2.31,0-2.5,2.91-2.67,4.83-2.67h.48v-.21c0-.94-.74-1.44-1.76-1.44-.8,0-1.54.32-2.05.8l-1.01-1.01c.85-.86,2.05-1.23,3.27-1.23,3.28,0,3.28,2.37,3.28,3.46v4.42h-1.73v-1.06ZM41.93,113.02h-.4c-1.06,0-2.88.08-2.88,1.18,0,.7.72,1.01,1.34,1.01,1.31,0,1.94-.69,1.94-1.76v-.43Z" /> <path d="M46.16,108.78h1.82v1.23h.03c.35-.77,1.07-1.42,2.35-1.42,2.06,0,2.8,1.46,2.8,3.03v4.85h-1.92v-3.89c0-.85-.06-2.26-1.41-2.26-1.26,0-1.76.93-1.76,1.95v4.19h-1.92v-7.68Z" /> <path d="M64.12,115.4h-.05c-.54.86-1.44,1.25-2.46,1.25-1.42,0-2.8-.78-2.8-2.31,0-2.5,2.91-2.67,4.83-2.67h.48v-.21c0-.94-.74-1.44-1.76-1.44-.8,0-1.54.32-2.05.8l-1.01-1.01c.85-.86,2.05-1.23,3.27-1.23,3.28,0,3.28,2.37,3.28,3.46v4.42h-1.73v-1.06ZM64.01,113.02h-.4c-1.06,0-2.88.08-2.88,1.18,0,.7.72,1.01,1.34,1.01,1.31,0,1.94-.69,1.94-1.76v-.43Z" /> <path d="M68.21,108.78h1.82v1.2h.03c.34-.72,1.07-1.39,2.35-1.39,1.18,0,2,.46,2.4,1.42.56-.98,1.38-1.42,2.53-1.42,2.05,0,2.77,1.46,2.77,3.3v4.58h-1.92v-4.35c0-.96-.29-1.79-1.42-1.79-1.2,0-1.65.99-1.65,1.98v4.16h-1.92v-4.58c0-.94-.38-1.57-1.31-1.57-1.26,0-1.76.93-1.76,1.95v4.19h-1.92v-7.68Z" /> <path d="M86.52,110.9c-.37-.51-.85-.78-1.5-.78-.51,0-1.12.24-1.12.82,0,1.38,4.15.26,4.15,3.25,0,1.82-1.74,2.46-3.31,2.46-1.18,0-2.21-.3-2.99-1.18l1.28-1.2c.5.54,1.01.95,1.82.95.56,0,1.28-.27,1.28-.88,0-1.58-4.15-.34-4.15-3.27,0-1.71,1.54-2.48,3.09-2.48,1.02,0,2.11.32,2.74,1.17l-1.28,1.15Z" /> <path d="M88.97,110.41v-1.63h1.58v-2.22h1.92v2.22h2.11v1.63h-2.11v3.36c0,.77.22,1.25,1.07,1.25.34,0,.8-.06,1.04-.24v1.62c-.4.19-1.07.26-1.52.26-2.03,0-2.51-.91-2.51-2.72v-3.52h-1.58Z" /> <path d="M97.74,113.29c.13,1.14.99,1.82,2.06,1.82.96,0,1.58-.45,2.06-1.04l1.38,1.04c-.9,1.1-2.03,1.54-3.25,1.54-2.32,0-4.18-1.62-4.18-4.03s1.86-4.03,4.18-4.03c2.14,0,3.6,1.5,3.6,4.18v.53h-5.86ZM101.68,111.85c-.02-1.12-.75-1.83-1.95-1.83-1.14,0-1.84.72-1.98,1.83h3.94Z" /> <path d="M105.53,108.78h1.92v1.22h.03c.42-.88,1.26-1.41,2.27-1.41.24,0,.46.05.69.11v1.86c-.32-.08-.62-.14-.93-.14-1.81,0-2.06,1.52-2.06,1.94v4.11h-1.92v-7.68Z" /> <path d="M117.62,115.31h-.03c-.56.93-1.57,1.34-2.64,1.34-2.37,0-3.79-1.76-3.79-4.03s1.52-4.03,3.71-4.03c1.44,0,2.21.67,2.61,1.17h.05v-5.39h1.92v12.1h-1.82v-1.15ZM115.33,114.92c1.41,0,2.26-1.1,2.26-2.3s-.85-2.3-2.26-2.3-2.26,1.1-2.26,2.3.85,2.3,2.26,2.3Z" /> <path d="M126.55,115.4h-.05c-.54.86-1.44,1.25-2.46,1.25-1.42,0-2.8-.78-2.8-2.31,0-2.5,2.91-2.67,4.83-2.67h.48v-.21c0-.94-.74-1.44-1.76-1.44-.8,0-1.54.32-2.05.8l-1.01-1.01c.85-.86,2.05-1.23,3.27-1.23,3.28,0,3.28,2.37,3.28,3.46v4.42h-1.73v-1.06ZM126.43,113.02h-.4c-1.06,0-2.88.08-2.88,1.18,0,.7.72,1.01,1.34,1.01,1.31,0,1.94-.69,1.94-1.76v-.43Z" /> <path d="M130.47,108.78h1.82v1.2h.03c.34-.72,1.07-1.39,2.35-1.39,1.18,0,2,.46,2.4,1.42.56-.98,1.38-1.42,2.53-1.42,2.05,0,2.77,1.46,2.77,3.3v4.58h-1.92v-4.35c0-.96-.29-1.79-1.42-1.79-1.2,0-1.65.99-1.65,1.98v4.16h-1.92v-4.58c0-.94-.38-1.57-1.31-1.57-1.26,0-1.76.93-1.76,1.95v4.19h-1.92v-7.68Z" /> <path d="M27.74,53.52h13.85v7.2h.18c2.95-5.45,6.83-8.31,12.92-8.31,1.57,0,3.32.09,4.62.46v12.65c-1.94-.56-3.88-.93-5.91-.93-10.52,0-11.81,6.1-11.81,15.06v18.75h-13.85v-44.89Z" /> <path d="M135.44,68.02c-1.38-1.94-3.97-3.42-6.83-3.42-6.92,0-11.08,4.62-11.08,11.36s4.15,11.36,11.08,11.36c3.05,0,5.26-1.57,6.83-3.42l9.14,9.61c-4.34,4.43-10.71,6-15.97,6-13.85,0-24.92-9.24-24.92-23.56s11.07-23.55,24.92-23.55c5.26,0,11.63,1.57,15.97,6l-9.14,9.61Z" /></g><image width="116" height="114" transform="translate(50.48 48.05) scale(.48)" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHQAAABxCAMAAAAziXemAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAMBQTFRF966R+sexz83R/Pz98JVuVCwjra62smpNynVW0I1ttLnGr4dyjU437tLHBQIJjomSbmxz1Njg5uXrzrit+bqiNCcqU0pMckExjnRurZOIkZancFFImGZRvcPUjVhE9aN+7ZqGmqe3z66Y6+vxcIiZc3eDzYRfLxMTsXle2JqE8t/R2ePsu6OV8err5oVjpl1CXGd2VlZdFRIaNzU7x8DDg36G4N3iJB4lfWNc8vH2QERN3p51ZF5jo6GlTTw6AAAAaDaDGAAAAEB0Uk5T////////////////////////////////////////////////////////////////////////////////////AMJ7sUQAABXwSURBVHja1FuJeqJIuEUCsioqsgkiakQ0BmVRXMn7v9U9f6Hp9HTSPT0939x7y47pGJPDv59TRbi3/4XF/f8H9YKj9h+DbnzHcQJt9l+CBo7oJ5qiXLT/DtR3RNERwyTRkuRfAX16e+Oz7K3/k7doQHScEP69JMnmXwDtWVWXrf3py/ccHbZix0mSpP5zUDvv3ld+Lp++8m6QxHEcxBIcnDh/DHp9xwSqdTt8nrlwqzDBulwuk1jb/BnooP0OyJ6q6/7T0IbJZcINh8PWcMgp8Z9aWr8bucxz+nQ2Xr+7qgbTUYDZGrZa+Lj8olZ/CbonPIAtnW3oLOmL5ZV/fJNX2+32jZauRw/Q1lBR/sxSvgmoWG9TIU31JfvKvifxTVVLgm3fRnISxfGlxTBbfwh6u7JgSoJAWSKkW8JcWieWw7d2yfN8yatluy2vJrGrca0WdxGGivxHoEZBKFU6mXATjov1mCJcnZl/jZHKDw79PgGrUcRxq9WkNVz1uNYl+iPQRU3utVIgDrnAT1IJDq5svm0e3vY3vj9g63AYmBekLjfBR8S1JjP+D0DnNWtFohwkK24i+4GQ6gCtzNLsv/Xa/cPrgB5YswigVDOUS5zJ8/8ctNc0IytIHEngUgCnMyqb/WbWPxij/mD+On9lS4kmQ06AO1guHfifov4cdH9vuql+TIQJcolLLcqswrdvp0G7PwDm/ISPubLihhPgEmrncDj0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" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHQAAABxCAMAAAAziXemAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAMBQTFRF966R+sexz83R/Pz98JVuVCwjra62smpNynVW0I1ttLnGr4dyjU437tLHBQIJjomSbmxz1Njg5uXrzrit+bqiNCcqU0pMckExjnRurZOIkZancFFImGZRvcPUjVhE9aN+7ZqGmqe3z66Y6+vxcIiZc3eDzYRfLxMTsXle2JqE8t/R2ePsu6OV8err5oVjpl1CXGd2VlZdFRIaNzU7x8DDg36G4N3iJB4lfWNc8vH2QERN3p51ZF5jo6GlTTw6AAAAaDaDGAAAAEB0Uk5T////////////////////////////////////////////////////////////////////////////////////AMJ7sUQAABXwSURBVHja1FuJeqJIuEUCsioqsgkiakQ0BmVRXMn7v9U9f6Hp9HTSPT0939x7y47pGJPDv59TRbi3/4XF/f8H9YKj9h+DbnzHcQJt9l+CBo7oJ5qiXLT/DtR3RNERwyTRkuRfAX16e+Oz7K3/k7doQHScEP69JMnmXwDtWVWXrf3py/ccHbZix0mSpP5zUDvv3ld+Lp++8m6QxHEcxBIcnDh/DHp9xwSqdTt8nrlwqzDBulwuk1jb/BnooP0OyJ6q6/7T0IbJZcINh8PWcMgp8Z9aWr8bucxz+nQ2Xr+7qgbTUYDZGrZa+Lj8olZ/CbonPIAtnW3oLOmL5ZV/fJNX2+32jZauRw/Q1lBR/sxSvgmoWG9TIU31JfvKvifxTVVLgm3fRnISxfGlxTBbfwh6u7JgSoJAWSKkW8JcWieWw7d2yfN8yatluy2vJrGrca0WdxGGivxHoEZBKFU6mXATjov1mCJcnZl/jZHKDw79PgGrUcRxq9WkNVz1uNYl+iPQRU3utVIgDrnAT1IJDq5svm0e3vY3vj9g63AYmBekLjfBR8S1JjP+D0DnNWtFohwkK24i+4GQ6gCtzNLsv/Xa/cPrgB5YswigVDOUS5zJ8/8ctNc0IytIHEngUgCnMyqb/WbWPxij/mD+On9lS4kmQ06AO1guHfifov4cdH9vuql+TIQJcolLLcqswrdvp0G7PwDm/ISPubLihhPgEmrncDj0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"/><g fill="#FFFFFF" text-anchor="middle" font-family="Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Arial, sans-serif" font-weight="700"><text x="255.12" y="63" font-size="24" letter-spacing="0.3">MBO</text><text x="255.12" y="93" font-size="23.5">College</text><text x="255.12" y="123" font-size="22.5" letter-spacing="-0.2">Westpoort</text></g></svg>
         <div class="min-w-0">
-          <div class="text-sm sm:text-base font-bold text-westpoort-dark tracking-tight leading-tight">MBO College Westpoort</div>
-          <div class="text-xs text-westpoort-muted leading-tight">ROC van Amsterdam &bull; Grond-, water- en wegenbouw</div>
+          <div class="text-sm sm:text-base font-bold tracking-[-0.01em] text-[#1B1918] leading-tight">MBO College Westpoort</div>
+          <div class="text-xs text-[#57534E] leading-tight">ROC van Amsterdam &bull; Grond-, water- en wegenbouw</div>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-westpoort-muted embed-hide">
-        <span class="px-2.5 py-1 rounded-full bg-[#F4F5F7] border border-[#E2E5EA] text-westpoort-dark">KD Crebo 23303 (2022)</span>
-        <span class="px-2.5 py-1 rounded-full bg-westpoort-redSoft text-westpoort-red font-semibold">Gevorderd &bull; MBO niv. 2/3</span>
+      <div class="flex items-center gap-2 text-xs font-medium text-[#57534E] embed-hide">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#F4F5F7] border border-[#DDE1E8] text-[#1B1918] font-medium">KD Crebo 23303 &bull; Gewijzigd 2022</span>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 w-full max-w-[1360px] mx-auto px-3 sm:px-6 py-3 sm:py-5 embed-compact">
+  <main class="flex-1 w-full max-w-[1260px] mx-auto px-3 sm:px-5 py-3 sm:py-4 embed-compact">
     <div id="app-mount"></div>
   </main>
 
   <footer data-testid="site-footer" class="embed-hide no-print bg-white border-t border-[#E2E5EA] mt-auto">
-    <div class="max-w-[1360px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-westpoort-muted">
+    <div class="max-w-[1260px] mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E]">
       <span>MBO College Westpoort (ROC van Amsterdam) &mdash; KD Grond-, water- en wegenbouw (Crebonr. 23303, Gewijzigd 2022)</span>
       <span>P5 Vakman gww (25756) &bull; P6 Allround vakman gww (25750)</span>
     </div>
@@ -357,6 +480,22 @@
         { term: 'Sluitcontrole', desc: 'Verplichte eindmeting terug op het oorspronkelijke NAP-peilmerk om te controleren of het statief tijdens het meten niet is gezakt of aangestoten (tolerantie ±2 à ±3 mm).' }
       ];
 
+      var DEFAULT_UI_ICONS = {
+        book: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-4 h-4 shrink-0"><path d="M3.5 4.5h5a2.5 2.5 0 0 1 2.5 2.5v9.5a2 2 0 0 0-2-2h-5.5z"/><path d="M16.5 4.5h-5A2.5 2.5 0 0 0 9 7v9.5a2 2 0 0 1 2-2h5.5z"/></svg>',
+        soundOn: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-4 h-4 shrink-0"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+        soundOff: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-4 h-4 shrink-0"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+        reset: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-4 h-4 shrink-0"><path d="M4.5 10a5.5 5.5 0 1 1 1.6 3.9"/><polyline points="4.5 15.2 4.5 11 8.7 11"/></svg>',
+        info: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-[18px] h-[18px] shrink-0"><circle cx="10" cy="10" r="8"/><line x1="10" y1="9" x2="10" y2="14"/><circle cx="10" cy="6.2" r="0.8" fill="currentColor" stroke="none"/></svg>',
+        success: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-[18px] h-[18px] shrink-0"><circle cx="10" cy="10" r="8"/><polyline points="6.5 10.3 9 12.8 13.8 7.5"/></svg>',
+        error: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-[18px] h-[18px] shrink-0"><circle cx="10" cy="10" r="8"/><line x1="12.8" y1="7.2" x2="7.2" y2="12.8"/><line x1="7.2" y1="7.2" x2="12.8" y2="12.8"/></svg>',
+        warning: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-[18px] h-[18px] shrink-0"><path d="M10 2.5 18 16.5H2Z"/><line x1="10" y1="8" x2="10" y2="12"/><circle cx="10" cy="14.4" r="0.8" fill="currentColor" stroke="none"/></svg>',
+        chevronsUp: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-3.5 h-3.5 shrink-0"><polyline points="4 11 8 7 12 11"/><polyline points="4 6.5 8 2.5 12 6.5"/></svg>',
+        chevronUp: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-3.5 h-3.5 shrink-0"><polyline points="4 10 8 6 12 10"/></svg>',
+        chevronsDown: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-3.5 h-3.5 shrink-0"><polyline points="4 5 8 9 12 5"/><polyline points="4 9.5 8 13.5 12 9.5"/></svg>',
+        chevronDown: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-3.5 h-3.5 shrink-0"><polyline points="4 6 8 10 12 6"/></svg>',
+        checkSm: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-3.5 h-3.5 shrink-0 text-[#15803D]"><polyline points="3.2 8.4 6.4 11.5 12.8 4.8"/></svg>'
+      };
+
       function clamp(val, min, max) {
         return Math.max(min, Math.min(max, val));
       }
@@ -445,32 +584,101 @@
               '<clipPath id="ex3-scene-clip"><rect x="14" y="56" width="622" height="432" rx="10"/></clipPath>' +
               '<clipPath id="ex3-eyepiece-clip"><circle cx="800" cy="248" r="116"/></clipPath>' +
               '<linearGradient id="ex3-sky-grad" x1="0" y1="0" x2="0" y2="1">' +
-                '<stop offset="0%" stop-color="#E5F0FB"/>' +
+                '<stop offset="0%" stop-color="#D8EAFD"/>' +
+                '<stop offset="56%" stop-color="#EFF6FD"/>' +
                 '<stop offset="100%" stop-color="#F8FAFC"/>' +
               '</linearGradient>' +
               '<linearGradient id="ex3-earth-grad" x1="0" y1="0" x2="0" y2="1">' +
-                '<stop offset="0%" stop-color="#DFC4A0"/>' +
-                '<stop offset="68%" stop-color="#CCA980"/>' +
-                '<stop offset="100%" stop-color="#B69068"/>' +
+                '<stop offset="0%" stop-color="#E3CA9F"/>' +
+                '<stop offset="52%" stop-color="#CFAF82"/>' +
+                '<stop offset="100%" stop-color="#B99265"/>' +
               '</linearGradient>' +
               '<linearGradient id="ex3-trench-grad" x1="0" y1="0" x2="0" y2="1">' +
-                '<stop offset="0%" stop-color="#A88963"/>' +
-                '<stop offset="100%" stop-color="#876A47"/>' +
+                '<stop offset="0%" stop-color="#A68660"/>' +
+                '<stop offset="45%" stop-color="#967752"/>' +
+                '<stop offset="100%" stop-color="#7F623F"/>' +
               '</linearGradient>' +
-              '<radialGradient id="ex3-lens-grad" cx="50%" cy="45%" r="55%">' +
-                '<stop offset="70%" stop-color="#FFFFFF" stop-opacity="0"/>' +
-                '<stop offset="100%" stop-color="#0F172A" stop-opacity="0.16"/>' +
+              '<radialGradient id="ex3-lens-grad" cx="50%" cy="46%" r="54%">' +
+                '<stop offset="68%" stop-color="#FFFFFF" stop-opacity="0"/>' +
+                '<stop offset="92%" stop-color="#0F172A" stop-opacity="0.10"/>' +
+                '<stop offset="100%" stop-color="#0F172A" stop-opacity="0.22"/>' +
               '</radialGradient>' +
-              '<pattern id="ex3-brick-pat" width="24" height="12" patternUnits="userSpaceOnUse">' +
-                '<rect width="24" height="12" fill="#9E4735"/>' +
-                '<path d="M0 0 H24 M0 6 H24 M12 0 V6 M0 6 V12 M24 6 V12" stroke="#D9C8B7" stroke-width="1.2"/>' +
+              '<pattern id="ex3-brick-pat" width="28" height="14" patternUnits="userSpaceOnUse">' +
+                '<rect width="28" height="14" fill="#9B4432"/>' +
+                '<rect x="0" y="0" width="13" height="6" fill="#A9503C"/>' +
+                '<rect x="14" y="0" width="14" height="6" fill="#8E3D2C"/>' +
+                '<rect x="7" y="7" width="14" height="6" fill="#A24A37"/>' +
+                '<rect x="21" y="7" width="7" height="6" fill="#8A3A2A"/>' +
+                '<rect x="0" y="7" width="7" height="6" fill="#8A3A2A"/>' +
+                '<path d="M0 0 H28 M0 7 H28 M14 0 V7 M7 7 V14 M21 7 V14" stroke="#D9CBB9" stroke-width="1.2"/>' +
               '</pattern>' +
-              '<pattern id="ex3-sand-pat" width="22" height="18" patternUnits="userSpaceOnUse">' +
-                '<circle cx="4" cy="5" r="1" fill="#A68256" opacity="0.45"/>' +
-                '<circle cx="15" cy="12" r="1.1" fill="#947045" opacity="0.4"/>' +
-                '<circle cx="19" cy="4" r="0.9" fill="#B59268" opacity="0.5"/>' +
-                '<circle cx="9" cy="15" r="0.9" fill="#8C683E" opacity="0.35"/>' +
+              '<pattern id="ex3-sand-pat" width="26" height="20" patternUnits="userSpaceOnUse">' +
+                '<circle cx="4" cy="5" r="1.1" fill="#9A7548" opacity="0.45"/>' +
+                '<circle cx="15" cy="12" r="1.2" fill="#856137" opacity="0.42"/>' +
+                '<circle cx="22" cy="4" r="0.9" fill="#B59268" opacity="0.52"/>' +
+                '<circle cx="9" cy="16" r="1.0" fill="#7D5A31" opacity="0.38"/>' +
+                '<ellipse cx="19" cy="17" rx="1.6" ry="0.9" fill="#9E7C52" opacity="0.40"/>' +
+                '<circle cx="12" cy="6" r="0.8" fill="#F3E5C8" opacity="0.48"/>' +
               '</pattern>' +
+              '<linearGradient id="ex3-window-grad" x1="0" y1="0" x2="1" y2="1">' +
+                '<stop offset="0%" stop-color="#DCEEFF"/>' +
+                '<stop offset="55%" stop-color="#A8CEF2"/>' +
+                '<stop offset="100%" stop-color="#C6E2FA"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex3-concrete-grad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#BCC6D1"/>' +
+                '<stop offset="50%" stop-color="#94A3B8"/>' +
+                '<stop offset="100%" stop-color="#7C8B9E"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex3-bronze-grad" x1="0" y1="0" x2="1" y2="1">' +
+                '<stop offset="0%" stop-color="#F59E0B"/>' +
+                '<stop offset="48%" stop-color="#B45309"/>' +
+                '<stop offset="100%" stop-color="#78350F"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex3-level-grad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#FDE047"/>' +
+                '<stop offset="50%" stop-color="#EAB308"/>' +
+                '<stop offset="100%" stop-color="#CA8A04"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex3-metal-grad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#E2E8F0"/>' +
+                '<stop offset="52%" stop-color="#94A3B8"/>' +
+                '<stop offset="100%" stop-color="#64748B"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex3-metal-dark" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#334155"/>' +
+                '<stop offset="55%" stop-color="#1E293B"/>' +
+                '<stop offset="100%" stop-color="#0F172A"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex3-wood-grad" x1="0" y1="0" x2="1" y2="0">' +
+                '<stop offset="0%" stop-color="#D18D48"/>' +
+                '<stop offset="52%" stop-color="#B46E2B"/>' +
+                '<stop offset="100%" stop-color="#854D1A"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex3-pipe-wall-grad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#E2E8F0" stop-opacity="0.46"/>' +
+                '<stop offset="50%" stop-color="#94A3B8" stop-opacity="0.30"/>' +
+                '<stop offset="100%" stop-color="#475569" stop-opacity="0.44"/>' +
+              '</linearGradient>' +
+              '<radialGradient id="ex3-barrel-grad" cx="42%" cy="38%" r="60%">' +
+                '<stop offset="0%" stop-color="#334155"/>' +
+                '<stop offset="58%" stop-color="#1E293B"/>' +
+                '<stop offset="100%" stop-color="#0F172A"/>' +
+              '</radialGradient>' +
+              '<linearGradient id="ex3-eye-sky-grad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#DDEEFB"/>' +
+                '<stop offset="100%" stop-color="#F4F9FE"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex3-rod-bevel-l" x1="0" y1="0" x2="1" y2="0">' +
+                '<stop offset="0%" stop-color="#94A3B8"/>' +
+                '<stop offset="55%" stop-color="#E2E8F0"/>' +
+                '<stop offset="100%" stop-color="#FFFFFF"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex3-rod-bevel-r" x1="0" y1="0" x2="1" y2="0">' +
+                '<stop offset="0%" stop-color="#FFFFFF"/>' +
+                '<stop offset="45%" stop-color="#E2E8F0"/>' +
+                '<stop offset="100%" stop-color="#94A3B8"/>' +
+              '</linearGradient>' +
             '</defs>' +
 
             // Outer backdrop
@@ -481,94 +689,203 @@
             '<rect x="0" y="0" width="5" height="44" fill="#ED1A3B"/>' +
             '<line x1="0" y1="44" x2="960" y2="44" stroke="#E2E5EA" stroke-width="1"/>' +
             '<text id="ex3-svg-title" x="18" y="28" fill="#1B1918" font-size="15" font-weight="700">Dwarsdoorsnede werkterrein — Waterpassing &amp; afschot</text>' +
-            '<rect id="ex3-station-pill" x="652" y="8" width="292" height="28" rx="14" fill="#FDF2F4" stroke="#F8B4BF" stroke-width="1"/>' +
-            '<text id="ex3-svg-station-badge" x="798" y="27" text-anchor="middle" fill="#B91C1C" font-size="13" font-weight="700">Baak op: NAP-peilmerk</text>' +
+            '<rect id="ex3-station-pill" x="652" y="8" width="292" height="28" rx="14" fill="#FDF2F4" stroke="#F5C2CB" stroke-width="1"/>' +
+            '<text id="ex3-svg-station-badge" x="798" y="27" text-anchor="middle" fill="#C9122F" font-size="13" font-weight="700">Baak op: NAP-peilmerk</text>' +
 
             // LEFT WORKPLACE CROSS-SECTION (clipped background & physical structures)
             '<g clip-path="url(#ex3-scene-clip)">' +
-              // Sky
+              // Sky + subtle clouds + distant Dutch street roofline silhouette (0 text)
               '<rect x="14" y="56" width="622" height="222" fill="url(#ex3-sky-grad)"/>' +
-              // Undisturbed earth
+              '<ellipse cx="290" cy="92" rx="58" ry="15" fill="#FFFFFF" opacity="0.45"/>' +
+              '<ellipse cx="520" cy="84" rx="70" ry="16" fill="#FFFFFF" opacity="0.42"/>' +
+              '<path d="M112,274 L112,250 L132,238 L152,250 L152,274 L162,274 L162,246 L186,246 L186,274 L268,274 L268,252 L292,242 L316,252 L316,274 L430,274 L430,254 L468,254 L468,244 L504,244 L504,274 L552,274 L552,248 L576,238 L600,248 L600,274 L636,274 Z" fill="#DCE5EF" opacity="0.48"/>' +
+
+              // Stratified undisturbed earth
               '<rect x="14" y="274" width="622" height="214" fill="url(#ex3-earth-grad)"/>' +
               '<rect x="14" y="274" width="622" height="214" fill="url(#ex3-sand-pat)"/>' +
-              // Deeper clay stratum
-              '<rect x="14" y="434" width="622" height="54" fill="#B5916B"/>' +
-              '<line x1="14" y1="434" x2="636" y2="434" stroke="#9B7752" stroke-width="1.5" stroke-dasharray="6,4"/>' +
+              // Mid-sand geological interface
+              '<path d="M14,352 Q118,346 226,354 T448,350 T636,353 L636,434 L14,434 Z" fill="#C59F72" fill-opacity="0.22"/>' +
+              '<path d="M14,352 Q118,346 226,354 T448,350 T636,353" fill="none" stroke="#A68256" stroke-width="1.1" stroke-dasharray="5,4" opacity="0.55"/>' +
+              // Deeper moist clay stratum
+              '<rect x="14" y="434" width="622" height="54" fill="#AE8961"/>' +
+              '<line x1="14" y1="434" x2="636" y2="434" stroke="#8F6B46" stroke-width="1.5" stroke-dasharray="6,4"/>' +
+              '<line x1="28" y1="452" x2="178" y2="452" stroke="#96724D" stroke-width="1" opacity="0.55"/>' +
+              '<line x1="210" y1="468" x2="340" y2="468" stroke="#96724D" stroke-width="1" opacity="0.48"/>' +
+              '<line x1="560" y1="454" x2="624" y2="454" stroke="#96724D" stroke-width="1" opacity="0.52"/>' +
 
-              // Brick building facade (left)
+              // Brick building facade (left, x: 14..112, y: 88..274)
               '<rect x="14" y="88" width="98" height="186" fill="url(#ex3-brick-pat)" stroke="#7C3426" stroke-width="1.5"/>' +
-              '<rect x="14" y="80" width="104" height="10" fill="#334155"/>' +
-              '<rect x="14" y="252" width="98" height="22" fill="#94A3B8" stroke="#64748B" stroke-width="1"/>' +
-              // Building window
-              '<rect x="34" y="116" width="44" height="46" rx="2" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>' +
-              '<line x1="56" y1="116" x2="56" y2="162" stroke="#475569" stroke-width="1.5"/>' +
-              '<line x1="34" y1="139" x2="78" y2="139" stroke="#475569" stroke-width="1.5"/>' +
+              '<rect x="14" y="78" width="104" height="10" fill="#334155"/>' +
+              '<rect x="14" y="88" width="98" height="5" fill="#1E293B" opacity="0.24"/>' +
+              // Concrete trasraam plinth
+              '<rect x="14" y="248" width="98" height="26" fill="url(#ex3-concrete-grad)" stroke="#64748B" stroke-width="1"/>' +
+              '<line x1="14" y1="250" x2="112" y2="250" stroke="#E2E8F0" stroke-width="1" opacity="0.7"/>' +
+              // Architectural recessed window with stone lintel, sky-reflective glass, mullions & sill
+              '<rect x="28" y="110" width="56" height="5" rx="1" fill="#94A3B8" stroke="#64748B" stroke-width="0.8"/>' +
+              '<rect x="30" y="115" width="52" height="50" rx="2" fill="#F8FAFC" stroke="#475569" stroke-width="1.8"/>' +
+              '<rect x="34" y="119" width="44" height="42" fill="url(#ex3-window-grad)"/>' +
+              '<polygon points="36,121 53,121 36,144" fill="#FFFFFF" opacity="0.42"/>' +
+              '<polygon points="58,121 66,121 38,159 34,159" fill="#FFFFFF" opacity="0.24"/>' +
+              '<line x1="56" y1="117" x2="56" y2="163" stroke="#475569" stroke-width="1.8"/>' +
+              '<line x1="32" y1="140" x2="80" y2="140" stroke="#475569" stroke-width="1.8"/>' +
+              '<rect x="28" y="164" width="56" height="6" rx="1" fill="#CBD5E1" stroke="#64748B" stroke-width="1"/>' +
 
-              // Bronze NAP-peilmerk on brick wall
-              '<rect x="96" y="230" width="18" height="20" rx="3" fill="#B45309" stroke="#78350F" stroke-width="1.5"/>' +
-              '<circle cx="105" cy="240" r="4.5" fill="#F59E0B" stroke="#78350F" stroke-width="1"/>' +
-              '<rect x="114" y="237.5" width="14" height="5" rx="1.5" fill="#D97706" stroke="#78350F" stroke-width="1"/>' +
+              // Authentic Bronze Rijkswaterstaat NAP-peilmerk plaque & protruding domed bolt (supports E-baak at x=121, y=238)
+              '<rect x="94" y="228" width="20" height="22" rx="2.5" fill="url(#ex3-bronze-grad)" stroke="#78350F" stroke-width="1.4"/>' +
+              '<rect x="96.5" y="230.5" width="15" height="17" rx="1.5" fill="none" stroke="#FDE68A" stroke-width="0.7" opacity="0.65"/>' +
+              '<circle cx="97.5" cy="231.5" r="0.9" fill="#451A03"/><circle cx="110.5" cy="231.5" r="0.9" fill="#451A03"/>' +
+              '<circle cx="97.5" cy="246.5" r="0.9" fill="#451A03"/><circle cx="110.5" cy="246.5" r="0.9" fill="#451A03"/>' +
+              '<circle cx="104" cy="239" r="5.5" fill="#D97706" stroke="#78350F" stroke-width="1.1"/>' +
+              '<circle cx="103" cy="238" r="2.2" fill="#FDE68A" opacity="0.65"/>' +
+              // Protruding domed measuring bolt (top edge at y=236.5..238)
+              '<path d="M114,236.5 L125.5,236.5 A2.5,2.5 0 0 1 125.5,241.5 L114,241.5 Z" fill="url(#ex3-bronze-grad)" stroke="#78350F" stroke-width="1"/>' +
+              '<line x1="115" y1="238" x2="125" y2="238" stroke="#FDE68A" stroke-width="0.9" opacity="0.75"/>' +
 
-              // Sidewalk, concrete trottoirband (B.K.B.), and road verge
+              // Concrete 30x30 sidewalk tiles + straatlaag + chamfered B.K.B. trottoirband + steunrug + road crust
+              '<rect x="112" y="278" width="130" height="6" fill="#E6CF9E" stroke="#C4A56E" stroke-width="0.7"/>' +
               '<rect x="112" y="268" width="130" height="10" fill="#CBD5E1" stroke="#94A3B8" stroke-width="1"/>' +
-              '<line x1="146" y1="268" x2="146" y2="278" stroke="#94A3B8" stroke-width="1"/>' +
-              '<line x1="180" y1="268" x2="180" y2="278" stroke="#94A3B8" stroke-width="1"/>' +
-              '<line x1="214" y1="268" x2="214" y2="278" stroke="#94A3B8" stroke-width="1"/>' +
-              // Trottoirband (B.K.B. +0,650 m)
-              '<rect x="242" y="262" width="20" height="34" rx="2" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>' +
-              '<line x1="242" y1="262" x2="262" y2="262" stroke="#1E293B" stroke-width="2"/>' +
-              // Road asphalt/verge strip
-              '<rect x="262" y="274" width="58" height="10" fill="#475569"/>' +
+              '<line x1="112" y1="269.5" x2="242" y2="269.5" stroke="#E2E8F0" stroke-width="1"/>' +
+              '<line x1="144" y1="268" x2="144" y2="278" stroke="#94A3B8" stroke-width="1"/>' +
+              '<line x1="176" y1="268" x2="176" y2="278" stroke="#94A3B8" stroke-width="1"/>' +
+              '<line x1="208" y1="268" x2="208" y2="278" stroke="#94A3B8" stroke-width="1"/>' +
+              // Concrete steunrug haunch behind trottoirband
+              '<polygon points="230,298 231,284 242,278 242,298" fill="#94A3B8" stroke="#64748B" stroke-width="1"/>' +
+              // Chamfered concrete trottoirband (B.K.B. +0,650 m)
+              '<polygon points="242,262 257,262 262,268 262,298 242,298" fill="url(#ex3-concrete-grad)" stroke="#475569" stroke-width="1.4"/>' +
+              '<line x1="242" y1="262" x2="257" y2="262" stroke="#1E293B" stroke-width="2.2"/>' +
+              // Roadway crust: asphalt wearing course over menggranulaat base
+              '<rect x="262" y="284" width="58" height="10" fill="#9CA3AF" stroke="#6B7280" stroke-width="0.8"/>' +
+              '<circle cx="272" cy="289" r="1.4" fill="#CBD5E1"/><circle cx="286" cy="288" r="1.5" fill="#64748B"/>' +
+              '<circle cx="298" cy="290" r="1.3" fill="#CBD5E1"/><circle cx="311" cy="288" r="1.5" fill="#64748B"/>' +
+              '<rect x="262" y="274" width="58" height="10" fill="#374151"/>' +
+              '<circle cx="270" cy="279" r="0.8" fill="#64748B"/><circle cx="284" cy="278" r="0.9" fill="#94A3B8"/>' +
+              '<circle cx="301" cy="280" r="0.8" fill="#64748B"/><circle cx="314" cy="278" r="0.8" fill="#94A3B8"/>' +
 
-              // Excavated Sewer Trench (x: 320..622, y: 274..434)
+              // Excavated Sewer Trench (x: 316..626, y: 274..434) with recessed battered wall shadows
               '<polygon points="316,274 328,434 614,434 626,274" fill="url(#ex3-trench-grad)" stroke="#6B4F30" stroke-width="1.5"/>' +
-              // Clean sand bedding layer on trench floor
-              '<polygon points="326,422 328,434 614,434 616,422" fill="#E9D4AA"/>' +
-              // Faint designed pipe invert reference (B.O.B. slope 5 mm/m)
-              '<line x1="348" y1="373" x2="606" y2="402" stroke="#F8FAFC" stroke-width="2" stroke-dasharray="5,5" opacity="0.75"/>' +
+              '<polygon points="316,274 328,434 342,434 328,274" fill="#3E2D1C" opacity="0.18"/>' +
+              '<polygon points="626,274 614,434 600,434 614,274" fill="#3E2D1C" opacity="0.18"/>' +
+              '<rect x="317" y="274" width="308" height="5" fill="#291D12" opacity="0.16"/>' +
+              // Granular steenvrij zandbed on trench floor
+              '<polygon points="326,422 328,434 614,434 616,422" fill="#EAD6AE"/>' +
+              '<polygon points="326,422 328,434 614,434 616,422" fill="url(#ex3-sand-pat)" opacity="0.85"/>' +
+              '<line x1="326" y1="422" x2="616" y2="422" stroke="#C5A362" stroke-width="1"/>' +
 
-              // Optical Waterpastoestel on yellow surveying tripod (x=212)
+              // Architectural Translucent B.O.B. Sewer Pipe Cutaway (x: 348..606; inner invert rests directly on 5 mm/m slope line (348,373)->(606,402))
+              '<g id="ex3-bob-pipe-cutaway" pointer-events="none">' +
+                // Translucent bore interior
+                '<polygon points="348,351 606,380 606,402 348,373" fill="#E0F2FE" fill-opacity="0.16"/>' +
+                // Top & bottom translucent pipe wall bands
+                '<polygon points="348,346.5 606,375.5 606,380 348,351" fill="url(#ex3-pipe-wall-grad)" stroke="#64748B" stroke-width="0.9" stroke-opacity="0.55" stroke-dasharray="5,3"/>' +
+                '<polygon points="348,373 606,402 606,406.5 348,377.5" fill="url(#ex3-pipe-wall-grad)" stroke="#64748B" stroke-width="0.9" stroke-opacity="0.55" stroke-dasharray="5,3"/>' +
+                // Subtle cutaway cross-section end ellipses at x=348 (cy=362) and x=606 (cy=391)
+                '<ellipse cx="348" cy="362" rx="4.5" ry="15.5" fill="#94A3B8" fill-opacity="0.22" stroke="#64748B" stroke-width="1" stroke-opacity="0.55"/>' +
+                '<ellipse cx="348" cy="362" rx="2.6" ry="11" fill="#E0F2FE" fill-opacity="0.24" stroke="#64748B" stroke-width="0.8" stroke-opacity="0.45"/>' +
+                '<ellipse cx="606" cy="391" rx="4.5" ry="15.5" fill="#94A3B8" fill-opacity="0.22" stroke="#64748B" stroke-width="1" stroke-opacity="0.55"/>' +
+                '<ellipse cx="606" cy="391" rx="2.6" ry="11" fill="#E0F2FE" fill-opacity="0.24" stroke="#64748B" stroke-width="0.8" stroke-opacity="0.45"/>' +
+                // 3 water-flow chevrons pointing down-slope inside the invert
+                '<polyline points="417,366.5 424,371 417,374.5" fill="none" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>' +
+                '<polyline points="473,373 480,377.5 473,381" fill="none" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>' +
+                '<polyline points="529,379.5 536,384 529,387.5" fill="none" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>' +
+                // Crisp inner-invert B.O.B. datum line (5 mm/m slope)
+                '<line x1="348" y1="373" x2="606" y2="402" stroke="#0284C7" stroke-width="2.4" opacity="0.45"/>' +
+                '<line x1="348" y1="373" x2="606" y2="402" stroke="#F8FAFC" stroke-width="1.8" stroke-dasharray="5,5" opacity="0.88"/>' +
+              '</g>' +
+
+              // Realistic Leica/Topcon Optical Waterpastoestel on Dual-Strut Surveyor Tripod (optical axis y=154)
               '<g id="ex3-waterpastoestel">' +
-                '<line x1="212" y1="168" x2="176" y2="268" stroke="#D97706" stroke-width="4.5" stroke-linecap="round"/>' +
-                '<line x1="212" y1="168" x2="212" y2="268" stroke="#B45309" stroke-width="4" stroke-linecap="round"/>' +
-                '<line x1="212" y1="168" x2="246" y2="268" stroke="#D97706" stroke-width="4.5" stroke-linecap="round"/>' +
-                '<rect x="196" y="164" width="32" height="7" rx="2" fill="#334155"/>' +
-                '<rect x="200" y="159" width="24" height="5" rx="1" fill="#F59E0B"/>' +
-                // Instrument optical head (axis y=154)
-                '<rect x="193" y="145" width="38" height="15" rx="3" fill="#EAB308" stroke="#854D0E" stroke-width="1.5"/>' +
-                '<rect x="228" y="147" width="8" height="11" rx="1.5" fill="#1E293B"/>' +
-                '<rect x="187" y="149" width="7" height="7" rx="1" fill="#1E293B"/>' +
-                '<circle cx="212" cy="152.5" r="3.5" fill="#1E293B"/>' +
+                // Center rear leg + steel shoe
+                '<line x1="212" y1="168" x2="212" y2="262" stroke="#B45309" stroke-width="3.6" stroke-linecap="round"/>' +
+                '<line x1="212" y1="176" x2="212" y2="256" stroke="#CBD5E1" stroke-width="1.2"/>' +
+                '<polygon points="209.5,261 214.5,261 212,268" fill="url(#ex3-metal-dark)"/>' +
+                // Left dual-strut tripod leg + aluminum inner slide + locking clamp + steel shoe/spur
+                '<line x1="201" y1="168" x2="172" y2="262" stroke="#D97706" stroke-width="2.8" stroke-linecap="round"/>' +
+                '<line x1="207" y1="168" x2="178" y2="262" stroke="#F59E0B" stroke-width="2.8" stroke-linecap="round"/>' +
+                '<line x1="204" y1="176" x2="175" y2="260" stroke="#CBD5E1" stroke-width="1.5"/>' +
+                '<rect x="180" y="222" width="12" height="5" rx="1.2" transform="rotate(17 186 224.5)" fill="#1E293B"/>' +
+                '<polygon points="171,260 179,262 173,268" fill="url(#ex3-metal-dark)"/>' +
+                '<line x1="170" y1="262" x2="176" y2="263" stroke="#334155" stroke-width="1.8"/>' +
+                // Right dual-strut tripod leg + aluminum inner slide + locking clamp + steel shoe/spur
+                '<line x1="217" y1="168" x2="246" y2="262" stroke="#F59E0B" stroke-width="2.8" stroke-linecap="round"/>' +
+                '<line x1="223" y1="168" x2="252" y2="262" stroke="#D97706" stroke-width="2.8" stroke-linecap="round"/>' +
+                '<line x1="220" y1="176" x2="249" y2="260" stroke="#CBD5E1" stroke-width="1.5"/>' +
+                '<rect x="232" y="222" width="12" height="5" rx="1.2" transform="rotate(-17 238 224.5)" fill="#1E293B"/>' +
+                '<polygon points="245,262 253,260 251,268" fill="url(#ex3-metal-dark)"/>' +
+                '<line x1="248" y1="263" x2="254" y2="262" stroke="#334155" stroke-width="1.8"/>' +
+                // Triangular aluminum head plate
+                '<rect x="194" y="164" width="36" height="7" rx="2" fill="url(#ex3-metal-grad)" stroke="#475569" stroke-width="1"/>' +
+                // Dark tribrach with 3 black leveling screws (stelschroeven) + spirit-level bubble dot
+                '<rect x="197" y="158" width="30" height="6" rx="1.5" fill="url(#ex3-metal-dark)"/>' +
+                '<circle cx="201" cy="161" r="2.2" fill="#475569" stroke="#0F172A" stroke-width="0.8"/>' +
+                '<circle cx="212" cy="161" r="2.2" fill="#475569" stroke="#0F172A" stroke-width="0.8"/>' +
+                '<circle cx="223" cy="161" r="2.2" fill="#475569" stroke="#0F172A" stroke-width="0.8"/>' +
+                '<circle cx="206" cy="159.5" r="1.4" fill="#4ADE80"/>' +
+                // Contoured Leica/Topcon yellow optical housing (axis centered strictly at y=154)
+                '<path d="M193,147 Q193,144 198,144 L224,144 Q231,144 232,149 L232,158 L193,158 Z" fill="url(#ex3-level-grad)" stroke="#854D0E" stroke-width="1.3"/>' +
+                '<line x1="196" y1="146.5" x2="226" y2="146.5" stroke="#FEF9C3" stroke-width="1.1" opacity="0.7"/>' +
+                // Rubber eyepiece hood (left)
+                '<rect x="185" y="150" width="8" height="8" rx="1.5" fill="url(#ex3-metal-dark)"/>' +
+                // Dark visor & recessed objective lens with cyan AR glint (right)
+                '<rect x="230" y="147.5" width="8" height="13" rx="1.5" fill="url(#ex3-metal-dark)"/>' +
+                '<ellipse cx="237" cy="154" rx="2.2" ry="5" fill="#0F172A" stroke="#334155" stroke-width="0.8"/>' +
+                '<path d="M236.2,150.2 A3.5,4.2 0 0 1 237.6,154" fill="none" stroke="#38BDF8" stroke-width="1.4" stroke-linecap="round" opacity="0.82"/>' +
+                // Brass side focus knob
+                '<circle cx="212" cy="154" r="4.2" fill="#1E293B" stroke="#0F172A" stroke-width="1"/>' +
+                '<circle cx="212" cy="154" r="2.5" fill="#D97706"/>' +
+                '<circle cx="211.2" cy="153.2" r="0.9" fill="#FDE68A"/>' +
               '</g>' +
 
               // Horizontal Optical Sightline (IH)
               '<line id="ex3-sightline" x1="122" y1="154" x2="612" y2="154" stroke="#0284C7" stroke-width="2" stroke-dasharray="7,4"/>' +
 
-              // Bouwlaser / Rioollaser unit on trench bench
+              // Phase 4b Bumped-Tripod Visual Drama (3 red shock arcs + shifted red dashed error sightline ghost)
+              '<g id="ex3-bump-indicator" style="display:none" pointer-events="none">' +
+                '<path d="M242,148 A16,16 0 0 1 247,168" fill="none" stroke="#ED1A3B" stroke-width="2.2" stroke-linecap="round"/>' +
+                '<path d="M248,144 A22,22 0 0 1 254,171" fill="none" stroke="#ED1A3B" stroke-width="2.0" stroke-linecap="round" opacity="0.8"/>' +
+                '<path d="M254,141 A28,28 0 0 1 260,174" fill="none" stroke="#ED1A3B" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>' +
+                '<line x1="122" y1="159" x2="612" y2="141" stroke="#ED1A3B" stroke-width="2" stroke-dasharray="6,4"/>' +
+              '</g>' +
+
+              // Detailed Bouwlaser / Rioollaser unit on trench bench
               '<g id="ex3-bouwlaser-unit">' +
-                '<rect x="331" y="366" width="16" height="14" rx="2.5" fill="#1E293B" stroke="#0F172A" stroke-width="1"/>' +
-                '<rect x="333" y="368" width="12" height="5" rx="1" fill="#EAB308"/>' +
-                '<circle id="ex3-laser-led" cx="344" cy="375" r="2.5" fill="#F59E0B"/>' +
+                '<line x1="330" y1="379" x2="326" y2="386" stroke="#334155" stroke-width="2" stroke-linecap="round"/>' +
+                '<line x1="345" y1="379" x2="349" y2="386" stroke="#334155" stroke-width="2" stroke-linecap="round"/>' +
+                '<rect x="327" y="365" width="21" height="15" rx="3" fill="url(#ex3-metal-dark)" stroke="#0F172A" stroke-width="1"/>' +
+                '<rect x="329" y="365" width="3.2" height="15" rx="1" fill="#EAB308"/>' +
+                '<rect x="342" y="365" width="3.2" height="15" rx="1" fill="#EAB308"/>' +
+                '<rect x="334" y="367.5" width="6.5" height="4" rx="0.8" fill="#0EA5E9" opacity="0.85"/>' +
+                '<circle cx="347" cy="373" r="3.2" fill="#0F172A" stroke="#475569" stroke-width="0.8"/>' +
+                '<circle id="ex3-laser-led" cx="347" cy="373" r="2.2" fill="#F59E0B"/>' +
               '</g>' +
 
-              // Glowing Bouwlaser 0,5% beam (hidden until both piketten locked)
-              '<g id="ex3-laser-beam-group" style="display:none">' +
-                '<line x1="346" y1="373" x2="612" y2="402.5" stroke="#ED1A3B" stroke-width="7" stroke-opacity="0.24" stroke-linecap="round"/>' +
-                '<line x1="346" y1="373" x2="612" y2="402.5" stroke="#ED1A3B" stroke-width="2.5" stroke-linecap="round"/>' +
+              // 3-Layer Volumetric Bouwlaser 0,5% beam (hidden until both piketten locked)
+              '<g id="ex3-laser-beam-group" style="display:none" pointer-events="none">' +
+                '<line x1="348" y1="373" x2="612" y2="402.5" stroke="#ED1A3B" stroke-width="11" stroke-opacity="0.12" stroke-linecap="round"/>' +
+                '<line x1="348" y1="373" x2="612" y2="402.5" stroke="#ED1A3B" stroke-width="5" stroke-opacity="0.28" stroke-linecap="round"/>' +
+                '<line x1="348" y1="373" x2="612" y2="402.5" stroke="#FF2E4D" stroke-width="2" stroke-linecap="round"/>' +
+                '<line x1="348" y1="373" x2="612" y2="402.5" stroke="#FFFFFF" stroke-width="0.7" stroke-opacity="0.75" stroke-linecap="round"/>' +
+                '<circle cx="372" cy="375.7" r="3.5" fill="#FF2E4D" opacity="0.85"/><circle cx="372" cy="375.7" r="1.4" fill="#FFFFFF"/>' +
+                '<circle cx="572" cy="398.2" r="3.5" fill="#FF2E4D" opacity="0.85"/><circle cx="572" cy="398.2" r="1.4" fill="#FFFFFF"/>' +
               '</g>' +
 
-              // Piket A (x = 372)
+              // Pointed Timber Piket A (x = 372)
               '<g id="ex3-piket-a-visual">' +
-                '<rect id="ex3-piket-a-body" x="365" y="361" width="14" height="73" rx="1.5" fill="#B45309" stroke="#78350F" stroke-width="1.5"/>' +
+                '<polygon points="365,431 379,431 372,437" fill="#78350F"/>' +
+                '<rect id="ex3-piket-a-body" x="365" y="361" width="14" height="71" rx="1.5" fill="url(#ex3-wood-grad)" stroke="#78350F" stroke-width="1.3"/>' +
+                '<line id="ex3-piket-a-grain" x1="369.5" y1="365" x2="369.5" y2="429" stroke="#FDE68A" stroke-width="1" stroke-opacity="0.35"/>' +
                 '<rect id="ex3-piket-a-cap" x="363" y="359" width="18" height="6" rx="1.5" fill="#F59E0B" stroke="#78350F" stroke-width="1"/>' +
-                '<circle id="ex3-piket-a-ring" cx="372" cy="361" r="12" fill="none" stroke="#ED1A3B" stroke-width="2" stroke-dasharray="3,2" style="display:none"/>' +
+                '<line id="ex3-piket-a-datum" x1="364" y1="359.5" x2="380" y2="359.5" stroke="#FFFFFF" stroke-width="1" opacity="0.8"/>' +
+                '<circle id="ex3-piket-a-ring" cx="372" cy="361" r="13" fill="none" stroke="#ED1A3B" stroke-width="2" stroke-dasharray="3,2" style="display:none"/>' +
               '</g>' +
 
-              // Piket B (x = 572)
+              // Pointed Timber Piket B (x = 572)
               '<g id="ex3-piket-b-visual">' +
-                '<rect id="ex3-piket-b-body" x="565" y="411" width="14" height="23" rx="1.5" fill="#B45309" stroke="#78350F" stroke-width="1.5"/>' +
+                '<polygon points="565,431 579,431 572,437" fill="#78350F"/>' +
+                '<rect id="ex3-piket-b-body" x="565" y="411" width="14" height="21" rx="1.5" fill="url(#ex3-wood-grad)" stroke="#78350F" stroke-width="1.3"/>' +
+                '<line id="ex3-piket-b-grain" x1="569.5" y1="415" x2="569.5" y2="429" stroke="#FDE68A" stroke-width="1" stroke-opacity="0.35"/>' +
                 '<rect id="ex3-piket-b-cap" x="563" y="409" width="18" height="6" rx="1.5" fill="#F59E0B" stroke="#78350F" stroke-width="1"/>' +
-                '<circle id="ex3-piket-b-ring" cx="572" cy="411" r="12" fill="none" stroke="#ED1A3B" stroke-width="2" stroke-dasharray="3,2" style="display:none"/>' +
+                '<line id="ex3-piket-b-datum" x1="564" y1="409.5" x2="580" y2="409.5" stroke="#FFFFFF" stroke-width="1" opacity="0.8"/>' +
+                '<circle id="ex3-piket-b-ring" cx="572" cy="411" r="13" fill="none" stroke="#ED1A3B" stroke-width="2" stroke-dasharray="3,2" style="display:none"/>' +
               '</g>' +
 
               // Dynamic Miniature E-Baak in Workplace Scene
@@ -586,11 +903,12 @@
             '<rect x="14" y="56" width="622" height="432" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>' +
 
             // Leader Lines (drawn beneath label pills)
-            '<line x1="106" y1="83" x2="106" y2="230" stroke="#92400E" stroke-width="1.3" stroke-dasharray="3,2"/>' +
+            '<line x1="106" y1="83" x2="106" y2="228" stroke="#92400E" stroke-width="1.3" stroke-dasharray="3,2"/>' +
             '<line x1="398" y1="138" x2="398" y2="154" stroke="#0284C7" stroke-width="1.4"/>' +
             '<polyline points="184,305 246,264" fill="none" stroke="#475569" stroke-width="1.3" stroke-dasharray="3,2"/>' +
             '<line id="ex3-leader-a" x1="372" y1="255" x2="372" y2="357" stroke="#64748B" stroke-width="1.3" stroke-dasharray="3,2"/>' +
             '<line id="ex3-leader-b" x1="572" y1="255" x2="572" y2="407" stroke="#64748B" stroke-width="1.3" stroke-dasharray="3,2"/>' +
+            '<line x1="472" y1="407" x2="472" y2="387" stroke="#0284C7" stroke-width="1.3" stroke-dasharray="3,2"/>' +
 
             // LEFT SCENE LABEL PILLS (zero pairwise overlap guaranteed)
             '<rect x="20" y="59" width="180" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#D97706" stroke-width="1"/>' +
@@ -613,7 +931,7 @@
 
             '<g id="ex3-laser-lbl-group" style="display:none">' +
               '<rect x="416" y="335" width="112" height="24" rx="6" fill="#FDF2F4" stroke="#ED1A3B" stroke-width="1.2"/>' +
-              '<text id="ex3-lbl-laser" x="472" y="352" text-anchor="middle" fill="#B91C1C" font-size="13" font-weight="700">Laser 0,5%</text>' +
+              '<text id="ex3-lbl-laser" x="472" y="352" text-anchor="middle" fill="#C9122F" font-size="13" font-weight="700">Laser 0,5%</text>' +
             '</g>' +
 
             '<rect x="412" y="407" width="120" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#94A3B8" stroke-width="1"/>' +
@@ -622,7 +940,7 @@
             '<rect x="402" y="453" width="140" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1"/>' +
             '<text id="ex3-lbl-dist" x="472" y="470" text-anchor="middle" fill="#1B1918" font-size="13" font-weight="700">20 m (5 mm/m)</text>' +
 
-            // Interactive SVG Hotspots for Piket A & Piket B (72x96 SVG units -> >= 48x64 CSS px at 1024px)
+            // Interactive SVG Hotspots for Piket A & Piket B (72x96 SVG units -> >= 47x63 CSS px at 1024px)
             '<g data-testid="svg-hit-piket-a" class="svg-interactive" role="button" tabindex="0" aria-label="Selecteer Piket A (0 m)">' +
               '<rect x="336" y="340" width="72" height="96" rx="8" fill="transparent" pointer-events="all"/>' +
             '</g>' +
@@ -635,31 +953,44 @@
             '<text id="ex3-lbl-eye-title" x="798" y="76" text-anchor="middle" fill="#1B1918" font-size="14" font-weight="700">Optische kijker (E-baak)</text>' +
             '<text id="ex3-lbl-eye-scale" x="798" y="99" text-anchor="middle" fill="#57534E" font-size="13" font-weight="500">1 blok = 10 mm &bull; 1 E = 50 mm</text>' +
 
-            // Optical Bezel & Lens Backdrop
-            '<circle cx="800" cy="248" r="122" fill="#0F172A" stroke="#334155" stroke-width="2"/>' +
-            '<circle cx="800" cy="248" r="116" fill="#EBF4FC"/>' +
+            // Machined Anodized Optical Barrel, Knurled Grip Ticks, AR Cyan Glass Rim & Lens Backdrop
+            '<circle cx="800" cy="248" r="126" fill="url(#ex3-barrel-grad)" stroke="#334155" stroke-width="1.5"/>' +
+            '<circle cx="800" cy="248" r="123.5" fill="none" stroke="#475569" stroke-width="3" stroke-dasharray="2.5,5.5" opacity="0.85"/>' +
+            '<circle cx="800" cy="248" r="120.5" fill="none" stroke="#64748B" stroke-width="1.4"/>' +
+            '<circle cx="800" cy="248" r="117.5" fill="none" stroke="#0EA5E9" stroke-opacity="0.45" stroke-width="2.5"/>' +
+            '<circle cx="800" cy="248" r="116" fill="url(#ex3-eye-sky-grad)"/>' +
 
             // Dynamic E-Baak Rod Strip (strictly clipped to glass circle; numerals emitted only in [156..340])
             '<g id="ex3-eyepiece-rod-layer" clip-path="url(#ex3-eyepiece-clip)"></g>' +
 
-            // Subtle Optical Vignette & Crisp Crosshairs ABOVE rod layer
+            // Optical Vignette, Specular Glass Crescent, White-Halo Contrast Crosshairs & Target-Lock Rim ABOVE rod layer
             '<circle cx="800" cy="248" r="116" fill="url(#ex3-lens-grad)" pointer-events="none"/>' +
+            '<path d="M 716 178 A 104 104 0 0 1 828 140 A 118 118 0 0 0 726 190 Z" fill="#FFFFFF" fill-opacity="0.24" pointer-events="none"/>' +
             '<g id="ex3-crosshairs" pointer-events="none">' +
-              // Horizontal center reading hair (middendraad)
-              '<line x1="684" y1="248" x2="916" y2="248" stroke="#1B1918" stroke-width="1.7"/>' +
+              // Horizontal middendraad with white contrast halo
+              '<line x1="686" y1="248" x2="914" y2="248" stroke="#FFFFFF" stroke-width="3.2" stroke-opacity="0.65"/>' +
+              '<line x1="686" y1="248" x2="914" y2="248" stroke="#1B1918" stroke-width="1.5"/>' +
+              // Vertical crosshair with white contrast halo
+              '<line x1="800" y1="134" x2="800" y2="362" stroke="#FFFFFF" stroke-width="2.4" stroke-opacity="0.55"/>' +
+              '<line x1="800" y1="134" x2="800" y2="362" stroke="#1B1918" stroke-width="1.1"/>' +
+              // Upper & lower stadia hairs (+50 mm / -50 mm) with white halos & crisp end ticks
+              '<line x1="762" y1="183" x2="838" y2="183" stroke="#FFFFFF" stroke-width="2.4" stroke-opacity="0.55"/>' +
+              '<line x1="762" y1="183" x2="838" y2="183" stroke="#1B1918" stroke-width="1.15" opacity="0.82"/>' +
+              '<line x1="762" y1="179" x2="762" y2="187" stroke="#1B1918" stroke-width="1.15" opacity="0.82"/>' +
+              '<line x1="838" y1="179" x2="838" y2="187" stroke="#1B1918" stroke-width="1.15" opacity="0.82"/>' +
+              '<line x1="762" y1="313" x2="838" y2="313" stroke="#FFFFFF" stroke-width="2.4" stroke-opacity="0.55"/>' +
+              '<line x1="762" y1="313" x2="838" y2="313" stroke="#1B1918" stroke-width="1.15" opacity="0.82"/>' +
+              '<line x1="762" y1="309" x2="762" y2="317" stroke="#1B1918" stroke-width="1.15" opacity="0.82"/>' +
+              '<line x1="838" y1="309" x2="838" y2="317" stroke="#1B1918" stroke-width="1.15" opacity="0.82"/>' +
               // Red inward edge pointers highlighting middendraad
-              '<polygon points="685,243 696,248 685,253" fill="#ED1A3B"/>' +
-              '<polygon points="915,243 904,248 915,253" fill="#ED1A3B"/>' +
-              // Vertical crosshair
-              '<line x1="800" y1="132" x2="800" y2="364" stroke="#1B1918" stroke-width="1.15" opacity="0.8"/>' +
-              // Upper & lower stadia hairs (+50 mm / -50 mm)
-              '<line x1="764" y1="183" x2="836" y2="183" stroke="#1B1918" stroke-width="1.15" opacity="0.68"/>' +
-              '<line x1="764" y1="313" x2="836" y2="313" stroke="#1B1918" stroke-width="1.15" opacity="0.68"/>' +
-              // Inner glass rim
+              '<polygon points="685,243 697,248 685,253" fill="#ED1A3B" stroke="#FFFFFF" stroke-width="0.8"/>' +
+              '<polygon points="915,243 903,248 915,253" fill="#ED1A3B" stroke="#FFFFFF" stroke-width="0.8"/>' +
+              // Inner glass rim & dynamic emerald/crimson target-lock ring
               '<circle cx="800" cy="248" r="116" fill="none" stroke="#1E293B" stroke-width="2"/>' +
+              '<circle id="ex3-eye-lock-ring" cx="800" cy="248" r="114.5" fill="none" stroke="#15803D" stroke-width="3.5" style="display:none"/>' +
             '</g>' +
 
-            '<text id="ex3-lbl-eye-cross" x="798" y="395" text-anchor="middle" fill="#B91C1C" font-size="13" font-weight="600">Middendraad = aflezing</text>' +
+            '<text id="ex3-lbl-eye-cross" x="798" y="395" text-anchor="middle" fill="#C9122F" font-size="13" font-weight="600">Middendraad = aflezing</text>' +
 
             // Live Eyepiece Telemetry Box
             '<rect id="ex3-eye-box" x="664" y="412" width="268" height="68" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>' +
@@ -690,6 +1021,7 @@
       function mount(containerEl, opts) {
         opts = opts || {};
         var core = window.GWWCore || {};
+        var UI_ICONS = Object.assign({}, DEFAULT_UI_ICONS, (core && core.UI_ICONS) || {});
         var escapeHtml = core.escapeHtml || function (s) { return String(s); };
         var parseDutchNumber = core.parseDutchNumber || function (raw) {
           var s = String(raw || '').trim().replace(',', '.');
@@ -704,6 +1036,7 @@
         var docListeners = [];
         var lastClickCoords = null;
         var lastPhaseTransition = null;
+        var glossaryOpenMeta = { openedAt: 0, x: 0, y: 0, hasCoord: false };
 
         function markPhaseTransition() {
           lastPhaseTransition = {
@@ -771,55 +1104,58 @@
           });
         }
 
-        // Build base shell inside containerEl
+        // Build unified Westpoort shell inside containerEl
         var soundButtonMarkup = opts.hideSoundToggle ? '' : (
-          '<button type="button" data-testid="btn-sound-toggle" aria-pressed="true" class="tap-target inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#E2E5EA] bg-white hover:bg-[#F4F5F7] text-xs sm:text-sm font-semibold text-westpoort-dark transition-colors">' +
-            '<span data-role="sound-icon" aria-hidden="true">&#128266;</span>' +
+          '<button type="button" data-testid="btn-sound-toggle" aria-pressed="true" aria-label="Geluid aan of uit zetten" class="tap-target wp-btn-secondary inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium">' +
+            '<span data-role="sound-icon" class="inline-flex items-center" aria-hidden="true">' + UI_ICONS.soundOn + '</span>' +
             '<span data-role="sound-label">Geluid aan</span>' +
           '</button>'
         );
 
         containerEl.innerHTML =
           '<div data-testid="exercise-root" data-exercise-id="3" data-completed="false" class="space-y-4">' +
-            // Top Exercise Bar
+            // Top Unified Exercise Toolbar
             '<div class="wp-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">' +
               '<div class="min-w-0">' +
-                '<div class="flex flex-wrap items-center gap-2 mb-1">' +
-                  '<span class="px-2 py-0.5 rounded bg-westpoort-dark text-white text-xs font-bold tracking-wide">Oefening 3</span>' +
-                  '<span class="px-2 py-0.5 rounded bg-westpoort-redSoft text-westpoort-red text-xs font-semibold">B1-K1-W3</span>' +
-                  '<span class="px-2 py-0.5 rounded bg-[#F1F5F9] text-westpoort-dark text-xs font-semibold">P5-K1-W2 / P6-K1-W3</span>' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FDF2F4] text-[#C9122F] border border-[#F5C2CB] text-xs font-semibold">Oefening 3 &bull; Gevorderd</span>' +
+                  '<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F4F5F7] text-[#57534E] border border-[#DDE1E8] text-xs font-medium">B1-K1-W3</span>' +
+                  '<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F4F5F7] text-[#57534E] border border-[#DDE1E8] text-xs font-medium">P5-K1-W2 / P6-K1-W3</span>' +
                 '</div>' +
-                '<h1 class="text-lg sm:text-xl font-bold text-westpoort-dark tracking-tight leading-snug">Maatvoeren: waterpassen, peil &amp; afschot uitzetten</h1>' +
+                '<h1 class="mt-1 text-base sm:text-lg font-bold text-[#1B1918] tracking-[-0.015em] leading-snug">Maatvoeren: waterpassen, peil &amp; afschot uitzetten</h1>' +
               '</div>' +
               '<div class="flex flex-wrap items-center gap-2">' +
-                '<div class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg bg-[#F4F5F7] border border-[#E2E5EA] text-xs sm:text-sm font-semibold text-westpoort-dark">' +
-                  '<span class="text-westpoort-muted">Fouten:</span>' +
-                  '<span data-testid="error-counter" class="wp-tabular font-bold text-westpoort-dark">0</span>' +
+                '<div class="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-[#F4F5F7] border border-[#E2E5EA] text-sm font-medium text-[#1B1918]">' +
+                  '<span class="text-[#57534E]">Fouten:</span>' +
+                  '<span data-testid="error-counter" class="wp-tabular font-bold text-[#1B1918]">0</span>' +
                 '</div>' +
-                '<button type="button" data-testid="btn-glossary" class="tap-target inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#E2E5EA] bg-white hover:bg-[#F4F5F7] text-xs sm:text-sm font-semibold text-westpoort-dark transition-colors">' +
-                  '<span aria-hidden="true">&#128214;</span><span>Vakbegrippen</span>' +
+                '<button type="button" data-testid="btn-glossary" class="tap-target wp-btn-secondary inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium">' +
+                  UI_ICONS.book + '<span>Vakbegrippen</span>' +
                 '</button>' +
                 soundButtonMarkup +
-                '<button type="button" data-testid="btn-reset" class="tap-target inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-westpoort-dark hover:bg-[#33302E] text-white text-xs sm:text-sm font-semibold transition-colors">' +
-                  '<span aria-hidden="true">&#8635;</span><span>Opnieuw</span>' +
+                '<button type="button" data-testid="btn-reset" class="tap-target wp-btn-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold">' +
+                  UI_ICONS.reset + '<span>Opnieuw</span>' +
                 '</button>' +
               '</div>' +
             '</div>' +
 
-            // Main Two-Column Grid
-            '<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">' +
-              // Left Stage (SVG + Feedback + Meetstaat)
-              '<div class="lg:col-span-8 min-w-0 space-y-3">' +
-                '<div class="wp-card p-2 sm:p-3">' +
-                  buildWorkplaceSvgMarkup() +
+            // Unified Workspace Grid Split
+            '<div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_316px] xl:grid-cols-[minmax(0,1fr)_344px] gap-4 items-start">' +
+              // Left Stage (Phase Progress Strip + SVG + Flush-Bar Feedback + Meetstaat)
+              '<div class="min-w-0 space-y-3">' +
+                '<div class="wp-card p-2 sm:p-2.5">' +
+                  '<div data-slot="above-svg" data-role="phase-bar" class="mb-2 px-1 flex flex-wrap items-center justify-between gap-2 text-xs"></div>' +
+                  '<div class="w-full max-w-full overflow-hidden rounded-lg border border-[#E2E5EA] bg-[#F8FAFC]">' +
+                    buildWorkplaceSvgMarkup() +
+                  '</div>' +
                 '</div>' +
 
-                '<div data-testid="feedback-panel" role="status" aria-live="polite" data-feedback-type="info" class="wp-card p-3.5 sm:p-4 border-l-4 border-l-[#0284C7] transition-colors">' +
-                  '<div class="flex items-start gap-3">' +
-                    '<span data-role="fb-badge" class="shrink-0 mt-0.5 inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold bg-[#E0F2FE] text-[#0369A1]" aria-hidden="true">i</span>' +
+                '<div data-testid="feedback-panel" role="status" aria-live="polite" data-feedback-type="info" class="wp-feedback no-print">' +
+                  '<div class="flex items-start gap-2.5">' +
+                    '<span data-slot="feedback-icon" data-role="fb-badge" class="shrink-0 mt-0.5 inline-flex items-center justify-center" aria-hidden="true"></span>' +
                     '<div class="min-w-0">' +
-                      '<div data-role="fb-title" class="text-sm font-bold text-westpoort-dark"></div>' +
-                      '<p data-role="fb-body" class="text-sm text-westpoort-muted mt-0.5 leading-relaxed"></p>' +
+                      '<div data-role="fb-title" class="text-sm font-bold leading-snug"></div>' +
+                      '<p data-role="fb-body" class="text-sm mt-0.5 leading-relaxed"></p>' +
                     '</div>' +
                   '</div>' +
                 '</div>' +
@@ -827,40 +1163,46 @@
                 // Digitale Meetstaat (B1-K1-W3 Registratie)
                 '<div data-testid="meetstaat-card" class="wp-card p-3.5 sm:p-4">' +
                   '<div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">' +
-                    '<h2 class="text-sm font-bold text-westpoort-dark">Digitale meetstaat (B1-K1-W3)</h2>' +
-                    '<span class="text-xs text-westpoort-muted">Verhang: 5 mm/m (0,5% = 1:200) over 20 m</span>' +
+                    '<h2 class="text-sm font-bold text-[#1B1918]">Digitale meetstaat (B1-K1-W3)</h2>' +
+                    '<span class="text-xs text-[#57534E]">Verhang: 5 mm/m (0,5% = 1:200) over 20 m</span>' +
                   '</div>' +
                   '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs wp-tabular" data-role="meetstaat-grid"></div>' +
                 '</div>' +
               '</div>' +
 
-              // Right Column (Action Panel + Progress Checklist)
-              '<div class="lg:col-span-4 min-w-0 space-y-3">' +
+              // Right Column (Action Panel TOP + Voortgangschecklist BOTTOM)
+              '<aside class="min-w-0 space-y-3">' +
                 '<div data-testid="action-panel" data-phase="1" class="wp-card p-4"></div>' +
 
-                '<div class="wp-card p-4">' +
-                  '<h2 class="text-sm font-bold text-westpoort-dark mb-3">Voortgangschecklist</h2>' +
-                  '<ol data-testid="progress-checklist" class="space-y-2"></ol>' +
+                '<div class="wp-card p-3.5 sm:p-4">' +
+                  '<div class="flex items-center justify-between gap-2 mb-2">' +
+                    '<h2 class="text-xs font-bold uppercase tracking-wider text-[#57534E]">Voortgangschecklist</h2>' +
+                    '<span data-role="progress-count" class="text-xs font-bold wp-tabular text-[#1B1918]">0 / 5</span>' +
+                  '</div>' +
+                  '<div class="h-1.5 w-full rounded-full bg-[#E2E5EA] overflow-hidden mb-3" aria-hidden="true">' +
+                    '<div data-role="progress-bar" class="h-full rounded-full bg-[#15803D]" style="width:0%"></div>' +
+                  '</div>' +
+                  '<ol data-testid="progress-checklist" class="space-y-1.5"></ol>' +
                 '</div>' +
-              '</div>' +
+              '</aside>' +
             '</div>' +
 
-            // Tap-to-Open Glossary Modal
-            '<div data-testid="glossary-modal" role="dialog" aria-modal="true" aria-labelledby="ex3-glossary-title" class="hidden fixed inset-0 z-50 bg-black/50 p-3 sm:p-6 flex items-center justify-center">' +
-              '<div class="bg-white rounded-2xl border border-[#E2E5EA] shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">' +
+            // Accessible Tap-to-Open Glossary Modal
+            '<div data-testid="glossary-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="ex3-glossary-title" class="hidden wp-modal-hidden !mt-0 fixed inset-0 z-50 bg-[#1B1918]/50 p-3 sm:p-6 flex items-center justify-center no-print">' +
+              '<div class="bg-white rounded-2xl border border-[#DDE1E8] shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">' +
                 '<div class="px-5 py-4 border-b border-[#E2E5EA] flex items-center justify-between gap-3">' +
                   '<div>' +
-                    '<h2 id="ex3-glossary-title" class="text-base sm:text-lg font-bold text-westpoort-dark">Vakbegrippen &mdash; Maatvoeren &amp; Waterpassen</h2>' +
-                    '<p class="text-xs text-westpoort-muted mt-0.5">KD Grond-, water- en wegenbouw (Crebonr. 23303)</p>' +
+                    '<h2 id="ex3-glossary-title" class="text-base sm:text-lg font-bold text-[#1B1918]">Vakbegrippen &mdash; Maatvoeren &amp; Waterpassen</h2>' +
+                    '<p class="text-xs text-[#57534E] mt-0.5">KD Grond-, water- en wegenbouw (Crebonr. 23303)</p>' +
                   '</div>' +
-                  '<button type="button" data-testid="btn-glossary-close" class="tap-target px-3.5 py-2 rounded-lg border border-[#E2E5EA] bg-[#F4F5F7] hover:bg-[#E2E5EA] text-sm font-semibold text-westpoort-dark">Sluiten</button>' +
+                  '<button type="button" data-testid="btn-glossary-close" class="tap-target wp-btn-secondary px-3.5 py-2 rounded-lg text-sm font-semibold">Sluiten</button>' +
                 '</div>' +
-                '<div class="p-5 overflow-y-auto space-y-2.5">' +
+                '<div tabindex="0" class="p-4 sm:p-5 overflow-y-auto space-y-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#ED1A3B]">' +
                   GLOSSARY_TERMS.map(function (item) {
                     return (
                       '<div class="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E5EA]">' +
-                        '<div class="text-sm font-bold text-westpoort-dark">' + escapeHtml(item.term) + '</div>' +
-                        '<div class="text-xs sm:text-sm text-westpoort-muted mt-0.5 leading-relaxed">' + escapeHtml(item.desc) + '</div>' +
+                        '<div class="text-sm font-bold text-[#1B1918]">' + escapeHtml(item.term) + '</div>' +
+                        '<div class="text-xs sm:text-sm text-[#57534E] mt-0.5 leading-relaxed">' + escapeHtml(item.desc) + '</div>' +
                       '</div>'
                     );
                   }).join('') +
@@ -871,12 +1213,15 @@
 
         // DOM references scoped strictly to containerEl
         var rootEl = containerEl.querySelector('[data-testid="exercise-root"]');
+        var phaseBarEl = rootEl.querySelector('[data-role="phase-bar"]');
         var feedbackPanel = rootEl.querySelector('[data-testid="feedback-panel"]');
         var fbBadge = feedbackPanel.querySelector('[data-role="fb-badge"]');
         var fbTitle = feedbackPanel.querySelector('[data-role="fb-title"]');
         var fbBody = feedbackPanel.querySelector('[data-role="fb-body"]');
         var actionPanel = rootEl.querySelector('[data-testid="action-panel"]');
         var checklistEl = rootEl.querySelector('[data-testid="progress-checklist"]');
+        var progressCountEl = rootEl.querySelector('[data-role="progress-count"]');
+        var progressBarEl = rootEl.querySelector('[data-role="progress-bar"]');
         var errorCounterEl = rootEl.querySelector('[data-testid="error-counter"]');
         var meetstaatGrid = rootEl.querySelector('[data-role="meetstaat-grid"]');
         var btnReset = rootEl.querySelector('[data-testid="btn-reset"]');
@@ -888,6 +1233,9 @@
         // SVG references
         var svgStationPill = rootEl.querySelector('#ex3-station-pill');
         var svgStationBadge = rootEl.querySelector('#ex3-svg-station-badge');
+        var svgWaterpastoestel = rootEl.querySelector('#ex3-waterpastoestel');
+        var svgSightline = rootEl.querySelector('#ex3-sightline');
+        var svgBumpIndicator = rootEl.querySelector('#ex3-bump-indicator');
         var svgLblIh = rootEl.querySelector('#ex3-lbl-ih');
         var svgPillIh = rootEl.querySelector('#ex3-pill-ih');
         var svgLblPiketA = rootEl.querySelector('#ex3-lbl-piket-a');
@@ -895,10 +1243,14 @@
         var svgLblPiketB = rootEl.querySelector('#ex3-lbl-piket-b');
         var svgPillPiketB = rootEl.querySelector('#ex3-pill-piket-b');
         var svgPiketABody = rootEl.querySelector('#ex3-piket-a-body');
+        var svgPiketAGrain = rootEl.querySelector('#ex3-piket-a-grain');
         var svgPiketACap = rootEl.querySelector('#ex3-piket-a-cap');
+        var svgPiketADatum = rootEl.querySelector('#ex3-piket-a-datum');
         var svgPiketARing = rootEl.querySelector('#ex3-piket-a-ring');
         var svgPiketBBody = rootEl.querySelector('#ex3-piket-b-body');
+        var svgPiketBGrain = rootEl.querySelector('#ex3-piket-b-grain');
         var svgPiketBCap = rootEl.querySelector('#ex3-piket-b-cap');
+        var svgPiketBDatum = rootEl.querySelector('#ex3-piket-b-datum');
         var svgPiketBRing = rootEl.querySelector('#ex3-piket-b-ring');
         var svgLeaderA = rootEl.querySelector('#ex3-leader-a');
         var svgLeaderB = rootEl.querySelector('#ex3-leader-b');
@@ -907,6 +1259,7 @@
         var svgLaserLed = rootEl.querySelector('#ex3-laser-led');
         var svgSceneBaak = rootEl.querySelector('#ex3-scene-baak');
         var svgEyepieceRod = rootEl.querySelector('#ex3-eyepiece-rod-layer');
+        var svgEyeLockRing = rootEl.querySelector('#ex3-eye-lock-ring');
         var svgEyeSub = rootEl.querySelector('#ex3-lbl-eye-sub');
         var svgEyeVal = rootEl.querySelector('#ex3-lbl-eye-val');
         var svgEyeBox = rootEl.querySelector('#ex3-eye-box');
@@ -931,31 +1284,58 @@
           btnSound.setAttribute('aria-pressed', isMuted ? 'false' : 'true');
           var iconEl = btnSound.querySelector('[data-role="sound-icon"]');
           var labelEl = btnSound.querySelector('[data-role="sound-label"]');
-          if (iconEl) iconEl.innerHTML = isMuted ? '&#128263;' : '&#128266;';
+          if (iconEl) iconEl.innerHTML = isMuted ? UI_ICONS.soundOff : UI_ICONS.soundOn;
           if (labelEl) labelEl.textContent = isMuted ? 'Geluid uit' : 'Geluid aan';
         }
 
-        function setGlossaryOpen(open) {
+        function isGlossaryBounceEvent(ev) {
+          if (!ev) return false;
+          var elapsed = Date.now() - glossaryOpenMeta.openedAt;
+          if (ev.detail > 1 && elapsed < 500) return true;
+          if (!glossaryOpenMeta.hasCoord || elapsed >= 400) return false;
+          var cx = typeof ev.clientX === 'number' ? ev.clientX : 0;
+          var cy = typeof ev.clientY === 'number' ? ev.clientY : 0;
+          if (cx === 0 && cy === 0) return false;
+          var dx = cx - glossaryOpenMeta.x;
+          var dy = cy - glossaryOpenMeta.y;
+          return (dx * dx + dy * dy) <= (24 * 24);
+        }
+
+        function setGlossaryOpen(open, triggerEv) {
+          var wasOpen = state.glossaryOpen;
           state.glossaryOpen = Boolean(open);
           if (state.glossaryOpen) {
-            glossaryModal.classList.remove('hidden');
-            btnGlossaryClose.focus();
+            var cx = triggerEv && typeof triggerEv.clientX === 'number' ? triggerEv.clientX : 0;
+            var cy = triggerEv && typeof triggerEv.clientY === 'number' ? triggerEv.clientY : 0;
+            glossaryOpenMeta = { openedAt: Date.now(), x: cx, y: cy, hasCoord: (cx !== 0 || cy !== 0) };
+            glossaryModal.classList.remove('hidden', 'wp-modal-hidden');
+            glossaryModal.setAttribute('aria-hidden', 'false');
+            if (btnGlossaryClose) btnGlossaryClose.focus();
           } else {
-            glossaryModal.classList.add('hidden');
-            if (btnGlossary) btnGlossary.focus();
+            glossaryModal.classList.add('hidden', 'wp-modal-hidden');
+            glossaryModal.setAttribute('aria-hidden', 'true');
+            if (wasOpen && btnGlossary) btnGlossary.focus();
           }
         }
 
-        // Render genuine upright E-baak optical rod inside circular eyepiece
+        // Render genuine upright E-baak optical rod inside circular eyepiece (aluminum bevels + 10 mm / 50 mm ticks)
         function renderEyepiece(readingMm) {
           while (svgEyepieceRod.firstChild) {
             svgEyepieceRod.removeChild(svgEyepieceRod.firstChild);
           }
 
-          // White aluminum rod body
+          // White aluminum rod body with extruded edge bevels
           svgEyepieceRod.appendChild(svgEl('rect', {
             x: 750, y: EYE_CY - 124, width: 104, height: 248,
             fill: '#FFFFFF', stroke: '#334155', 'stroke-width': 1.5
+          }));
+          svgEyepieceRod.appendChild(svgEl('rect', {
+            x: 750, y: EYE_CY - 124, width: 5, height: 248,
+            fill: 'url(#ex3-rod-bevel-l)'
+          }));
+          svgEyepieceRod.appendChild(svgEl('rect', {
+            x: 849, y: EYE_CY - 124, width: 5, height: 248,
+            fill: 'url(#ex3-rod-bevel-r)'
           }));
           // Subtle column divider between numerals and E-blocks
           svgEyepieceRod.appendChild(svgEl('line', {
@@ -975,54 +1355,57 @@
             // Decimeter boundary divider line across numeral column
             var yBase = rodMmToY(baseMm, readingMm);
             svgEyepieceRod.appendChild(svgEl('line', {
-              x1: 750, y1: yBase.toFixed(1), x2: 798, y2: yBase.toFixed(1),
+              x1: 754, y1: yBase.toFixed(1), x2: 798, y2: yBase.toFixed(1),
               stroke: color, 'stroke-width': 1.8
             }));
 
-            // Mid-decimeter (+50 mm) helper tick
-            var yMid = rodMmToY(baseMm + 50, readingMm);
-            svgEyepieceRod.appendChild(svgEl('line', {
-              x1: 787, y1: yMid.toFixed(1), x2: 798, y2: yMid.toFixed(1),
-              stroke: '#94A3B8', 'stroke-width': 1.2
-            }));
+            // Pure-<line> 10 mm and 50 mm graduation ticks along center divider (0 extra <text>!)
+            for (var step = 10; step <= 90; step += 10) {
+              var yTick = rodMmToY(baseMm + step, readingMm);
+              if (step === 50) {
+                svgEyepieceRod.appendChild(svgEl('line', {
+                  x1: 786, y1: yTick.toFixed(1), x2: 798, y2: yTick.toFixed(1),
+                  stroke: color, 'stroke-width': 1.6, opacity: 0.88
+                }));
+              } else {
+                svgEyepieceRod.appendChild(svgEl('line', {
+                  x1: 792, y1: yTick.toFixed(1), x2: 798, y2: yTick.toFixed(1),
+                  stroke: '#64748B', 'stroke-width': 1.0, opacity: 0.78
+                }));
+              }
+            }
 
-            // Lower 50 mm (0..50 mm): authentic upright E-figure
-            // Left vertical spine (0..50 mm)
+            // Lower 50 mm (0..50 mm): authentic upright E-figure (width=51 leaves right aluminum bevel crisp)
             svgEyepieceRod.appendChild(svgEl('rect', {
               x: 798, y: rodMmToY(baseMm + 50, readingMm).toFixed(1),
               width: 11, height: (50 * PX_PER_MM).toFixed(1),
               fill: color
             }));
-            // Tooth 1 (0..10 mm)
             svgEyepieceRod.appendChild(svgEl('rect', {
               x: 798, y: rodMmToY(baseMm + 10, readingMm).toFixed(1),
-              width: 56, height: (10 * PX_PER_MM).toFixed(1),
+              width: 51, height: (10 * PX_PER_MM).toFixed(1),
               fill: color
             }));
-            // Tooth 2 (20..30 mm)
             svgEyepieceRod.appendChild(svgEl('rect', {
               x: 798, y: rodMmToY(baseMm + 30, readingMm).toFixed(1),
-              width: 56, height: (10 * PX_PER_MM).toFixed(1),
+              width: 51, height: (10 * PX_PER_MM).toFixed(1),
               fill: color
             }));
-            // Tooth 3 (40..50 mm)
             svgEyepieceRod.appendChild(svgEl('rect', {
               x: 798, y: rodMmToY(baseMm + 50, readingMm).toFixed(1),
-              width: 56, height: (10 * PX_PER_MM).toFixed(1),
+              width: 51, height: (10 * PX_PER_MM).toFixed(1),
               fill: color
             }));
 
             // Upper 50 mm (50..100 mm): matching 10 mm alternating blocks
-            // Block 4 (60..70 mm)
             svgEyepieceRod.appendChild(svgEl('rect', {
               x: 798, y: rodMmToY(baseMm + 70, readingMm).toFixed(1),
-              width: 56, height: (10 * PX_PER_MM).toFixed(1),
+              width: 51, height: (10 * PX_PER_MM).toFixed(1),
               fill: color
             }));
-            // Block 5 (80..90 mm)
             svgEyepieceRod.appendChild(svgEl('rect', {
               x: 798, y: rodMmToY(baseMm + 90, readingMm).toFixed(1),
-              width: 56, height: (10 * PX_PER_MM).toFixed(1),
+              width: 51, height: (10 * PX_PER_MM).toFixed(1),
               fill: color
             }));
 
@@ -1043,7 +1426,7 @@
           }
         }
 
-        // Render miniature E-baak at active station in left workplace scene
+        // Render upgraded miniature E-baak at active station in left workplace scene
         function renderSceneBaak() {
           while (svgSceneBaak.firstChild) {
             svgSceneBaak.removeChild(svgSceneBaak.firstChild);
@@ -1060,33 +1443,91 @@
           var topY = 112;
           var h = Math.max(24, bottomY - topY);
 
+          // Extruded aluminum side rails framing white graduated face
           svgSceneBaak.appendChild(svgEl('rect', {
-            x: baakX - 5, y: topY, width: 10, height: h,
-            fill: '#FFFFFF', stroke: '#334155', 'stroke-width': 1.2
+            x: baakX - 6, y: topY, width: 1.5, height: h,
+            fill: '#94A3B8'
+          }));
+          svgSceneBaak.appendChild(svgEl('rect', {
+            x: baakX + 4.5, y: topY, width: 1.5, height: h,
+            fill: '#94A3B8'
+          }));
+          svgSceneBaak.appendChild(svgEl('rect', {
+            x: baakX - 4.5, y: topY, width: 9, height: h,
+            fill: '#FFFFFF', stroke: '#334155', 'stroke-width': 1
           }));
 
           var stripeH = 8;
           var idx = 0;
-          for (var sy = bottomY - stripeH; sy >= topY; sy -= stripeH) {
+          for (var sy = bottomY - stripeH - 3; sy >= topY; sy -= stripeH) {
             var isRedBand = Math.floor(idx / 3) % 2 === 0;
             if (idx % 2 === 0) {
               svgSceneBaak.appendChild(svgEl('rect', {
-                x: baakX - 4, y: sy, width: 8, height: Math.min(stripeH - 1, bottomY - sy),
+                x: baakX - 3.8, y: sy, width: 7.6, height: Math.min(stripeH - 1, bottomY - 4 - sy),
                 fill: isRedBand ? '#C81E1E' : '#1B1918'
               }));
             }
             idx++;
           }
 
-          // Active optical reading target ring on sightline y=154
+          // Steel base shoe resting directly on NAP bolt or piket cap
+          svgSceneBaak.appendChild(svgEl('rect', {
+            x: baakX - 6, y: bottomY - 4, width: 12, height: 4, rx: 0.8,
+            fill: '#334155'
+          }));
+
+          // White-haloed active optical reading target reticle on active sightline
+          var targetY = state.phase === '4b' ? 159 : 154;
           svgSceneBaak.appendChild(svgEl('circle', {
-            cx: baakX, cy: 154, r: 7.5,
-            fill: 'none', stroke: '#ED1A3B', 'stroke-width': 2
+            cx: baakX, cy: targetY, r: 8.5,
+            fill: 'none', stroke: '#FFFFFF', 'stroke-width': 3.2, opacity: 0.85
           }));
           svgSceneBaak.appendChild(svgEl('circle', {
-            cx: baakX, cy: 154, r: 2,
+            cx: baakX, cy: targetY, r: 8.5,
+            fill: 'none', stroke: '#ED1A3B', 'stroke-width': 1.8
+          }));
+          svgSceneBaak.appendChild(svgEl('circle', {
+            cx: baakX, cy: targetY, r: 2.2,
             fill: '#ED1A3B'
           }));
+        }
+
+        function renderPhaseBar() {
+          if (!phaseBarEl) return;
+          var stepIdx = 1;
+          var label = 'Achterbaak & instrumenthoogte (IH)';
+          if (state.phase === '2a' || state.phase === '2b') {
+            stepIdx = 2;
+            label = 'B.O.B. / B.K.B. & verhang berekenen';
+          } else if (state.phase === '3') {
+            stepIdx = 3;
+            label = 'Piketten & bouwlaser uitzetten';
+          } else if (state.phase === '4a' || state.phase === '4b') {
+            stepIdx = 4;
+            label = 'Sluitcontrole op NAP-peilmerk';
+          } else if (state.phase === 'done') {
+            stepIdx = 5;
+            label = 'Waterpassing & afschot goedgekeurd';
+          }
+
+          var done = stepIdx === 5;
+          var pillCls = done
+            ? 'bg-[#DCFCE7] text-[#14532D] border-[#BBF7D0]'
+            : 'bg-[#FDF2F4] text-[#C9122F] border-[#F5C2CB]';
+          var pillTxt = done ? 'Afgerond' : ('Stap ' + stepIdx + ' van 4');
+
+          var dotsHtml = '';
+          for (var i = 1; i <= 4; i++) {
+            var dotColor = i < stepIdx ? 'bg-[#15803D]' : (i === stepIdx ? 'bg-[#ED1A3B]' : 'bg-[#DDE1E8]');
+            dotsHtml += '<span class="inline-block w-6 h-1.5 rounded-full ' + dotColor + '"></span>';
+          }
+
+          phaseBarEl.innerHTML =
+            '<div class="flex flex-wrap items-center gap-2 min-w-0">' +
+              '<span class="inline-flex items-center px-2 py-0.5 rounded-md border font-semibold wp-tabular ' + pillCls + '">' + pillTxt + '</span>' +
+              '<span class="font-medium text-[#1B1918] truncate">' + escapeHtml(label) + '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">' + dotsHtml + '</div>';
         }
 
         function renderSvg() {
@@ -1098,12 +1539,24 @@
           if (state.completed) {
             svgStationPill.setAttribute('fill', '#DCFCE7');
             svgStationPill.setAttribute('stroke', '#86EFAC');
-            svgStationBadge.setAttribute('fill', '#166534');
+            svgStationBadge.setAttribute('fill', '#14532D');
             svgStationBadge.textContent = 'Sluitcontrole goedgekeurd ✓';
           } else {
             svgStationPill.setAttribute('fill', '#FDF2F4');
-            svgStationPill.setAttribute('stroke', '#F8B4BF');
-            svgStationBadge.setAttribute('fill', '#B91C1C');
+            svgStationPill.setAttribute('stroke', '#F5C2CB');
+            svgStationBadge.setAttribute('fill', '#C9122F');
+          }
+
+          // Phase 4b visual bumped-tripod tilt + red shock arcs + shifted error sightline ghost
+          var isBumped = state.phase === '4b';
+          if (svgWaterpastoestel) {
+            svgWaterpastoestel.setAttribute('transform', isBumped ? 'rotate(-4 212 168)' : '');
+          }
+          if (svgSightline) {
+            svgSightline.setAttribute('opacity', isBumped ? '0.35' : '1');
+          }
+          if (svgBumpIndicator) {
+            svgBumpIndicator.style.display = isBumped ? '' : 'none';
           }
 
           // IH pill
@@ -1121,14 +1574,30 @@
           var yA = elevMmToSceneY(state.piketAElevMm);
           var yB = elevMmToSceneY(state.piketBElevMm);
           svgPiketABody.setAttribute('y', String(yA));
-          svgPiketABody.setAttribute('height', String(434 - yA));
+          svgPiketABody.setAttribute('height', String(Math.max(8, 432 - yA)));
+          if (svgPiketAGrain) {
+            svgPiketAGrain.setAttribute('y1', String(yA + 4));
+            svgPiketAGrain.setAttribute('y2', String(Math.max(yA + 6, 429)));
+          }
           svgPiketACap.setAttribute('y', String(yA - 2));
+          if (svgPiketADatum) {
+            svgPiketADatum.setAttribute('y1', String(yA - 1.5));
+            svgPiketADatum.setAttribute('y2', String(yA - 1.5));
+          }
           svgPiketARing.setAttribute('cy', String(yA));
           svgLeaderA.setAttribute('y2', String(yA - 4));
 
           svgPiketBBody.setAttribute('y', String(yB));
-          svgPiketBBody.setAttribute('height', String(434 - yB));
+          svgPiketBBody.setAttribute('height', String(Math.max(8, 432 - yB)));
+          if (svgPiketBGrain) {
+            svgPiketBGrain.setAttribute('y1', String(yB + 4));
+            svgPiketBGrain.setAttribute('y2', String(Math.max(yB + 6, 429)));
+          }
           svgPiketBCap.setAttribute('y', String(yB - 2));
+          if (svgPiketBDatum) {
+            svgPiketBDatum.setAttribute('y1', String(yB - 1.5));
+            svgPiketBDatum.setAttribute('y2', String(yB - 1.5));
+          }
           svgPiketBRing.setAttribute('cy', String(yB));
           svgLeaderB.setAttribute('y2', String(yB - 4));
 
@@ -1136,19 +1605,19 @@
           svgPiketBRing.style.display = (state.phase === '3' && state.activeStation === 'B') ? '' : 'none';
 
           // Piket cap colors & labels
-          svgPiketACap.setAttribute('fill', state.piketALocked ? '#16A34A' : (state.phase === '3' && state.activeStation === 'A' ? '#ED1A3B' : '#F59E0B'));
-          svgPiketBCap.setAttribute('fill', state.piketBLocked ? '#16A34A' : (state.phase === '3' && state.activeStation === 'B' ? '#ED1A3B' : '#F59E0B'));
+          svgPiketACap.setAttribute('fill', state.piketALocked ? '#15803D' : (state.phase === '3' && state.activeStation === 'A' ? '#ED1A3B' : '#F59E0B'));
+          svgPiketBCap.setAttribute('fill', state.piketBLocked ? '#15803D' : (state.phase === '3' && state.activeStation === 'B' ? '#ED1A3B' : '#F59E0B'));
 
           if (state.piketALocked) {
             svgLblPiketA.textContent = 'Piket A: -0,450 ✓';
             svgPillPiketA.setAttribute('fill', '#DCFCE7');
-            svgPillPiketA.setAttribute('stroke', '#16A34A');
-            svgLblPiketA.setAttribute('fill', '#166534');
+            svgPillPiketA.setAttribute('stroke', '#15803D');
+            svgLblPiketA.setAttribute('fill', '#14532D');
           } else if (state.phase === '3') {
             svgLblPiketA.textContent = 'Piket A: ' + formatMmToMetersNL(state.piketAElevMm, true);
             svgPillPiketA.setAttribute('fill', state.activeStation === 'A' ? '#FDF2F4' : '#FFFFFF');
             svgPillPiketA.setAttribute('stroke', state.activeStation === 'A' ? '#ED1A3B' : '#CBD5E1');
-            svgLblPiketA.setAttribute('fill', state.activeStation === 'A' ? '#B91C1C' : '#1B1918');
+            svgLblPiketA.setAttribute('fill', state.activeStation === 'A' ? '#C9122F' : '#1B1918');
           } else {
             svgLblPiketA.textContent = 'Piket A (0 m)';
             svgPillPiketA.setAttribute('fill', '#FFFFFF');
@@ -1159,13 +1628,13 @@
           if (state.piketBLocked) {
             svgLblPiketB.textContent = 'Piket B: -0,550 ✓';
             svgPillPiketB.setAttribute('fill', '#DCFCE7');
-            svgPillPiketB.setAttribute('stroke', '#16A34A');
-            svgLblPiketB.setAttribute('fill', '#166534');
+            svgPillPiketB.setAttribute('stroke', '#15803D');
+            svgLblPiketB.setAttribute('fill', '#14532D');
           } else if (state.phase === '3') {
             svgLblPiketB.textContent = 'Piket B: ' + formatMmToMetersNL(state.piketBElevMm, true);
             svgPillPiketB.setAttribute('fill', state.activeStation === 'B' ? '#FDF2F4' : '#FFFFFF');
             svgPillPiketB.setAttribute('stroke', state.activeStation === 'B' ? '#ED1A3B' : '#CBD5E1');
-            svgLblPiketB.setAttribute('fill', state.activeStation === 'B' ? '#B91C1C' : '#1B1918');
+            svgLblPiketB.setAttribute('fill', state.activeStation === 'B' ? '#C9122F' : '#1B1918');
           } else {
             svgLblPiketB.textContent = 'Piket B (20 m)';
             svgPillPiketB.setAttribute('fill', '#FFFFFF');
@@ -1178,7 +1647,8 @@
           svgLaserLblGroup.style.display = state.laserLocked ? '' : 'none';
           svgLaserLed.setAttribute('fill', state.laserLocked ? '#ED1A3B' : '#F59E0B');
 
-          // Eyepiece telemetry box (STRICT Phase 1 anti-spoiler!)
+          // Eyepiece telemetry box + emerald/crimson target-lock rim (STRICT Phase 1 anti-spoiler!)
+          if (svgEyeLockRing) svgEyeLockRing.style.display = 'none';
           if (state.phase === '1') {
             svgEyeSub.textContent = 'Lees de middendraad af';
             svgEyeVal.textContent = 'Stand: NAP-peilmerk';
@@ -1190,7 +1660,7 @@
             svgEyeVal.textContent = 'NAP: 1,350 m (IH +2,150)';
             svgEyeBox.setAttribute('fill', '#F0FDF4');
             svgEyeBox.setAttribute('stroke', '#86EFAC');
-            svgEyeVal.setAttribute('fill', '#166534');
+            svgEyeVal.setAttribute('fill', '#14532D');
           } else if (state.phase === '3') {
             var isA = state.activeStation === 'A';
             var targetVb = isA ? VB_A_TARGET_MM : VB_B_TARGET_MM;
@@ -1199,8 +1669,12 @@
             svgEyeSub.textContent = isA ? 'Piket A (0 m)' : 'Piket B (20 m)';
             svgEyeVal.textContent = 'Doel: ' + formatMmToMetersNL(targetVb, false) + ' m • Nu: ' + formatMmToMetersNL(curVb, false) + ' m';
             svgEyeBox.setAttribute('fill', onTarget ? '#F0FDF4' : '#F8FAFC');
-            svgEyeBox.setAttribute('stroke', onTarget ? '#16A34A' : '#CBD5E1');
-            svgEyeVal.setAttribute('fill', onTarget ? '#166534' : '#1B1918');
+            svgEyeBox.setAttribute('stroke', onTarget ? '#15803D' : '#CBD5E1');
+            svgEyeVal.setAttribute('fill', onTarget ? '#14532D' : '#1B1918');
+            if (svgEyeLockRing && onTarget) {
+              svgEyeLockRing.setAttribute('stroke', '#15803D');
+              svgEyeLockRing.style.display = '';
+            }
           } else if (state.phase === '4a') {
             svgEyeSub.textContent = 'Sluitcontrole (begin: 1,350 m)';
             svgEyeVal.textContent = 'Sluit: 1,352 m (Δ +2 mm)';
@@ -1212,13 +1686,21 @@
             svgEyeVal.textContent = 'Sluit: 1,390 m (Δ +40 mm)';
             svgEyeBox.setAttribute('fill', '#FEF2F2');
             svgEyeBox.setAttribute('stroke', '#F87171');
-            svgEyeVal.setAttribute('fill', '#B91C1C');
+            svgEyeVal.setAttribute('fill', '#C9122F');
+            if (svgEyeLockRing) {
+              svgEyeLockRing.setAttribute('stroke', '#ED1A3B');
+              svgEyeLockRing.style.display = '';
+            }
           } else {
             svgEyeSub.textContent = 'Sluitcontrole afgerond';
             svgEyeVal.textContent = 'Meting goedgekeurd ✓';
             svgEyeBox.setAttribute('fill', '#F0FDF4');
-            svgEyeBox.setAttribute('stroke', '#16A34A');
-            svgEyeVal.setAttribute('fill', '#166534');
+            svgEyeBox.setAttribute('stroke', '#15803D');
+            svgEyeVal.setAttribute('fill', '#14532D');
+            if (svgEyeLockRing) {
+              svgEyeLockRing.setAttribute('stroke', '#15803D');
+              svgEyeLockRing.style.display = '';
+            }
           }
 
           renderSceneBaak();
@@ -1228,29 +1710,9 @@
         function renderFeedback() {
           var fb = state.feedback;
           feedbackPanel.setAttribute('data-feedback-type', fb.type);
+          fbBadge.innerHTML = UI_ICONS[fb.type] || UI_ICONS.info;
           fbTitle.textContent = fb.title;
           fbBody.textContent = fb.body;
-
-          feedbackPanel.classList.remove('border-l-[#0284C7]', 'border-l-[#16A34A]', 'border-l-[#ED1A3B]', 'border-l-[#D97706]', 'bg-[#FEF2F2]', 'bg-[#F0FDF4]', 'bg-[#FFFBEB]');
-          fbBadge.classList.remove('bg-[#E0F2FE]', 'text-[#0369A1]', 'bg-[#DCFCE7]', 'text-[#15803D]', 'bg-[#FEE2E2]', 'text-[#B91C1C]', 'bg-[#FEF3C7]', 'text-[#B45309]');
-
-          if (fb.type === 'success') {
-            feedbackPanel.classList.add('border-l-[#16A34A]', 'bg-[#F0FDF4]');
-            fbBadge.classList.add('bg-[#DCFCE7]', 'text-[#15803D]');
-            fbBadge.textContent = '✓';
-          } else if (fb.type === 'error') {
-            feedbackPanel.classList.add('border-l-[#ED1A3B]', 'bg-[#FEF2F2]');
-            fbBadge.classList.add('bg-[#FEE2E2]', 'text-[#B91C1C]');
-            fbBadge.textContent = '!';
-          } else if (fb.type === 'warning') {
-            feedbackPanel.classList.add('border-l-[#D97706]', 'bg-[#FFFBEB]');
-            fbBadge.classList.add('bg-[#FEF3C7]', 'text-[#B45309]');
-            fbBadge.textContent = '!';
-          } else {
-            feedbackPanel.classList.add('border-l-[#0284C7]');
-            fbBadge.classList.add('bg-[#E0F2FE]', 'text-[#0369A1]');
-            fbBadge.textContent = 'i';
-          }
         }
 
         function renderChecklist() {
@@ -1282,22 +1744,29 @@
             }
           ];
 
+          var doneCount = 0;
+          for (var i = 0; i < steps.length; i++) {
+            if (steps[i].status === 'done') doneCount++;
+          }
+          if (progressCountEl) progressCountEl.textContent = doneCount + ' / ' + steps.length;
+          if (progressBarEl) progressBarEl.style.width = Math.round((doneCount / steps.length) * 100) + '%';
+
           checklistEl.innerHTML = steps.map(function (s) {
             var dotClass = s.status === 'done'
-              ? 'bg-[#16A34A] text-white border-[#16A34A]'
+              ? 'bg-[#15803D] text-white border-[#15803D]'
               : (s.status === 'active'
-                ? 'bg-westpoort-red text-white border-westpoort-red'
-                : 'bg-white text-westpoort-muted border-[#CBD5E1]');
+                ? 'bg-[#C9122F] text-white border-[#C9122F]'
+                : 'bg-white text-[#57534E] border-[#CBD5E1]');
             var rowClass = s.status === 'done'
               ? 'bg-[#F0FDF4] border-[#BBF7D0]'
               : (s.status === 'active'
-                ? 'bg-westpoort-redSoft border-[#F8B4BF]'
+                ? 'bg-[#FDF2F4] border-[#F5C2CB]'
                 : 'bg-[#F8FAFC] border-[#E2E5EA]');
             var icon = s.status === 'done' ? '✓' : s.id;
             return (
               '<li data-testid="checklist-item" data-step-id="' + s.id + '" data-step-status="' + s.status + '" class="flex items-center gap-2.5 px-3 py-2 rounded-lg border text-xs sm:text-sm ' + rowClass + '">' +
                 '<span class="shrink-0 w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold ' + dotClass + '" aria-hidden="true">' + icon + '</span>' +
-                '<span class="font-medium text-westpoort-dark leading-snug">' + escapeHtml(s.label) + '</span>' +
+                '<span class="font-medium text-[#1B1918] leading-snug">' + escapeHtml(s.label) + '</span>' +
               '</li>'
             );
           }).join('');
@@ -1305,20 +1774,23 @@
 
         function renderMeetstaat() {
           var cells = [
-            { k: 'NAP-peilmerk', v: '+0,800 m NAP', ok: true },
-            { k: 'Achterbaak', v: state.ihConfirmed ? '1,350 m' : '—', ok: state.ihConfirmed },
-            { k: 'Instrumenthoogte', v: state.ihConfirmed ? '+2,150 m NAP' : '—', ok: state.ihConfirmed },
-            { k: 'B.O.B. Piket A', v: '-0,450 m NAP', ok: true },
-            { k: 'B.O.B. Piket B', v: state.calcConfirmed ? '-0,550 m NAP' : '—', ok: state.calcConfirmed },
-            { k: 'Voorbaak A', v: state.calcConfirmed ? '2,600 m' + (state.piketALocked ? ' ✓' : '') : '—', ok: state.piketALocked },
-            { k: 'Voorbaak B', v: state.calcConfirmed ? '2,700 m' + (state.piketBLocked ? ' ✓' : '') : '—', ok: state.piketBLocked },
-            { k: 'Sluitcontrole', v: state.completed ? '1,352 m (OK)' : (state.close4aDone ? '1,352 m ✓' : '—'), ok: state.completed }
+            { k: 'NAP-peilmerk', v: '+0,800 m NAP', ok: true, accent: 'border-l-[#D97706]', tint: 'bg-[#FFFBEB]/60 border-[#E2E5EA]' },
+            { k: 'Achterbaak', v: state.ihConfirmed ? '1,350 m' : '—', ok: state.ihConfirmed, accent: 'border-l-[#C81E1E]', tint: state.ihConfirmed ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-white border-[#E2E5EA]' },
+            { k: 'Instrumenthoogte', v: state.ihConfirmed ? '+2,150 m NAP' : '—', ok: state.ihConfirmed, accent: 'border-l-[#0284C7]', tint: state.ihConfirmed ? 'bg-[#F0F9FF] border-[#BAE6FD]' : 'bg-white border-[#E2E5EA]' },
+            { k: 'B.O.B. Piket A', v: '-0,450 m NAP', ok: true, accent: 'border-l-[#B45309]', tint: 'bg-[#F8FAFC] border-[#CBD5E1]' },
+            { k: 'B.O.B. Piket B', v: state.calcConfirmed ? '-0,550 m NAP' : '—', ok: state.calcConfirmed, accent: 'border-l-[#B45309]', tint: state.calcConfirmed ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-white border-[#E2E5EA]' },
+            { k: 'Voorbaak A', v: state.calcConfirmed ? '2,600 m' : '—', ok: state.piketALocked, accent: state.piketALocked ? 'border-l-[#15803D]' : 'border-l-[#94A3B8]', tint: state.piketALocked ? 'bg-[#F0FDF4] border-[#BBF7D0]' : 'bg-white border-[#E2E5EA]' },
+            { k: 'Voorbaak B', v: state.calcConfirmed ? '2,700 m' : '—', ok: state.piketBLocked, accent: state.piketBLocked ? 'border-l-[#15803D]' : 'border-l-[#94A3B8]', tint: state.piketBLocked ? 'bg-[#F0FDF4] border-[#BBF7D0]' : 'bg-white border-[#E2E5EA]' },
+            { k: 'Sluitcontrole', v: state.completed ? '1,352 m (OK)' : (state.close4aDone ? '1,352 m ✓' : '—'), ok: state.completed, accent: state.completed ? 'border-l-[#15803D]' : (state.close4aDone ? 'border-l-[#0284C7]' : 'border-l-[#CBD5E1]'), tint: state.completed ? 'bg-[#F0FDF4] border-[#BBF7D0]' : 'bg-white border-[#E2E5EA]' }
           ];
           meetstaatGrid.innerHTML = cells.map(function (c) {
             return (
-              '<div class="px-2.5 py-2 rounded-lg border ' + (c.ok ? 'bg-[#F8FAFC] border-[#CBD5E1]' : 'bg-white border-[#E2E5EA]') + '">' +
-                '<div class="text-[11px] text-westpoort-muted leading-tight">' + escapeHtml(c.k) + '</div>' +
-                '<div class="font-bold text-westpoort-dark mt-0.5">' + escapeHtml(c.v) + '</div>' +
+              '<div class="px-2.5 py-2 rounded-lg border border-l-[3px] ' + c.accent + ' ' + c.tint + '">' +
+                '<div class="flex items-center justify-between gap-1 text-[11px] text-[#57534E] leading-tight">' +
+                  '<span>' + escapeHtml(c.k) + '</span>' +
+                  (c.ok ? UI_ICONS.checkSm : '') +
+                '</div>' +
+                '<div class="font-bold text-[#1B1918] mt-0.5">' + escapeHtml(c.v) + '</div>' +
               '</div>'
             );
           }).join('');
@@ -1329,23 +1801,33 @@
 
           if (state.phase === '1') {
             actionPanel.innerHTML =
-              '<div class="wp-fade-in space-y-3">' +
+              '<div class="space-y-3">' +
                 '<div class="flex items-center justify-between gap-2">' +
-                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Stap 1 van 4</span>' +
-                  '<span class="text-xs text-westpoort-muted">NAP = +0,800 m</span>' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-[#C9122F]">Stap 1 van 4</span>' +
+                  '<span class="text-xs font-medium text-[#57534E] wp-tabular">NAP = +0,800 m</span>' +
                 '</div>' +
-                '<h2 class="text-base font-bold text-westpoort-dark">Achterbaak aflezen &amp; IH berekenen</h2>' +
-                '<p class="text-xs sm:text-sm text-westpoort-muted leading-relaxed">Lees de <strong>middendraad</strong> op de rode decimeter in de kijker af en bereken daarna de instrumenthoogte (<code class="px-1 py-0.5 rounded bg-[#F4F5F7] text-westpoort-dark">IH = NAP + Achterbaak</code>).</p>' +
+                '<h2 class="text-base font-bold text-[#1B1918]">Achterbaak aflezen &amp; IH berekenen</h2>' +
+                '<p class="text-xs sm:text-sm text-[#57534E] leading-relaxed">Lees de <strong>middendraad</strong> op de rode decimeter in de kijker af en bereken daarna de instrumenthoogte.</p>' +
+                '<div class="flex flex-wrap items-center gap-1.5 px-2.5 py-2 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] text-xs font-semibold text-[#0C4A6E] wp-tabular">' +
+                  '<span class="px-1.5 py-0.5 rounded bg-white border border-[#BAE6FD]">Formule</span>' +
+                  '<span>IH = NAP (+0,800 m) + AB</span>' +
+                '</div>' +
                 '<form data-role="form-phase1" class="space-y-3" novalidate>' +
                   '<div>' +
-                    '<label for="ex3-input-achterbaak" class="block text-xs font-semibold text-westpoort-dark mb-1">Achterbaak op NAP-peilmerk (in m)</label>' +
-                    '<input id="ex3-input-achterbaak" data-testid="input-achterbaak" type="text" inputmode="decimal" autocomplete="off" placeholder="bijv. 1,240" value="' + escapeHtml(state.draftAchterbaak) + '" class="tap-target w-full px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm wp-tabular font-semibold text-westpoort-dark focus:outline-none focus:ring-2 focus:ring-westpoort-red focus:border-westpoort-red"/>' +
+                    '<label for="ex3-input-achterbaak" class="block text-xs font-semibold text-[#1B1918] mb-1">Achterbaak op NAP-peilmerk (in m)</label>' +
+                    '<div class="relative">' +
+                      '<input id="ex3-input-achterbaak" data-testid="input-achterbaak" type="text" inputmode="decimal" autocomplete="off" placeholder="bijv. 1,240" value="' + escapeHtml(state.draftAchterbaak) + '" class="tap-target w-full pl-3 pr-14 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm wp-tabular font-semibold text-[#1B1918] focus:outline-none focus:ring-2 focus:ring-[#ED1A3B] focus:border-[#ED1A3B]"/>' +
+                      '<span aria-hidden="true" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded bg-[#F4F5F7] border border-[#DDE1E8] text-xs font-semibold text-[#57534E]">m</span>' +
+                    '</div>' +
                   '</div>' +
                   '<div>' +
-                    '<label for="ex3-input-ih" class="block text-xs font-semibold text-westpoort-dark mb-1">Instrumenthoogte IH (in m NAP)</label>' +
-                    '<input id="ex3-input-ih" data-testid="input-ih" type="text" inputmode="decimal" autocomplete="off" placeholder="bijv. 2,040" value="' + escapeHtml(state.draftIh) + '" class="tap-target w-full px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm wp-tabular font-semibold text-westpoort-dark focus:outline-none focus:ring-2 focus:ring-westpoort-red focus:border-westpoort-red"/>' +
+                    '<label for="ex3-input-ih" class="block text-xs font-semibold text-[#1B1918] mb-1">Instrumenthoogte IH (in m NAP)</label>' +
+                    '<div class="relative">' +
+                      '<input id="ex3-input-ih" data-testid="input-ih" type="text" inputmode="decimal" autocomplete="off" placeholder="bijv. 2,040" value="' + escapeHtml(state.draftIh) + '" class="tap-target w-full pl-3 pr-20 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm wp-tabular font-semibold text-[#1B1918] focus:outline-none focus:ring-2 focus:ring-[#ED1A3B] focus:border-[#ED1A3B]"/>' +
+                      '<span aria-hidden="true" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded bg-[#F4F5F7] border border-[#DDE1E8] text-xs font-semibold text-[#57534E]">m NAP</span>' +
+                    '</div>' +
                   '</div>' +
-                  '<button type="submit" data-testid="btn-check-phase1" class="tap-target w-full px-4 py-2.5 rounded-lg bg-westpoort-red hover:bg-westpoort-redDark text-white text-sm font-bold transition-colors">Controleer achterbaak &amp; IH</button>' +
+                  '<button type="submit" data-testid="btn-check-phase1" class="tap-target wp-btn-primary w-full px-4 py-2.5 rounded-lg text-sm font-bold">Controleer achterbaak &amp; IH</button>' +
                 '</form>' +
               '</div>';
 
@@ -1374,17 +1856,17 @@
 
           if (state.phase === '2a') {
             actionPanel.innerHTML =
-              '<div class="wp-fade-in space-y-3">' +
+              '<div class="space-y-3">' +
                 '<div class="flex items-center justify-between gap-2">' +
-                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Stap 2a van 4</span>' +
-                  '<span class="text-xs text-westpoort-muted">IH = +2,150 m NAP</span>' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-[#C9122F]">Stap 2a van 4</span>' +
+                  '<span class="text-xs font-medium text-[#57534E] wp-tabular">IH = +2,150 m NAP</span>' +
                 '</div>' +
-                '<h2 class="text-base font-bold text-westpoort-dark">Maatvoeringstekening: B.O.B. vs. B.K.B.</h2>' +
-                '<p class="text-xs sm:text-sm text-westpoort-muted leading-relaxed">Op de tekening staan <strong>B.O.B.</strong> (bij het riool in de sleuf) en <strong>B.K.B.</strong> (bij de trottoirband). Welke omschrijving is juist?</p>' +
+                '<h2 class="text-base font-bold text-[#1B1918]">Maatvoeringstekening: B.O.B. vs. B.K.B.</h2>' +
+                '<p class="text-xs sm:text-sm text-[#57534E] leading-relaxed">Op de tekening staan <strong>B.O.B.</strong> (bij het riool in de sleuf) en <strong>B.K.B.</strong> (bij de trottoirband). Welke omschrijving is juist?</p>' +
                 '<div class="space-y-2">' +
-                  '<button type="button" data-testid="btn-bob-opt-a" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors"><strong>A.</strong> B.O.B. = Bovenkant Ondergrondse Buis en B.K.B. = Binnenkant Buis</button>' +
-                  '<button type="button" data-testid="btn-bob-opt-b" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors"><strong>B.</strong> B.O.B. = Binnenonderkant Buis (waterlijn riool) en B.K.B. = Bovenkant Band (trottoirband)</button>' +
-                  '<button type="button" data-testid="btn-bob-opt-c" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors"><strong>C.</strong> B.O.B. = Bovenkant Band en B.K.B. = Binnenonderkant Buis</button>' +
+                  '<button type="button" data-testid="btn-bob-opt-a" class="tap-target wp-btn-secondary w-full text-left px-3.5 py-3 rounded-lg text-xs sm:text-sm font-medium"><strong>A.</strong> B.O.B. = Bovenkant Ondergrondse Buis en B.K.B. = Binnenkant Buis</button>' +
+                  '<button type="button" data-testid="btn-bob-opt-b" class="tap-target wp-btn-secondary w-full text-left px-3.5 py-3 rounded-lg text-xs sm:text-sm font-medium"><strong>B.</strong> B.O.B. = Binnenonderkant Buis (waterlijn riool) en B.K.B. = Bovenkant Band (trottoirband)</button>' +
+                  '<button type="button" data-testid="btn-bob-opt-c" class="tap-target wp-btn-secondary w-full text-left px-3.5 py-3 rounded-lg text-xs sm:text-sm font-medium"><strong>C.</strong> B.O.B. = Bovenkant Band en B.K.B. = Binnenonderkant Buis</button>' +
                 '</div>' +
               '</div>';
 
@@ -1396,30 +1878,43 @@
 
           if (state.phase === '2b') {
             actionPanel.innerHTML =
-              '<div class="wp-fade-in space-y-3">' +
+              '<div class="space-y-3">' +
                 '<div class="flex items-center justify-between gap-2">' +
-                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Stap 2b van 4</span>' +
-                  '<span class="text-xs text-westpoort-muted">Verhang 5 mm/m (0,5%)</span>' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-[#C9122F]">Stap 2b van 4</span>' +
+                  '<span class="text-xs font-medium text-[#57534E]">Verhang 5 mm/m (0,5%)</span>' +
                 '</div>' +
-                '<h2 class="text-base font-bold text-westpoort-dark">Ontwerphoogte &amp; gewenste voorbaken</h2>' +
-                '<div class="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E5EA] text-xs space-y-1 wp-tabular">' +
+                '<h2 class="text-base font-bold text-[#1B1918]">Ontwerphoogte &amp; gewenste voorbaken</h2>' +
+                '<div class="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E5EA] text-xs space-y-1.5 wp-tabular">' +
                   '<div><strong>IH:</strong> +2,150 m NAP &bull; <strong>B.O.B. Piket A (0 m):</strong> -0,450 m NAP</div>' +
                   '<div><strong>Afstand A &rarr; B:</strong> 20 m &bull; <strong>Afschot:</strong> 5 mm/m stroomafwaarts</div>' +
+                  '<div class="flex flex-wrap gap-1.5 pt-1 border-t border-[#E2E5EA]">' +
+                    '<span class="bg-white border border-[#DDE1E8] px-2 py-0.5 rounded font-semibold text-[#1B1918]">B.O.B. B = B.O.B. A &minus; (20 &times; 0,005)</span>' +
+                    '<span class="bg-white border border-[#DDE1E8] px-2 py-0.5 rounded font-semibold text-[#1B1918]">VB = IH &minus; B.O.B.</span>' +
+                  '</div>' +
                 '</div>' +
                 '<form data-role="form-phase2" class="space-y-2.5" novalidate>' +
                   '<div>' +
-                    '<label for="ex3-input-bob-b" class="block text-xs font-semibold text-westpoort-dark mb-1">B.O.B. Piket B (in m NAP)</label>' +
-                    '<input id="ex3-input-bob-b" data-testid="input-bob-b" type="text" inputmode="text" autocomplete="off" placeholder="bijv. -0,620" value="' + escapeHtml(state.draftBobB) + '" class="tap-target w-full px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm wp-tabular font-semibold text-westpoort-dark focus:outline-none focus:ring-2 focus:ring-westpoort-red"/>' +
+                    '<label for="ex3-input-bob-b" class="block text-xs font-semibold text-[#1B1918] mb-1">B.O.B. Piket B (in m NAP)</label>' +
+                    '<div class="relative">' +
+                      '<input id="ex3-input-bob-b" data-testid="input-bob-b" type="text" inputmode="text" autocomplete="off" placeholder="bijv. -0,620" value="' + escapeHtml(state.draftBobB) + '" class="tap-target w-full pl-3 pr-20 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm wp-tabular font-semibold text-[#1B1918] focus:outline-none focus:ring-2 focus:ring-[#ED1A3B] focus:border-[#ED1A3B]"/>' +
+                      '<span aria-hidden="true" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded bg-[#F4F5F7] border border-[#DDE1E8] text-xs font-semibold text-[#57534E]">m NAP</span>' +
+                    '</div>' +
                   '</div>' +
                   '<div>' +
-                    '<label for="ex3-input-vb-a" class="block text-xs font-semibold text-westpoort-dark mb-1">Gewenste voorbaak Piket A (IH &minus; B.O.B. A, in m)</label>' +
-                    '<input id="ex3-input-vb-a" data-testid="input-vb-a" type="text" inputmode="decimal" autocomplete="off" placeholder="bijv. 2,480" value="' + escapeHtml(state.draftVbA) + '" class="tap-target w-full px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm wp-tabular font-semibold text-westpoort-dark focus:outline-none focus:ring-2 focus:ring-westpoort-red"/>' +
+                    '<label for="ex3-input-vb-a" class="block text-xs font-semibold text-[#1B1918] mb-1">Gewenste voorbaak Piket A (IH &minus; B.O.B. A, in m)</label>' +
+                    '<div class="relative">' +
+                      '<input id="ex3-input-vb-a" data-testid="input-vb-a" type="text" inputmode="decimal" autocomplete="off" placeholder="bijv. 2,480" value="' + escapeHtml(state.draftVbA) + '" class="tap-target w-full pl-3 pr-14 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm wp-tabular font-semibold text-[#1B1918] focus:outline-none focus:ring-2 focus:ring-[#ED1A3B] focus:border-[#ED1A3B]"/>' +
+                      '<span aria-hidden="true" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded bg-[#F4F5F7] border border-[#DDE1E8] text-xs font-semibold text-[#57534E]">m</span>' +
+                    '</div>' +
                   '</div>' +
                   '<div>' +
-                    '<label for="ex3-input-vb-b" class="block text-xs font-semibold text-westpoort-dark mb-1">Gewenste voorbaak Piket B (IH &minus; B.O.B. B, in m)</label>' +
-                    '<input id="ex3-input-vb-b" data-testid="input-vb-b" type="text" inputmode="decimal" autocomplete="off" placeholder="bijv. 2,580" value="' + escapeHtml(state.draftVbB) + '" class="tap-target w-full px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm wp-tabular font-semibold text-westpoort-dark focus:outline-none focus:ring-2 focus:ring-westpoort-red"/>' +
+                    '<label for="ex3-input-vb-b" class="block text-xs font-semibold text-[#1B1918] mb-1">Gewenste voorbaak Piket B (IH &minus; B.O.B. B, in m)</label>' +
+                    '<div class="relative">' +
+                      '<input id="ex3-input-vb-b" data-testid="input-vb-b" type="text" inputmode="decimal" autocomplete="off" placeholder="bijv. 2,580" value="' + escapeHtml(state.draftVbB) + '" class="tap-target w-full pl-3 pr-14 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm wp-tabular font-semibold text-[#1B1918] focus:outline-none focus:ring-2 focus:ring-[#ED1A3B] focus:border-[#ED1A3B]"/>' +
+                      '<span aria-hidden="true" class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded bg-[#F4F5F7] border border-[#DDE1E8] text-xs font-semibold text-[#57534E]">m</span>' +
+                    '</div>' +
                   '</div>' +
-                  '<button type="submit" data-testid="btn-check-phase2" class="tap-target w-full px-4 py-2.5 rounded-lg bg-westpoort-red hover:bg-westpoort-redDark text-white text-sm font-bold transition-colors">Controleer berekening</button>' +
+                  '<button type="submit" data-testid="btn-check-phase2" class="tap-target wp-btn-primary w-full px-4 py-2.5 rounded-lg text-sm font-bold">Controleer berekening</button>' +
                 '</form>' +
               '</div>';
 
@@ -1457,48 +1952,78 @@
             var isLocked = isA ? state.piketALocked : state.piketBLocked;
             var onTarget = curElev === targetElev;
 
+            // Integer cm/mm target-proximity deviation gauge (NO 3-decimal meter values so regexes stay locked on live-vb-readout!)
+            var diffMm = curElev - targetElev;
+            var diffCm = Math.round(Math.abs(diffMm) / 10);
+            var gaugePct = (50 + clamp(diffMm, -100, 100) * 0.46).toFixed(1);
+            var deltaText = diffMm === 0
+              ? '0 mm ✓'
+              : (diffMm > 0 ? ('+' + diffCm + ' cm te hoog') : ('-' + diffCm + ' cm te laag'));
+            var deltaChipCls = diffMm === 0
+              ? 'bg-[#DCFCE7] text-[#14532D] border-[#86EFAC]'
+              : 'bg-[#FDF2F4] text-[#C9122F] border-[#F5C2CB]';
+
+            var lockBtnCls = isLocked
+              ? 'bg-[#E2E5EA] text-[#57534E] border border-[#CBD5E1] cursor-not-allowed'
+              : (onTarget ? 'wp-btn-success' : 'wp-btn-primary');
+
             actionPanel.innerHTML =
-              '<div class="wp-fade-in space-y-3">' +
+              '<div class="space-y-3">' +
                 '<div class="flex items-center justify-between gap-2">' +
-                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Stap 3 van 4</span>' +
-                  '<span class="text-xs text-westpoort-muted">Stel exact op kruisdraad</span>' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-[#C9122F]">Stap 3 van 4</span>' +
+                  '<span class="text-xs font-medium text-[#57534E]">Stel exact op kruisdraad</span>' +
                 '</div>' +
-                '<h2 class="text-base font-bold text-westpoort-dark">Piketten &amp; bouwlaser uitzetten</h2>' +
+                '<h2 class="text-base font-bold text-[#1B1918]">Piketten &amp; bouwlaser uitzetten</h2>' +
 
-                // Piket A / B Switcher
+                // Piket A / B Switcher with aria-pressed
                 '<div class="grid grid-cols-2 gap-2">' +
-                  '<button type="button" data-testid="btn-select-piket-a" class="tap-target px-3 py-2 rounded-lg border text-xs sm:text-sm font-bold transition-colors ' + (isA ? 'bg-westpoort-dark text-white border-westpoort-dark' : (state.piketALocked ? 'bg-[#F0FDF4] text-[#166534] border-[#86EFAC]' : 'bg-white text-westpoort-dark border-[#CBD5E1] hover:bg-[#F8FAFC]')) + '">Piket A (0 m)' + (state.piketALocked ? ' ✓' : '') + '</button>' +
-                  '<button type="button" data-testid="btn-select-piket-b" class="tap-target px-3 py-2 rounded-lg border text-xs sm:text-sm font-bold transition-colors ' + (!isA ? 'bg-westpoort-dark text-white border-westpoort-dark' : (state.piketBLocked ? 'bg-[#F0FDF4] text-[#166534] border-[#86EFAC]' : 'bg-white text-westpoort-dark border-[#CBD5E1] hover:bg-[#F8FAFC]')) + '">Piket B (20 m)' + (state.piketBLocked ? ' ✓' : '') + '</button>' +
+                  '<button type="button" data-testid="btn-select-piket-a" aria-pressed="' + (isA ? 'true' : 'false') + '" class="tap-target px-3 py-2 rounded-lg border text-xs sm:text-sm font-bold ' + (isA ? 'bg-[#1B1918] text-white border-[#1B1918]' : (state.piketALocked ? 'bg-[#F0FDF4] text-[#14532D] border-[#86EFAC]' : 'wp-btn-secondary')) + '">Piket A (0 m)' + (state.piketALocked ? ' ✓' : '') + '</button>' +
+                  '<button type="button" data-testid="btn-select-piket-b" aria-pressed="' + (!isA ? 'true' : 'false') + '" class="tap-target px-3 py-2 rounded-lg border text-xs sm:text-sm font-bold ' + (!isA ? 'bg-[#1B1918] text-white border-[#1B1918]' : (state.piketBLocked ? 'bg-[#F0FDF4] text-[#14532D] border-[#86EFAC]' : 'wp-btn-secondary')) + '">Piket B (20 m)' + (state.piketBLocked ? ' ✓' : '') + '</button>' +
                 '</div>' +
 
-                // Live Telemetry Box
-                '<div class="p-3 rounded-lg border ' + (onTarget ? 'bg-[#F0FDF4] border-[#86EFAC]' : 'bg-[#F8FAFC] border-[#E2E5EA]') + ' space-y-1.5 wp-tabular">' +
+                // Live Telemetry Box + Integer-cm Deviation Bar
+                '<div class="p-3 rounded-lg border ' + (onTarget ? 'bg-[#F0FDF4] border-[#86EFAC]' : 'bg-[#F8FAFC] border-[#E2E5EA]') + ' space-y-2 wp-tabular">' +
                   '<div class="flex items-center justify-between text-xs">' +
-                    '<span class="text-westpoort-muted">Gewenste voorbaak:</span>' +
-                    '<span class="font-bold text-westpoort-dark">' + formatMmToMetersNL(targetVb, false) + ' m</span>' +
+                    '<span class="text-[#57534E]">Gewenste voorbaak:</span>' +
+                    '<span class="font-bold text-[#1B1918]">' + formatMmToMetersNL(targetVb, false) + ' m</span>' +
                   '</div>' +
                   '<div class="flex items-center justify-between text-sm">' +
-                    '<span class="text-westpoort-muted">Huidige aflezing:</span>' +
-                    '<span data-testid="live-vb-readout" class="font-bold ' + (onTarget ? 'text-[#15803D]' : 'text-westpoort-red') + '">' + formatMmToMetersNL(curVb, false) + ' m</span>' +
+                    '<span class="text-[#57534E]">Huidige aflezing:</span>' +
+                    '<span data-testid="live-vb-readout" class="font-bold ' + (onTarget ? 'text-[#14532D]' : 'text-[#C9122F]') + '">' + formatMmToMetersNL(curVb, false) + ' m</span>' +
                   '</div>' +
                   '<div class="flex items-center justify-between text-xs">' +
-                    '<span class="text-westpoort-muted">Pikethoogte B.O.B.:</span>' +
-                    '<span data-testid="live-elev-readout" class="font-semibold text-westpoort-dark">' + formatMmToMetersNL(curElev, true) + ' m NAP</span>' +
+                    '<span class="text-[#57534E]">Pikethoogte B.O.B.:</span>' +
+                    '<span data-testid="live-elev-readout" class="font-semibold text-[#1B1918]">' + formatMmToMetersNL(curElev, true) + ' m NAP</span>' +
                   '</div>' +
-                  (onTarget
-                    ? '<div class="text-xs font-bold text-[#15803D] pt-1 border-t border-[#BBF7D0]">✓ Exact op doelmaat! Klik op vastzetten.</div>'
-                    : '<div class="text-xs text-westpoort-muted pt-1 border-t border-[#E2E5EA]">Piket hoger (&uarr;) = baak daalt &bull; Piket dieper (&darr;) = baak stijgt</div>') +
+                  '<div class="pt-1.5 border-t border-[#E2E5EA] space-y-1">' +
+                    '<div class="flex items-center justify-between text-[11px]">' +
+                      '<span class="text-[#57534E]">Afwijking t.o.v. doel:</span>' +
+                      '<span class="inline-flex items-center px-1.5 py-0.5 rounded border font-bold ' + deltaChipCls + '">' + deltaText + '</span>' +
+                    '</div>' +
+                    '<div class="relative h-2 w-full rounded-full bg-[#E2E5EA]" aria-hidden="true">' +
+                      '<div class="absolute left-1/2 -top-0.5 bottom-[-2px] w-0.5 -translate-x-1/2 bg-[#15803D]"></div>' +
+                      '<div class="absolute top-1/2 w-3.5 h-3.5 rounded-full border-2 border-white shadow -translate-x-1/2 -translate-y-1/2 ' + (onTarget ? 'bg-[#15803D]' : 'bg-[#C9122F]') + '" style="left:' + gaugePct + '%"></div>' +
+                    '</div>' +
+                    '<div class="flex items-center justify-between text-[10px] text-[#57534E]" aria-hidden="true">' +
+                      '<span>-10 cm</span><span class="font-semibold text-[#14532D]">0 mm</span><span>+10 cm</span>' +
+                    '</div>' +
+                  '</div>' +
+                  (isLocked
+                    ? '<div class="text-xs font-bold text-[#14532D] pt-1 border-t border-[#BBF7D0]">✓ Piket staat vast op de exacte doelmaat.</div>'
+                    : (onTarget
+                      ? '<div class="text-xs font-bold text-[#14532D] pt-1 border-t border-[#BBF7D0]">✓ Exact op doelmaat! Klik op vastzetten.</div>'
+                      : '<div class="text-xs text-[#57534E] pt-1 border-t border-[#E2E5EA]">Piket hoger (&uarr;) = baak daalt &bull; Piket dieper (&darr;) = baak stijgt</div>')) +
                 '</div>' +
 
-                // Steppers (2x2 large touch buttons >= 48px high)
+                // Steppers (2x2 large touch buttons >= 48px high with crisp SVG chevrons)
                 '<div class="grid grid-cols-2 gap-2">' +
-                  '<button type="button" data-testid="btn-step-up-5"' + (isLocked ? ' disabled' : '') + ' class="tap-target min-h-[48px] px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 text-sm font-bold text-westpoort-dark transition-colors">+5 cm &uarr;</button>' +
-                  '<button type="button" data-testid="btn-step-up-1"' + (isLocked ? ' disabled' : '') + ' class="tap-target min-h-[48px] px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 text-sm font-bold text-westpoort-dark transition-colors">+1 cm &uarr;</button>' +
-                  '<button type="button" data-testid="btn-step-down-5"' + (isLocked ? ' disabled' : '') + ' class="tap-target min-h-[48px] px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 text-sm font-bold text-westpoort-dark transition-colors">-5 cm &darr;</button>' +
-                  '<button type="button" data-testid="btn-step-down-1"' + (isLocked ? ' disabled' : '') + ' class="tap-target min-h-[48px] px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 text-sm font-bold text-westpoort-dark transition-colors">-1 cm &darr;</button>' +
+                  '<button type="button" data-testid="btn-step-up-5"' + (isLocked ? ' disabled' : '') + ' class="tap-target wp-btn-secondary min-h-[48px] px-3 py-2 rounded-lg text-sm font-bold inline-flex items-center justify-center gap-1.5 bg-[#F8FAFC]">' + UI_ICONS.chevronsUp + '<span>+5 cm</span></button>' +
+                  '<button type="button" data-testid="btn-step-up-1"' + (isLocked ? ' disabled' : '') + ' class="tap-target wp-btn-secondary min-h-[48px] px-3 py-2 rounded-lg text-sm font-bold inline-flex items-center justify-center gap-1.5">' + UI_ICONS.chevronUp + '<span>+1 cm</span></button>' +
+                  '<button type="button" data-testid="btn-step-down-5"' + (isLocked ? ' disabled' : '') + ' class="tap-target wp-btn-secondary min-h-[48px] px-3 py-2 rounded-lg text-sm font-bold inline-flex items-center justify-center gap-1.5 bg-[#F8FAFC]">' + UI_ICONS.chevronsDown + '<span>-5 cm</span></button>' +
+                  '<button type="button" data-testid="btn-step-down-1"' + (isLocked ? ' disabled' : '') + ' class="tap-target wp-btn-secondary min-h-[48px] px-3 py-2 rounded-lg text-sm font-bold inline-flex items-center justify-center gap-1.5">' + UI_ICONS.chevronDown + '<span>-1 cm</span></button>' +
                 '</div>' +
 
-                '<button type="button" data-testid="btn-lock-piket"' + (isLocked ? ' disabled' : '') + ' class="tap-target min-h-[48px] w-full px-4 py-2.5 rounded-lg ' + (onTarget && !isLocked ? 'bg-[#16A34A] hover:bg-[#15803D]' : 'bg-westpoort-red hover:bg-westpoort-redDark') + ' disabled:opacity-40 text-white text-sm font-bold transition-colors">' +
+                '<button type="button" data-testid="btn-lock-piket"' + (isLocked ? ' disabled' : '') + ' class="tap-target min-h-[48px] w-full px-4 py-2.5 rounded-lg text-sm font-bold ' + lockBtnCls + '">' +
                   (isLocked ? (isA ? 'Piket A staat vast ✓' : 'Piket B staat vast ✓') : (isA ? 'Piket A vastzetten' : 'Piket B vastzetten')) +
                 '</button>' +
               '</div>';
@@ -1515,21 +2040,21 @@
 
           if (state.phase === '4a') {
             actionPanel.innerHTML =
-              '<div class="wp-fade-in space-y-3">' +
+              '<div class="space-y-3">' +
                 '<div class="flex items-center justify-between gap-2">' +
-                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Stap 4a van 4</span>' +
-                  '<span class="text-xs text-westpoort-muted">B1-K1-W3 Controle</span>' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-[#C9122F]">Stap 4a van 4</span>' +
+                  '<span class="text-xs font-medium text-[#57534E]">B1-K1-W3 Controle</span>' +
                 '</div>' +
-                '<h2 class="text-base font-bold text-westpoort-dark">Sluitcontrole op NAP-peilmerk</h2>' +
-                '<div class="p-3 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] text-xs space-y-1 wp-tabular">' +
+                '<h2 class="text-base font-bold text-[#1B1918]">Sluitcontrole op NAP-peilmerk</h2>' +
+                '<div class="p-3 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] text-xs space-y-1 wp-tabular text-[#0C4A6E]">' +
                   '<div><strong>Beginaflezing op NAP:</strong> 1,350 m</div>' +
                   '<div><strong>Sluitaflezing op NAP:</strong> 1,352 m (zie kijker rechts)</div>' +
                   '<div><strong>Sluitfout (&Delta;):</strong> +2 mm (GWW-tolerantie &le; &plusmn;3 mm)</div>' +
                 '</div>' +
                 '<div class="space-y-2">' +
-                  '<button type="button" data-testid="btn-close-4a-valid" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors"><strong>Meting geldig</strong> &mdash; sluitfout (+2 mm) valt binnen de tolerantie (&plusmn;3 mm)</button>' +
-                  '<button type="button" data-testid="btn-close-4a-reject" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors"><strong>Meting afkeuren</strong> &mdash; elk verschil vanaf 1 mm is fout</button>' +
-                  '<button type="button" data-testid="btn-close-4a-skip" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors"><strong>Sluitcontrole overslaan</strong> &mdash; de piketten staan al vast</button>' +
+                  '<button type="button" data-testid="btn-close-4a-valid" class="tap-target wp-btn-secondary w-full text-left px-3.5 py-3 rounded-lg text-xs sm:text-sm font-medium"><strong>Meting geldig</strong> &mdash; sluitfout (+2 mm) valt binnen de tolerantie (&plusmn;3 mm)</button>' +
+                  '<button type="button" data-testid="btn-close-4a-reject" class="tap-target wp-btn-secondary w-full text-left px-3.5 py-3 rounded-lg text-xs sm:text-sm font-medium"><strong>Meting afkeuren</strong> &mdash; elk verschil vanaf 1 mm is fout</button>' +
+                  '<button type="button" data-testid="btn-close-4a-skip" class="tap-target wp-btn-secondary w-full text-left px-3.5 py-3 rounded-lg text-xs sm:text-sm font-medium"><strong>Sluitcontrole overslaan</strong> &mdash; de piketten staan al vast</button>' +
                 '</div>' +
               '</div>';
 
@@ -1541,21 +2066,21 @@
 
           if (state.phase === '4b') {
             actionPanel.innerHTML =
-              '<div class="wp-fade-in space-y-3">' +
+              '<div class="space-y-3">' +
                 '<div class="flex items-center justify-between gap-2">' +
-                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Stap 4b van 4</span>' +
-                  '<span class="text-xs font-semibold text-[#B91C1C]">Praktijkstoring!</span>' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-[#C9122F]">Stap 4b van 4</span>' +
+                  '<span class="text-xs font-semibold text-[#C9122F]">Praktijkstoring!</span>' +
                 '</div>' +
-                '<h2 class="text-base font-bold text-westpoort-dark">Statief aangestoten tijdens meting</h2>' +
-                '<div class="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs space-y-1 wp-tabular">' +
+                '<h2 class="text-base font-bold text-[#1B1918]">Statief aangestoten tijdens meting</h2>' +
+                '<div class="p-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs space-y-1 wp-tabular text-[#7F1D1D]">' +
                   '<div><strong>Situatie:</strong> Een collega stoot tegen het statief.</div>' +
                   '<div><strong>Sluitaflezing op NAP:</strong> 1,390 m (begin was 1,350 m)</div>' +
-                  '<div><strong>Sluitfout (&Delta;):</strong> <span class="font-bold text-[#B91C1C]">+40 mm (4 cm afwijking!)</span></div>' +
+                  '<div><strong>Sluitfout (&Delta;):</strong> <span class="font-bold text-[#991B1B]">+40 mm (4 cm afwijking!)</span></div>' +
                 '</div>' +
                 '<div class="space-y-2">' +
-                  '<button type="button" data-testid="btn-close-4b-continue" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors">Doorgaan met buizen leggen &mdash; 4 cm maakt op 20 m weinig uit</button>' +
-                  '<button type="button" data-testid="btn-close-4b-patch" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors">Handmatig overal 4 cm bij optellen zonder opnieuw te meten</button>' +
-                  '<button type="button" data-testid="btn-close-4b-redo" class="tap-target w-full text-left px-3.5 py-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] hover:border-westpoort-dark text-xs sm:text-sm font-medium text-westpoort-dark transition-colors">Meting afkeuren, waterpastoestel opnieuw waterpas opstellen en meting overdoen</button>' +
+                  '<button type="button" data-testid="btn-close-4b-continue" class="tap-target wp-btn-secondary w-full text-left px-3.5 py-3 rounded-lg text-xs sm:text-sm font-medium">Doorgaan met buizen leggen &mdash; 4 cm maakt op 20 m weinig uit</button>' +
+                  '<button type="button" data-testid="btn-close-4b-patch" class="tap-target wp-btn-secondary w-full text-left px-3.5 py-3 rounded-lg text-xs sm:text-sm font-medium">Handmatig overal 4 cm bij optellen zonder opnieuw te meten</button>' +
+                  '<button type="button" data-testid="btn-close-4b-redo" class="tap-target wp-btn-secondary w-full text-left px-3.5 py-3 rounded-lg text-xs sm:text-sm font-medium">Meting afkeuren, waterpastoestel opnieuw waterpas opstellen en meting overdoen</button>' +
                 '</div>' +
               '</div>';
 
@@ -1567,15 +2092,15 @@
 
           // Completed summary
           actionPanel.innerHTML =
-            '<div data-testid="completion-summary" class="wp-fade-in space-y-3">' +
-              '<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#166534] text-xs font-bold">✓ Oefening 3 afgerond</div>' +
-              '<h2 class="text-base font-bold text-westpoort-dark">Maatvoering &amp; sluitcontrole goedgekeurd!</h2>' +
-              '<p class="text-xs sm:text-sm text-westpoort-muted leading-relaxed">Je hebt de E-baak op het NAP-peilmerk afgelezen, de instrumenthoogte (<strong class="wp-tabular">+2,150 m NAP</strong>) en het afschot (<strong class="wp-tabular">5 mm/m = 0,5%</strong>) berekend, beide piketten + bouwlaser exact uitgezet en de sluitcontrole deskundig beoordeeld.</p>' +
-              '<div class="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E5EA] text-xs space-y-1 wp-tabular">' +
+            '<div data-testid="completion-summary" class="space-y-3">' +
+              '<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#14532D] border border-[#BBF7D0] text-xs font-bold">✓ Oefening 3 afgerond</div>' +
+              '<h2 class="text-base font-bold text-[#1B1918]">Maatvoering &amp; sluitcontrole goedgekeurd!</h2>' +
+              '<p class="text-xs sm:text-sm text-[#57534E] leading-relaxed">Je hebt de E-baak op het NAP-peilmerk afgelezen, de instrumenthoogte (<strong class="wp-tabular text-[#1B1918]">+2,150 m NAP</strong>) en het afschot (<strong class="wp-tabular text-[#1B1918]">5 mm/m = 0,5%</strong>) berekend, beide piketten + bouwlaser exact uitgezet en de sluitcontrole deskundig beoordeeld.</p>' +
+              '<div class="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E5EA] text-xs space-y-1 wp-tabular text-[#1B1918]">' +
                 '<div><strong>Aantal fouten:</strong> ' + state.errorCount + '</div>' +
                 '<div><strong>KD-werkprocessen:</strong> B1-K1-W3, P5-K1-W2 / P6-K1-W3</div>' +
               '</div>' +
-              '<button type="button" data-testid="btn-restart-summary" class="tap-target w-full px-4 py-2.5 rounded-lg bg-westpoort-dark hover:bg-[#33302E] text-white text-sm font-bold transition-colors">Opnieuw oefenen</button>' +
+              '<button type="button" data-testid="btn-restart-summary" class="tap-target wp-btn-primary w-full px-4 py-2.5 rounded-lg text-sm font-bold">Opnieuw oefenen</button>' +
             '</div>';
 
           bindSingleClick(actionPanel.querySelector('[data-testid="btn-restart-summary"]'), reset);
@@ -1584,8 +2109,13 @@
         function renderAll() {
           rootEl.setAttribute('data-completed', state.completed ? 'true' : 'false');
           errorCounterEl.textContent = String(state.errorCount);
+          errorCounterEl.classList.toggle('text-[#C9122F]', state.errorCount > 0);
+          errorCounterEl.classList.toggle('text-[#1B1918]', state.errorCount === 0);
           glossaryModal.classList.toggle('hidden', !state.glossaryOpen);
+          glossaryModal.classList.toggle('wp-modal-hidden', !state.glossaryOpen);
+          glossaryModal.setAttribute('aria-hidden', state.glossaryOpen ? 'false' : 'true');
           updateSoundButton();
+          renderPhaseBar();
           renderSvg();
           renderFeedback();
           renderChecklist();
@@ -1894,7 +2424,8 @@
           clearAllTimers();
           actionPanel.classList.remove('wp-shake');
           feedbackPanel.classList.remove('wp-shake');
-          glossaryModal.classList.add('hidden');
+          glossaryModal.classList.add('hidden', 'wp-modal-hidden');
+          glossaryModal.setAttribute('aria-hidden', 'true');
           lastClickCoords = null;
           lastPhaseTransition = null;
           state = createInitialState();
@@ -1917,31 +2448,73 @@
 
         if (btnSound) {
           btnSound.addEventListener('click', function () {
-            if (core.SoundFX && typeof core.SoundFX.toggleMute === 'function') {
-              core.SoundFX.toggleMute();
+            if (core.SoundFX) {
+              if (typeof core.SoundFX.toggleMute === 'function') {
+                core.SoundFX.toggleMute();
+              } else if (typeof core.SoundFX.toggle === 'function') {
+                core.SoundFX.toggle();
+              }
             }
             updateSoundButton();
           });
         }
 
-        btnGlossary.addEventListener('click', function () {
+        btnGlossary.addEventListener('click', function (ev) {
           playSound(core, 'click');
-          setGlossaryOpen(true);
+          setGlossaryOpen(true, ev);
         });
-        btnGlossaryClose.addEventListener('click', function () {
+        btnGlossaryClose.addEventListener('click', function (ev) {
+          if (isGlossaryBounceEvent(ev)) return;
           playSound(core, 'click');
           setGlossaryOpen(false);
         });
-        glossaryModal.addEventListener('click', function (e) {
-          if (e.target === glossaryModal) setGlossaryOpen(false);
-        });
-
-        addDocListener('keydown', function (e) {
-          if (e.key === 'Escape' && state.glossaryOpen) {
-            e.preventDefault();
+        glossaryModal.addEventListener('click', function (ev) {
+          if (ev.target === glossaryModal && !isGlossaryBounceEvent(ev)) {
             setGlossaryOpen(false);
           }
         });
+
+        function onGlossaryKeyDown(ev) {
+          if (!state.glossaryOpen || ev.defaultPrevented) return;
+          if (ev.key === 'Escape') {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            setGlossaryOpen(false);
+            return;
+          }
+          if (ev.key === 'Tab') {
+            var nodes = glossaryModal.querySelectorAll(
+              'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            );
+            var focusables = [];
+            for (var i = 0; i < nodes.length; i++) {
+              if (nodes[i].offsetParent !== null || nodes[i] === document.activeElement) {
+                focusables.push(nodes[i]);
+              }
+            }
+            if (!focusables.length) {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              return;
+            }
+            var first = focusables[0];
+            var last = focusables[focusables.length - 1];
+            if (!glossaryModal.contains(document.activeElement) || focusables.length === 1) {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              first.focus();
+            } else if (ev.shiftKey && document.activeElement === first) {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              last.focus();
+            } else if (!ev.shiftKey && document.activeElement === last) {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              first.focus();
+            }
+          }
+        }
+        addDocListener('keydown', onGlossaryKeyDown);
 
         bindSvgButton(svgHitPiketA, function () { selectPiket('A'); });
         bindSvgButton(svgHitPiketB, function () { selectPiket('B'); });

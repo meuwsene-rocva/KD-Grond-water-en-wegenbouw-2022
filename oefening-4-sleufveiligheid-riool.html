@@ -26,6 +26,7 @@
               westpoort: {
                 red: '#ED1A3B',
                 redDark: '#C9122F',
+                redHover: '#A60E26',
                 redSoft: '#FDF2F4',
                 dark: '#1B1918',
                 muted: '#57534E',
@@ -41,11 +42,14 @@
     :root {
       --wp-red: #ED1A3B;
       --wp-red-dark: #C9122F;
+      --wp-red-hover: #A60E26;
+      --wp-red-soft: #FDF2F4;
       --wp-dark: #1B1918;
       --wp-muted: #57534E;
       --wp-bg: #F4F5F7;
       --wp-surface: #FFFFFF;
-      --wp-border: #E2E5EA;
+      --wp-border: #DDE1E8;
+      --wp-border-subtle: #E2E5EA;
     }
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
@@ -53,80 +57,199 @@
       color: var(--wp-dark);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.45;
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
     }
+    h1, h2, h3 { letter-spacing: -0.015em; }
+    .tabular-nums, .wp-tabular { font-variant-numeric: tabular-nums; }
+
+    /* Offline-resilient visibility (T2_F2_05: keep modals hidden if Tailwind CDN is aborted) */
+    .hidden { display: none; }
+    [hidden],
+    .wp-modal-hidden,
+    [data-testid="glossary-modal"].hidden,
+    [data-testid="glossary-modal"].wp-modal-hidden {
+      display: none !important;
+    }
+
+    /* Embed mode (applied synchronously in <head> before first paint — zero FOUC) */
     html.is-embed .embed-hide { display: none !important; }
     html.is-embed .embed-compact { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
-    .tap-target { min-height: 44px; min-width: 44px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-    .svg-interactive { cursor: pointer; touch-action: manipulation; }
-    .svg-interactive:focus-visible { outline: 3px solid #ED1A3B; outline-offset: 2px; }
-    .svg-interactive:focus:not(:focus-visible) { outline: none; }
+    html.is-embed .embed-header-slim,
+    html.is-embed header.wp-header { padding-top: 0.375rem !important; padding-bottom: 0.375rem !important; }
+
+    /* Unified Card Surface (PROJECT.md §8.4) */
     .wp-card {
       background-color: var(--wp-surface);
       border: 1px solid var(--wp-border);
-      border-radius: 14px;
-      box-shadow: 0 1px 2px rgba(27, 25, 24, 0.04), 0 4px 12px rgba(27, 25, 24, 0.03);
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(27, 25, 24, 0.05), 0 4px 12px rgba(27, 25, 24, 0.03);
     }
-    .wp-tabular { font-variant-numeric: tabular-nums; }
+
+    /* Touch-first controls (>= 44x44px — T1_F4_01, T2_F4_04) */
+    .tap-target {
+      min-height: 44px;
+      min-width: 44px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 110ms ease, box-shadow 150ms ease;
+    }
+    .tap-target:active:not(:disabled) { transform: scale(0.985); }
+
+    /* WCAG AA Button Variants (#C9122F = 5.82:1; #15803D = 5.02:1; Disabled slate = 6.04:1) */
+    .wp-btn-primary {
+      background-color: var(--wp-red-dark);
+      color: #FFFFFF;
+      border: 1px solid var(--wp-red-dark);
+    }
+    .wp-btn-primary:hover:not(:disabled) {
+      background-color: var(--wp-red-hover);
+      border-color: var(--wp-red-hover);
+    }
+    .wp-btn-success {
+      background-color: #15803D;
+      color: #FFFFFF;
+      border: 1px solid #15803D;
+    }
+    .wp-btn-success:hover:not(:disabled) {
+      background-color: #166534;
+      border-color: #166534;
+    }
+    .wp-btn-secondary {
+      background-color: #FFFFFF;
+      color: var(--wp-dark);
+      border: 1px solid #D4D8DF;
+    }
+    .wp-btn-secondary:hover:not(:disabled) {
+      background-color: #F8F9FB;
+      border-color: #B4BAC4;
+    }
+    .wp-btn-primary:disabled,
+    .wp-btn-success:disabled,
+    .wp-btn-secondary:disabled {
+      background-color: #E2E5EA;
+      border-color: #CBD5E1;
+      color: #57534E;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .wp-btn-selected {
+      background-color: var(--wp-red-soft) !important;
+      border-color: var(--wp-red) !important;
+      color: var(--wp-dark) !important;
+      box-shadow: 0 0 0 2px rgba(237, 26, 59, 0.22);
+    }
+
+    /* SVG & Keyboard Focus Ergonomics */
+    .svg-interactive { cursor: pointer; touch-action: manipulation; }
+    .svg-interactive:focus:not(:focus-visible) { outline: none; }
+    .svg-interactive:focus-visible,
+    .tap-target:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--wp-red);
+      outline-offset: 2px;
+    }
+
+    /* Flush-Bar Feedback Panel (PROJECT.md §8.4 — ZERO pinched corners, >= 4.5:1 directly on panel for T2_F3_03) */
+    .wp-feedback {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid #CBD5E1;
+      padding: 0.85rem 1rem 0.85rem 1.15rem;
+      background-color: #F8FAFC;
+      color: #1E293B;
+      box-shadow: 0 1px 2px rgba(27, 25, 24, 0.04);
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+    .wp-feedback::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 4px;
+      background-color: #0369A1;
+    }
+    .wp-feedback[data-feedback-type="info"] {
+      background-color: #F8FAFC;
+      border-color: #CBD5E1;
+      color: #1E293B;
+    }
+    .wp-feedback[data-feedback-type="info"]::before { background-color: #0369A1; }
+    .wp-feedback[data-feedback-type="info"] [data-slot="feedback-icon"] { color: #0369A1; }
+
+    .wp-feedback[data-feedback-type="success"] {
+      background-color: #F0FDF4;
+      border-color: #BBF7D0;
+      color: #14532D;
+    }
+    .wp-feedback[data-feedback-type="success"]::before { background-color: #15803D; }
+    .wp-feedback[data-feedback-type="success"] [data-slot="feedback-icon"] { color: #15803D; }
+
+    .wp-feedback[data-feedback-type="error"] {
+      background-color: #FEF2F2;
+      border-color: #FECACA;
+      color: #7F1D1D;
+    }
+    .wp-feedback[data-feedback-type="error"]::before { background-color: #ED1A3B; }
+    .wp-feedback[data-feedback-type="error"] [data-slot="feedback-icon"] { color: #C9122F; }
+
+    .wp-feedback[data-feedback-type="warning"] {
+      background-color: #FFFBEB;
+      border-color: #FDE68A;
+      color: #78350F;
+    }
+    .wp-feedback[data-feedback-type="warning"]::before { background-color: #B45309; }
+    .wp-feedback[data-feedback-type="warning"] [data-slot="feedback-icon"] { color: #B45309; }
+
+    /* Error shake ONLY (NO wp-fade-in opacity-0 animation!) */
     @keyframes wpShake {
       0%, 100% { transform: translateX(0); }
       20%, 60% { transform: translateX(-4px); }
       40%, 80% { transform: translateX(4px); }
     }
     .wp-shake { animation: wpShake 0.32s ease-in-out; }
-    @keyframes wpFadeIn {
-      from { opacity: 0; transform: translateY(3px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .wp-fade-in { animation: wpFadeIn 0.18s ease-out; }
     @media (prefers-reduced-motion: reduce) {
-      .wp-shake, .wp-fade-in { animation: none !important; transition: none !important; }
+      .wp-shake { animation: none !important; transition: none !important; }
+      * { transition-duration: 0.01ms !important; }
     }
+
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
       html, body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; height: auto !important; }
-      .no-print, header, nav, footer { display: none !important; }
-      #certificate-printable {
-        display: block !important;
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-        padding: 20px 28px !important;
-        border: 3px solid #1B1918 !important;
-        box-shadow: none !important;
-        background: #FFFFFF !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-      }
-      .print-only-name { display: inline !important; }
-      .screen-only-input { display: none !important; }
+      .no-print, header, nav, footer, [data-testid="glossary-modal"] { display: none !important; }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-westpoort-bg text-westpoort-dark antialiased">
-  <header class="bg-white border-b border-[#E2E5EA] no-print">
-    <div class="max-w-[1360px] mx-auto px-3 sm:px-6 py-2.5 embed-compact flex flex-wrap items-center justify-between gap-2">
+  <header class="wp-header bg-white border-t-[3px] border-t-[#ED1A3B] border-b border-[#E2E5EA] no-print">
+    <div class="max-w-[1260px] mx-auto px-3 sm:px-5 py-2.5 embed-header-slim flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0" data-testid="westpoort-logo">
         <svg viewBox="0 0 340.16 170.08" width="84" height="42" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="MBO College Westpoort — ROC van Amsterdam" focusable="false" class="shrink-0 h-10 sm:h-11 w-auto block rounded-[3px] overflow-hidden"><rect x="0" y="0" width="170.08" height="170.08" fill="#FFFFFF"/><rect x="0.75" y="0.75" width="169.33" height="168.58" fill="none" stroke="#E2E5EA" stroke-width="1.5"/><rect x="170.08" y="0" width="170.08" height="170.08" fill="#ED1A3B"/><g fill="#ED1A3B"><path d="M27.84,108.78h2.1l2.05,5.38h.03l2.06-5.38h1.97l-3.03,7.68h-2.05l-3.14-7.68Z" /> <path d="M42.04,115.4h-.05c-.54.86-1.44,1.25-2.46,1.25-1.42,0-2.8-.78-2.8-2.31,0-2.5,2.91-2.67,4.83-2.67h.48v-.21c0-.94-.74-1.44-1.76-1.44-.8,0-1.54.32-2.05.8l-1.01-1.01c.85-.86,2.05-1.23,3.27-1.23,3.28,0,3.28,2.37,3.28,3.46v4.42h-1.73v-1.06ZM41.93,113.02h-.4c-1.06,0-2.88.08-2.88,1.18,0,.7.72,1.01,1.34,1.01,1.31,0,1.94-.69,1.94-1.76v-.43Z" /> <path d="M46.16,108.78h1.82v1.23h.03c.35-.77,1.07-1.42,2.35-1.42,2.06,0,2.8,1.46,2.8,3.03v4.85h-1.92v-3.89c0-.85-.06-2.26-1.41-2.26-1.26,0-1.76.93-1.76,1.95v4.19h-1.92v-7.68Z" /> <path d="M64.12,115.4h-.05c-.54.86-1.44,1.25-2.46,1.25-1.42,0-2.8-.78-2.8-2.31,0-2.5,2.91-2.67,4.83-2.67h.48v-.21c0-.94-.74-1.44-1.76-1.44-.8,0-1.54.32-2.05.8l-1.01-1.01c.85-.86,2.05-1.23,3.27-1.23,3.28,0,3.28,2.37,3.28,3.46v4.42h-1.73v-1.06ZM64.01,113.02h-.4c-1.06,0-2.88.08-2.88,1.18,0,.7.72,1.01,1.34,1.01,1.31,0,1.94-.69,1.94-1.76v-.43Z" /> <path d="M68.21,108.78h1.82v1.2h.03c.34-.72,1.07-1.39,2.35-1.39,1.18,0,2,.46,2.4,1.42.56-.98,1.38-1.42,2.53-1.42,2.05,0,2.77,1.46,2.77,3.3v4.58h-1.92v-4.35c0-.96-.29-1.79-1.42-1.79-1.2,0-1.65.99-1.65,1.98v4.16h-1.92v-4.58c0-.94-.38-1.57-1.31-1.57-1.26,0-1.76.93-1.76,1.95v4.19h-1.92v-7.68Z" /> <path d="M86.52,110.9c-.37-.51-.85-.78-1.5-.78-.51,0-1.12.24-1.12.82,0,1.38,4.15.26,4.15,3.25,0,1.82-1.74,2.46-3.31,2.46-1.18,0-2.21-.3-2.99-1.18l1.28-1.2c.5.54,1.01.95,1.82.95.56,0,1.28-.27,1.28-.88,0-1.58-4.15-.34-4.15-3.27,0-1.71,1.54-2.48,3.09-2.48,1.02,0,2.11.32,2.74,1.17l-1.28,1.15Z" /> <path d="M88.97,110.41v-1.63h1.58v-2.22h1.92v2.22h2.11v1.63h-2.11v3.36c0,.77.22,1.25,1.07,1.25.34,0,.8-.06,1.04-.24v1.62c-.4.19-1.07.26-1.52.26-2.03,0-2.51-.91-2.51-2.72v-3.52h-1.58Z" /> <path d="M97.74,113.29c.13,1.14.99,1.82,2.06,1.82.96,0,1.58-.45,2.06-1.04l1.38,1.04c-.9,1.1-2.03,1.54-3.25,1.54-2.32,0-4.18-1.62-4.18-4.03s1.86-4.03,4.18-4.03c2.14,0,3.6,1.5,3.6,4.18v.53h-5.86ZM101.68,111.85c-.02-1.12-.75-1.83-1.95-1.83-1.14,0-1.84.72-1.98,1.83h3.94Z" /> <path d="M105.53,108.78h1.92v1.22h.03c.42-.88,1.26-1.41,2.27-1.41.24,0,.46.05.69.11v1.86c-.32-.08-.62-.14-.93-.14-1.81,0-2.06,1.52-2.06,1.94v4.11h-1.92v-7.68Z" /> <path d="M117.62,115.31h-.03c-.56.93-1.57,1.34-2.64,1.34-2.37,0-3.79-1.76-3.79-4.03s1.52-4.03,3.71-4.03c1.44,0,2.21.67,2.61,1.17h.05v-5.39h1.92v12.1h-1.82v-1.15ZM115.33,114.92c1.41,0,2.26-1.1,2.26-2.3s-.85-2.3-2.26-2.3-2.26,1.1-2.26,2.3.85,2.3,2.26,2.3Z" /> <path d="M126.55,115.4h-.05c-.54.86-1.44,1.25-2.46,1.25-1.42,0-2.8-.78-2.8-2.31,0-2.5,2.91-2.67,4.83-2.67h.48v-.21c0-.94-.74-1.44-1.76-1.44-.8,0-1.54.32-2.05.8l-1.01-1.01c.85-.86,2.05-1.23,3.27-1.23,3.28,0,3.28,2.37,3.28,3.46v4.42h-1.73v-1.06ZM126.43,113.02h-.4c-1.06,0-2.88.08-2.88,1.18,0,.7.72,1.01,1.34,1.01,1.31,0,1.94-.69,1.94-1.76v-.43Z" /> <path d="M130.47,108.78h1.82v1.2h.03c.34-.72,1.07-1.39,2.35-1.39,1.18,0,2,.46,2.4,1.42.56-.98,1.38-1.42,2.53-1.42,2.05,0,2.77,1.46,2.77,3.3v4.58h-1.92v-4.35c0-.96-.29-1.79-1.42-1.79-1.2,0-1.65.99-1.65,1.98v4.16h-1.92v-4.58c0-.94-.38-1.57-1.31-1.57-1.26,0-1.76.93-1.76,1.95v4.19h-1.92v-7.68Z" /> <path d="M27.74,53.52h13.85v7.2h.18c2.95-5.45,6.83-8.31,12.92-8.31,1.57,0,3.32.09,4.62.46v12.65c-1.94-.56-3.88-.93-5.91-.93-10.52,0-11.81,6.1-11.81,15.06v18.75h-13.85v-44.89Z" /> <path d="M135.44,68.02c-1.38-1.94-3.97-3.42-6.83-3.42-6.92,0-11.08,4.62-11.08,11.36s4.15,11.36,11.08,11.36c3.05,0,5.26-1.57,6.83-3.42l9.14,9.61c-4.34,4.43-10.71,6-15.97,6-13.85,0-24.92-9.24-24.92-23.56s11.07-23.55,24.92-23.55c5.26,0,11.63,1.57,15.97,6l-9.14,9.61Z" /></g><image width="116" height="114" transform="translate(50.48 48.05) scale(.48)" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHQAAABxCAMAAAAziXemAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAMBQTFRF966R+sexz83R/Pz98JVuVCwjra62smpNynVW0I1ttLnGr4dyjU437tLHBQIJjomSbmxz1Njg5uXrzrit+bqiNCcqU0pMckExjnRurZOIkZancFFImGZRvcPUjVhE9aN+7ZqGmqe3z66Y6+vxcIiZc3eDzYRfLxMTsXle2JqE8t/R2ePsu6OV8err5oVjpl1CXGd2VlZdFRIaNzU7x8DDg36G4N3iJB4lfWNc8vH2QERN3p51ZF5jo6GlTTw6AAAAaDaDGAAAAEB0Uk5T////////////////////////////////////////////////////////////////////////////////////AMJ7sUQAABXwSURBVHja1FuJeqJIuEUCsioqsgkiakQ0BmVRXMn7v9U9f6Hp9HTSPT0939x7y47pGJPDv59TRbi3/4XF/f8H9YKj9h+DbnzHcQJt9l+CBo7oJ5qiXLT/DtR3RNERwyTRkuRfAX16e+Oz7K3/k7doQHScEP69JMnmXwDtWVWXrf3py/ccHbZix0mSpP5zUDvv3ld+Lp++8m6QxHEcxBIcnDh/DHp9xwSqdTt8nrlwqzDBulwuk1jb/BnooP0OyJ6q6/7T0IbJZcINh8PWcMgp8Z9aWr8bucxz+nQ2Xr+7qgbTUYDZGrZa+Lj8olZ/CbonPIAtnW3oLOmL5ZV/fJNX2+32jZauRw/Q1lBR/sxSvgmoWG9TIU31JfvKvifxTVVLgm3fRnISxfGlxTBbfwh6u7JgSoJAWSKkW8JcWieWw7d2yfN8yatluy2vJrGrca0WdxGGivxHoEZBKFU6mXATjov1mCJcnZl/jZHKDw79PgGrUcRxq9WkNVz1uNYl+iPQRU3utVIgDrnAT1IJDq5svm0e3vY3vj9g63AYmBekLjfBR8S1JjP+D0DnNWtFohwkK24i+4GQ6gCtzNLsv/Xa/cPrgB5YswigVDOUS5zJ8/8ctNc0IytIHEngUgCnMyqb/WbWPxij/mD+On9lS4kmQ06AO1guHfifov4cdH9vuql+TIQJcolLLcqswrdvp0G7PwDm/ISPubLihhPgEmrncDj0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" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHQAAABxCAMAAAAziXemAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAMBQTFRF966R+sexz83R/Pz98JVuVCwjra62smpNynVW0I1ttLnGr4dyjU437tLHBQIJjomSbmxz1Njg5uXrzrit+bqiNCcqU0pMckExjnRurZOIkZancFFImGZRvcPUjVhE9aN+7ZqGmqe3z66Y6+vxcIiZc3eDzYRfLxMTsXle2JqE8t/R2ePsu6OV8err5oVjpl1CXGd2VlZdFRIaNzU7x8DDg36G4N3iJB4lfWNc8vH2QERN3p51ZF5jo6GlTTw6AAAAaDaDGAAAAEB0Uk5T////////////////////////////////////////////////////////////////////////////////////AMJ7sUQAABXwSURBVHja1FuJeqJIuEUCsioqsgkiakQ0BmVRXMn7v9U9f6Hp9HTSPT0939x7y47pGJPDv59TRbi3/4XF/f8H9YKj9h+DbnzHcQJt9l+CBo7oJ5qiXLT/DtR3RNERwyTRkuRfAX16e+Oz7K3/k7doQHScEP69JMnmXwDtWVWXrf3py/ccHbZix0mSpP5zUDvv3ld+Lp++8m6QxHEcxBIcnDh/DHp9xwSqdTt8nrlwqzDBulwuk1jb/BnooP0OyJ6q6/7T0IbJZcINh8PWcMgp8Z9aWr8bucxz+nQ2Xr+7qgbTUYDZGrZa+Lj8olZ/CbonPIAtnW3oLOmL5ZV/fJNX2+32jZauRw/Q1lBR/sxSvgmoWG9TIU31JfvKvifxTVVLgm3fRnISxfGlxTBbfwh6u7JgSoJAWSKkW8JcWieWw7d2yfN8yatluy2vJrGrca0WdxGGivxHoEZBKFU6mXATjov1mCJcnZl/jZHKDw79PgGrUcRxq9WkNVz1uNYl+iPQRU3utVIgDrnAT1IJDq5svm0e3vY3vj9g63AYmBekLjfBR8S1JjP+D0DnNWtFohwkK24i+4GQ6gCtzNLsv/Xa/cPrgB5YswigVDOUS5zJ8/8ctNc0IytIHEngUgCnMyqb/WbWPxij/mD+On9lS4kmQ06AO1guHfifov4cdH9vuql+TIQJcolLLcqswrdvp0G7PwDm/ISPubLihhPgEmrncDj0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"/><g fill="#FFFFFF" text-anchor="middle" font-family="Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Arial, sans-serif" font-weight="700"><text x="255.12" y="63" font-size="24" letter-spacing="0.3">MBO</text><text x="255.12" y="93" font-size="23.5">College</text><text x="255.12" y="123" font-size="22.5" letter-spacing="-0.2">Westpoort</text></g></svg>
         <div class="min-w-0">
-          <div class="text-sm sm:text-base font-bold text-westpoort-dark tracking-tight leading-tight">MBO College Westpoort</div>
-          <div class="text-xs text-westpoort-muted leading-tight">ROC van Amsterdam &bull; Grond-, water- en wegenbouw</div>
+          <div class="text-sm sm:text-base font-bold tracking-[-0.01em] text-[#1B1918] leading-tight">MBO College Westpoort</div>
+          <div class="text-xs text-[#57534E] leading-tight">ROC van Amsterdam &bull; Grond-, water- en wegenbouw</div>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-westpoort-muted embed-hide">
-        <span class="px-2.5 py-1 rounded-full bg-[#F4F5F7] border border-[#E2E5EA] text-westpoort-dark">KD Crebo 23303 (2022)</span>
-        <span class="px-2.5 py-1 rounded-full bg-westpoort-redSoft text-westpoort-red font-semibold">Gevorderd &bull; MBO niv. 2/3</span>
+      <div class="flex items-center gap-2 text-xs font-medium text-[#57534E] embed-hide">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#F4F5F7] border border-[#DDE1E8] text-[#1B1918] font-medium">KD Crebo 23303 &bull; Gewijzigd 2022</span>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 w-full max-w-[1360px] mx-auto px-3 sm:px-6 py-3 sm:py-5 embed-compact">
+  <main class="flex-1 w-full max-w-[1260px] mx-auto px-3 sm:px-5 py-3 sm:py-4 embed-compact">
     <div id="app-mount"></div>
   </main>
 
   <footer data-testid="site-footer" class="embed-hide no-print bg-white border-t border-[#E2E5EA] mt-auto">
-    <div class="max-w-[1360px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-westpoort-muted">
+    <div class="max-w-[1260px] mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534E]">
       <span>MBO College Westpoort (ROC van Amsterdam) &mdash; KD Grond-, water- en wegenbouw (Crebonr. 23303, Gewijzigd 2022)</span>
       <span>P5 Vakman gww (25756) &bull; P6 Allround vakman gww (25750)</span>
     </div>
@@ -332,6 +455,20 @@
         { term: 'Aanstoppen (NEN-EN 1610)', desc: 'Zorgvuldig verdichten van steenvrij zand onder de onderkwadranten van de rioolbuis zodat de buis rond blijft en niet ovaal vervormt of zakt.' }
       ];
 
+      var DEFAULT_UI_ICONS = {
+        book: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-4 h-4 shrink-0"><path d="M3.5 4.5h5a2.5 2.5 0 0 1 2.5 2.5v9.5a2 2 0 0 0-2-2h-5.5z"/><path d="M16.5 4.5h-5A2.5 2.5 0 0 0 9 7v9.5a2 2 0 0 1 2-2h5.5z"/></svg>',
+        soundOn: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-4 h-4 shrink-0"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+        soundOff: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-4 h-4 shrink-0"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+        reset: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-4 h-4 shrink-0"><path d="M4.5 10a5.5 5.5 0 1 1 1.6 3.9"/><polyline points="4.5 15.2 4.5 11 8.7 11"/></svg>',
+        rotate: '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-3.5 h-3.5 shrink-0"><path d="M15.5 10a5.5 5.5 0 1 1-1.6-3.9"/><polyline points="15.5 4.8 15.5 9 11.3 9"/></svg>',
+        info: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-[18px] h-[18px] shrink-0"><circle cx="10" cy="10" r="8"/><line x1="10" y1="9" x2="10" y2="14"/><circle cx="10" cy="6.2" r="0.8" fill="currentColor" stroke="none"/></svg>',
+        success: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-[18px] h-[18px] shrink-0"><circle cx="10" cy="10" r="8"/><polyline points="6.5 10.3 9 12.8 13.8 7.5"/></svg>',
+        error: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-[18px] h-[18px] shrink-0"><circle cx="10" cy="10" r="8"/><line x1="12.8" y1="7.2" x2="7.2" y2="12.8"/><line x1="7.2" y1="7.2" x2="12.8" y2="12.8"/></svg>',
+        warning: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="w-[18px] h-[18px] shrink-0"><path d="M10 2.5 18 16.5H2Z"/><line x1="10" y1="8" x2="10" y2="12"/><circle cx="10" cy="14.4" r="0.8" fill="currentColor" stroke="none"/></svg>',
+        pipeRwaSwatch: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" class="w-[22px] h-[22px] shrink-0"><circle cx="12" cy="12" r="10" fill="#7E8285" stroke="#475569" stroke-width="2"/><path d="M6.5 8.5 A7.5 7.5 0 0 1 15 5.5" fill="none" stroke="#CBD5E1" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="6" fill="#334155"/></svg>',
+        pipeDwaSwatch: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" class="w-[22px] h-[22px] shrink-0"><circle cx="12" cy="12" r="10" fill="#A65233" stroke="#7C361D" stroke-width="2"/><path d="M6.5 8.5 A7.5 7.5 0 0 1 15 5.5" fill="none" stroke="#E8A283" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="6" fill="#4A2112"/></svg>'
+      };
+
       function playSound(core, type) {
         try {
           if (!core || !core.SoundFX) return;
@@ -386,37 +523,136 @@
       }
 
       function buildWorkplaceSvgMarkup() {
+        var workerShapes =
+          // S3 safety boots with steel-toe highlight
+          '<rect x="3" y="54" width="7.5" height="6" rx="2" fill="#1B1918"/>' +
+          '<rect x="11.5" y="54" width="7.5" height="6" rx="2" fill="#1B1918"/>' +
+          '<line x1="4.5" y1="55.5" x2="8.5" y2="55.5" stroke="#64748B" stroke-width="0.9"/>' +
+          '<line x1="13" y1="55.5" x2="17" y2="55.5" stroke="#64748B" stroke-width="0.9"/>' +
+          // Dark slate work trousers
+          '<rect x="4" y="38" width="6.2" height="17" rx="1.6" fill="#334155"/>' +
+          '<rect x="11.8" y="38" width="6.2" height="17" rx="1.6" fill="#334155"/>' +
+          // Sculpted sleeves/forearms
+          '<rect x="0.8" y="21" width="3.6" height="15" rx="1.8" fill="#1E293B"/>' +
+          '<rect x="17.6" y="21" width="3.6" height="15" rx="1.8" fill="#1E293B"/>' +
+          '<circle cx="2.6" cy="36.5" r="1.7" fill="#F2C29B"/>' +
+          '<circle cx="19.4" cy="36.5" r="1.7" fill="#F2C29B"/>' +
+          // EN ISO 20471 fluorescent orange-red (#FF4F00) kl. 2/3 safety vest + dual reflective bands
+          '<path d="M4,20 Q4,17.5 7,17.5 L15,17.5 Q18,17.5 18,20 L18.5,38.5 L3.5,38.5 Z" fill="#FF4F00" stroke="#C2410C" stroke-width="1.1"/>' +
+          '<rect x="3.7" y="24.5" width="14.6" height="2.6" fill="#F8FAFC"/>' +
+          '<rect x="3.6" y="31.5" width="14.8" height="2.6" fill="#F8FAFC"/>' +
+          '<line x1="11" y1="18" x2="11" y2="38.5" stroke="#C2410C" stroke-width="0.9" opacity="0.65"/>' +
+          // Neck, head & yellow safety helmet with crown ridge & visor brim
+          '<rect x="9.3" y="14.5" width="3.4" height="3.5" fill="#E6B289"/>' +
+          '<circle cx="11" cy="11" r="4.8" fill="#F2C29B"/>' +
+          '<path d="M5.2,9.8 Q11,1.6 16.8,9.8 Z" fill="#FACC15" stroke="#A16207" stroke-width="1.1"/>' +
+          '<line x1="11" y1="3.4" x2="11" y2="9.2" stroke="#FEF08A" stroke-width="1.3"/>' +
+          '<rect x="4.2" y="8.8" width="13.6" height="2.2" rx="1.1" fill="#EAB308" stroke="#A16207" stroke-width="0.7"/>';
+
         return (
           '<svg data-testid="exercise-svg" viewBox="0 0 960 540" class="w-full h-auto block select-none rounded-lg" role="img" aria-label="Dwarsdoorsnede 1,80 m diepe rioolsleuf in zandgrond met hoog grondwater, sleufbekisting, vluchtladder, open bemaling, straatkolk, RWA/DWA leidingen en detailpaneel">' +
             '<defs>' +
               '<clipPath id="ex4-clip-xsec"><rect x="12" y="46" width="536" height="436" rx="10"/></clipPath>' +
               '<linearGradient id="ex4-sky-grad" x1="0" y1="0" x2="0" y2="1">' +
-                '<stop offset="0%" stop-color="#E7F1FC"/>' +
+                '<stop offset="0%" stop-color="#D6E9FB"/>' +
+                '<stop offset="58%" stop-color="#ECF5FD"/>' +
                 '<stop offset="100%" stop-color="#F8FAFC"/>' +
               '</linearGradient>' +
+              '<linearGradient id="ex4-topsoil-grad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#6B533B"/>' +
+                '<stop offset="100%" stop-color="#866B4E"/>' +
+              '</linearGradient>' +
               '<linearGradient id="ex4-sand-grad" x1="0" y1="0" x2="0" y2="1">' +
-                '<stop offset="0%" stop-color="#E5CE9E"/>' +
-                '<stop offset="65%" stop-color="#D2B47D"/>' +
-                '<stop offset="100%" stop-color="#B9965E"/>' +
+                '<stop offset="0%" stop-color="#EAD5A6"/>' +
+                '<stop offset="55%" stop-color="#D9BC84"/>' +
+                '<stop offset="100%" stop-color="#C2A066"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex4-wet-sand-grad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#0369A1" stop-opacity="0.24"/>' +
+                '<stop offset="100%" stop-color="#0C4A6E" stop-opacity="0.38"/>' +
               '</linearGradient>' +
               '<linearGradient id="ex4-water-grad" x1="0" y1="0" x2="0" y2="1">' +
-                '<stop offset="0%" stop-color="#38BDF8" stop-opacity="0.46"/>' +
-                '<stop offset="100%" stop-color="#0284C7" stop-opacity="0.58"/>' +
+                '<stop offset="0%" stop-color="#38BDF8" stop-opacity="0.50"/>' +
+                '<stop offset="55%" stop-color="#0EA5E9" stop-opacity="0.58"/>' +
+                '<stop offset="100%" stop-color="#0284C7" stop-opacity="0.68"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex4-spoil-grad" x1="0" y1="0" x2="1" y2="1">' +
+                '<stop offset="0%" stop-color="#E0C38B"/>' +
+                '<stop offset="52%" stop-color="#C49B60"/>' +
+                '<stop offset="100%" stop-color="#9A723E"/>' +
               '</linearGradient>' +
               '<linearGradient id="ex4-steel-grad" x1="0" y1="0" x2="1" y2="0">' +
-                '<stop offset="0%" stop-color="#475569"/>' +
-                '<stop offset="50%" stop-color="#64748B"/>' +
-                '<stop offset="100%" stop-color="#334155"/>' +
+                '<stop offset="0%" stop-color="#334155"/>' +
+                '<stop offset="28%" stop-color="#64748B"/>' +
+                '<stop offset="52%" stop-color="#94A3B8"/>' +
+                '<stop offset="78%" stop-color="#475569"/>' +
+                '<stop offset="100%" stop-color="#1E293B"/>' +
               '</linearGradient>' +
-              '<pattern id="ex4-sand-pat" width="20" height="18" patternUnits="userSpaceOnUse">' +
-                '<circle cx="4" cy="5" r="1" fill="#9A7948" opacity="0.4"/>' +
-                '<circle cx="14" cy="12" r="1.1" fill="#8C6B3C" opacity="0.35"/>' +
-                '<circle cx="18" cy="4" r="0.9" fill="#B08D59" opacity="0.45"/>' +
-                '<circle cx="8" cy="15" r="0.9" fill="#7D5E32" opacity="0.32"/>' +
+              '<linearGradient id="ex4-chrome-grad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#94A3B8"/>' +
+                '<stop offset="32%" stop-color="#F8FAFC"/>' +
+                '<stop offset="68%" stop-color="#CBD5E1"/>' +
+                '<stop offset="100%" stop-color="#64748B"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex4-pump-grad" x1="0" y1="0" x2="1" y2="0">' +
+                '<stop offset="0%" stop-color="#FDE047"/>' +
+                '<stop offset="50%" stop-color="#EAB308"/>' +
+                '<stop offset="100%" stop-color="#A16207"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex4-oil-grad" x1="0" y1="0" x2="1" y2="0">' +
+                '<stop offset="0%" stop-color="#D97706"/>' +
+                '<stop offset="28%" stop-color="#EC4899"/>' +
+                '<stop offset="54%" stop-color="#6366F1"/>' +
+                '<stop offset="78%" stop-color="#06B6D4"/>' +
+                '<stop offset="100%" stop-color="#F59E0B"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex4-rwa-cyl" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#525860"/>' +
+                '<stop offset="22%" stop-color="#A6AEB6"/>' +
+                '<stop offset="42%" stop-color="#7E8285"/>' +
+                '<stop offset="78%" stop-color="#5A5F66"/>' +
+                '<stop offset="100%" stop-color="#3B4046"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="ex4-dwa-cyl" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#7A3820"/>' +
+                '<stop offset="22%" stop-color="#CF7B59"/>' +
+                '<stop offset="42%" stop-color="#A65233"/>' +
+                '<stop offset="78%" stop-color="#803B22"/>' +
+                '<stop offset="100%" stop-color="#542414"/>' +
+              '</linearGradient>' +
+              '<radialGradient id="ex4-rwa-rad" cx="38%" cy="32%" r="68%">' +
+                '<stop offset="0%" stop-color="#B8C0C8"/>' +
+                '<stop offset="52%" stop-color="#7E8285"/>' +
+                '<stop offset="100%" stop-color="#475569"/>' +
+              '</radialGradient>' +
+              '<radialGradient id="ex4-dwa-rad" cx="38%" cy="32%" r="68%">' +
+                '<stop offset="0%" stop-color="#DA8A67"/>' +
+                '<stop offset="52%" stop-color="#A65233"/>' +
+                '<stop offset="100%" stop-color="#6A2C16"/>' +
+              '</radialGradient>' +
+              '<linearGradient id="ex4-concrete-grad" x1="0" y1="0" x2="1" y2="0">' +
+                '<stop offset="0%" stop-color="#CBD5E1"/>' +
+                '<stop offset="52%" stop-color="#94A3B8"/>' +
+                '<stop offset="100%" stop-color="#64748B"/>' +
+              '</linearGradient>' +
+              '<pattern id="ex4-sand-pat-v2" width="32" height="28" patternUnits="userSpaceOnUse">' +
+                '<circle cx="5" cy="6" r="1.1" fill="#9A7948" opacity="0.45"/>' +
+                '<circle cx="16" cy="11" r="1.3" fill="#7D5E32" opacity="0.38"/>' +
+                '<circle cx="26" cy="5" r="0.9" fill="#B89660" opacity="0.48"/>' +
+                '<circle cx="11" cy="21" r="1.0" fill="#7D5E32" opacity="0.34"/>' +
+                '<ellipse cx="24" cy="22" rx="1.8" ry="1.0" fill="#9A7948" opacity="0.40"/>' +
+                '<circle cx="19" cy="18" r="0.9" fill="#F5E6C4" opacity="0.52"/>' +
+                '<circle cx="4" cy="25" r="0.8" fill="#B89660" opacity="0.42"/>' +
               '</pattern>' +
               '<pattern id="ex4-ontlast-pat" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
                 '<rect width="10" height="10" fill="#DCFCE7"/>' +
-                '<line x1="0" y1="0" x2="0" y2="10" stroke="#16A34A" stroke-width="2.2" opacity="0.45"/>' +
+                '<line x1="0" y1="0" x2="0" y2="10" stroke="#16A34A" stroke-width="2.2" opacity="0.48"/>' +
+              '</pattern>' +
+              '<pattern id="ex4-backfill-pat" width="24" height="16" patternUnits="userSpaceOnUse">' +
+                '<path d="M0,7 Q6,5 12,7 T24,7" fill="none" stroke="#9A7836" stroke-width="0.9" opacity="0.32"/>' +
+                '<circle cx="6" cy="12" r="0.9" fill="#8C6B3C" opacity="0.35"/>' +
+                '<circle cx="18" cy="4" r="1.0" fill="#F5E6C4" opacity="0.45"/>' +
+                '<circle cx="21" cy="13" r="0.8" fill="#7D5E32" opacity="0.30"/>' +
               '</pattern>' +
             '</defs>' +
 
@@ -427,30 +663,51 @@
             '<rect x="0" y="0" width="960" height="40" fill="#1B1918"/>' +
             '<rect x="0" y="0" width="5" height="40" fill="#ED1A3B"/>' +
             '<text id="ex4-hdr-l" x="20" y="26" fill="#FFFFFF" font-size="14" font-weight="700">Nieuw gescheiden rioolstelsel &mdash; Sleuf 1,80 m (zandgrond)</text>' +
-            '<rect id="ex4-hdr-pill" x="694" y="8" width="252" height="24" rx="12" fill="#ED1A3B"/>' +
+            '<rect id="ex4-hdr-pill" x="694" y="8" width="252" height="24" rx="12" fill="#C9122F"/>' +
             '<text id="ex4-hdr-r" x="820" y="25" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Fase 1/4: Sleufveiligheid</text>' +
 
             // REGION 2: LEFT WORKPLACE CROSS-SECTION (12..548, 46..482)
             '<g clip-path="url(#ex4-clip-xsec)">' +
-              // Sky
+              // Soft Dutch daylight sky + clouds + subtle distant neighborhood roofline & streetlamp (0 text)
               '<rect x="12" y="46" width="536" height="142" fill="url(#ex4-sky-grad)"/>' +
+              '<ellipse cx="148" cy="76" rx="46" ry="11" fill="#FFFFFF" opacity="0.55"/>' +
+              '<ellipse cx="372" cy="70" rx="54" ry="12" fill="#FFFFFF" opacity="0.50"/>' +
+              '<path d="M14,186 L14,142 L34,126 L54,142 L54,186 L62,186 L62,138 L86,128 L110,138 L110,186 Z" fill="#CBD5E1" opacity="0.36"/>' +
+              '<path d="M488,164 L488,128 L512,114 L536,128 L536,164 L548,164 Z" fill="#CBD5E1" opacity="0.34"/>' +
+              '<g stroke="#94A3B8" stroke-width="1.4" opacity="0.55" pointer-events="none">' +
+                '<line x1="538" y1="84" x2="538" y2="164"/>' +
+                '<path d="M538,86 Q536,82 529,82" fill="none"/>' +
+                '<ellipse cx="527" cy="83" rx="3.2" ry="1.4" fill="#E2E8F0" stroke="none"/>' +
+              '</g>' +
 
-              // Ground Sand Mass
+              // Stratified Soil: Topsoil (teelaarde) + Dry Sandy Soil + Saturated Wet Sand below GWS
               '<rect x="12" y="186" width="536" height="296" fill="url(#ex4-sand-grad)"/>' +
-              '<rect x="12" y="186" width="536" height="296" fill="url(#ex4-sand-pat)"/>' +
+              '<rect x="12" y="186" width="536" height="296" fill="url(#ex4-sand-pat-v2)"/>' +
+              '<rect x="12" y="186" width="238" height="15" fill="url(#ex4-topsoil-grad)"/>' +
+              '<rect x="12" y="185" width="116" height="2.6" fill="#65A30D"/>' +
+              '<line x1="12" y1="201" x2="250" y2="201" stroke="#5C442E" stroke-width="1" stroke-dasharray="5,3" opacity="0.55"/>' +
 
               // Saturated Groundwater Layer in Soil (y shifts from 332 to 438 when drained)
-              '<rect id="ex4-soil-water" x="12" y="332" width="536" height="150" fill="#0EA5E9" fill-opacity="0.22"/>' +
+              '<rect id="ex4-soil-water" x="12" y="332" width="536" height="150" fill="url(#ex4-wet-sand-grad)"/>' +
               '<line id="ex4-gws-line-l" x1="12" y1="332" x2="250" y2="332" stroke="#0284C7" stroke-width="2" stroke-dasharray="6,4"/>' +
               '<line id="ex4-gws-line-r" x1="390" y1="332" x2="548" y2="332" stroke="#0284C7" stroke-width="2" stroke-dasharray="6,4"/>' +
 
               // Open 1,80 m Trench Cutout (x: 250..390, y: 186..414)
               '<rect x="250" y="186" width="140" height="228" fill="#F1F5F9"/>' +
-              // Subtle trench interior side shading (loose sand walls)
-              '<rect x="250" y="186" width="8" height="228" fill="#C4A06A" opacity="0.45"/>' +
-              '<rect x="382" y="186" width="8" height="228" fill="#C4A06A" opacity="0.45"/>' +
-              // Trench floor stone-free sand bed
-              '<rect x="250" y="406" width="140" height="8" fill="#DFC388"/>' +
+              // Subtle vertical wall depth shading
+              '<rect x="250" y="186" width="9" height="228" fill="#B5915B" opacity="0.34"/>' +
+              '<rect x="381" y="186" width="9" height="228" fill="#B5915B" opacity="0.34"/>' +
+              // Crumbling loose-sand unshored wall contours (hidden once shored or filled)
+              '<g id="ex4-loose-walls" pointer-events="none">' +
+                '<path d="M250,192 Q255,212 251,234 T254,284 T251,340 T253,404" fill="none" stroke="#9A723E" stroke-width="1.4" opacity="0.65"/>' +
+                '<path d="M390,192 Q385,216 389,242 T386,296 T389,352 T387,404" fill="none" stroke="#9A723E" stroke-width="1.4" opacity="0.65"/>' +
+                '<circle cx="254" cy="248" r="1.8" fill="#B68B4C" opacity="0.65"/><circle cx="253" cy="296" r="1.4" fill="#9A723E" opacity="0.6"/>' +
+                '<circle cx="386" cy="264" r="1.7" fill="#B68B4C" opacity="0.65"/><circle cx="387" cy="316" r="1.5" fill="#9A723E" opacity="0.6"/>' +
+              '</g>' +
+              // Trench floor granular stone-free sand bed (steenvrij zandbed)
+              '<rect x="250" y="406" width="140" height="8" fill="#EAD5A2"/>' +
+              '<rect x="250" y="406" width="140" height="8" fill="url(#ex4-sand-pat-v2)" opacity="0.8"/>' +
+              '<line x1="250" y1="406" x2="390" y2="406" stroke="#C5A362" stroke-width="1"/>' +
 
               // Arbo -1,00 m reference line across trench (y = 313)
               '<line x1="250" y1="313" x2="390" y2="313" stroke="#D97706" stroke-width="1.4" stroke-dasharray="4,3"/>' +
@@ -461,145 +718,247 @@
                 '<path d="M250,332 Q268,328 286,332 T322,332 T358,332 T390,332" fill="none" stroke="#0284C7" stroke-width="2"/>' +
               '</g>' +
 
-              // Spoil Heap — UNSAFE on trench rim (x: 132..244)
+              // DEFECT (c) FIXED: Spoil Heap — UNSAFE on trench rim (no stray red square; layered sand shading, ground-pressure arrows & crimson shear cracks!)
               '<g id="ex4-spoil-bad">' +
-                '<path d="M130,186 Q186,112 246,186 Z" fill="#C59D64" stroke="#926A38" stroke-width="1.8"/>' +
-                '<path d="M154,174 Q186,136 218,174" fill="none" stroke="#A67C46" stroke-width="1.5" stroke-dasharray="4,4"/>' +
-                '<rect x="242" y="180" width="10" height="10" fill="#ED1A3B" opacity="0.85"/>' +
+                '<path d="M130,186 Q165,118 190,116 Q218,118 248,186 Z" fill="url(#ex4-spoil-grad)" stroke="#8B6332" stroke-width="1.6"/>' +
+                '<path d="M130,186 Q165,118 190,116 Q218,118 248,186 Z" fill="url(#ex4-sand-pat-v2)" opacity="0.7"/>' +
+                '<path d="M150,164 Q176,125 204,132" fill="none" stroke="#F5E6C4" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>' +
+                // 2 downward crimson ground-pressure arrows pushing into trench lip
+                '<line x1="218" y1="154" x2="218" y2="177" stroke="#C9122F" stroke-width="2.2" stroke-linecap="round"/>' +
+                '<polygon points="214,175 222,175 218,183" fill="#C9122F"/>' +
+                '<line x1="236" y1="164" x2="236" y2="179" stroke="#C9122F" stroke-width="2.2" stroke-linecap="round"/>' +
+                '<polygon points="232,177 240,177 236,185" fill="#C9122F"/>' +
+                // Crimson shear-tension crack fissures zig-zagging down unshored left wall + slumping clods
+                '<polyline points="244,186 248,200 244,214 250,232" fill="none" stroke="#ED1A3B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<polyline points="247,208 241,222" fill="none" stroke="#991B1B" stroke-width="1.6" stroke-linecap="round"/>' +
+                '<circle cx="252" cy="202" r="2.1" fill="#A67C46"/><circle cx="254" cy="216" r="1.8" fill="#8B6332"/>' +
+                '<circle cx="252" cy="227" r="2.2" fill="#A67C46"/><circle cx="255" cy="236" r="1.6" fill="#8B6332"/>' +
               '</g>' +
 
-              // Spoil Heap — SAFE moved left + Green Ontlaststrook >= 0,50 m
+              // Spoil Heap — SAFE moved left + Green-Hatched Ontlaststrook >= 0,50 m + Survey Pegs
               '<g id="ex4-spoil-ok" style="display:none">' +
-                '<path d="M18,186 Q72,118 126,186 Z" fill="#C59D64" stroke="#926A38" stroke-width="1.8"/>' +
-                '<rect x="132" y="179" width="114" height="9" fill="url(#ex4-ontlast-pat)" stroke="#16A34A" stroke-width="1.4"/>' +
+                '<path d="M18,186 Q50,122 73,120 Q98,122 126,186 Z" fill="url(#ex4-spoil-grad)" stroke="#8B6332" stroke-width="1.6"/>' +
+                '<path d="M18,186 Q50,122 73,120 Q98,122 126,186 Z" fill="url(#ex4-sand-pat-v2)" opacity="0.7"/>' +
+                '<path d="M36,166 Q58,130 86,136" fill="none" stroke="#F5E6C4" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>' +
+                '<rect x="130" y="177" width="116" height="11" fill="url(#ex4-ontlast-pat)" stroke="#15803D" stroke-width="1.4"/>' +
+                // 2 wooden survey pegs marking >= 0,50 m setback zone
+                '<rect x="131.5" y="167" width="3" height="19" fill="#92400E"/>' +
+                '<rect x="131.5" y="167" width="3" height="4" fill="#ED1A3B"/>' +
+                '<rect x="131.5" y="171" width="3" height="3" fill="#FFFFFF"/>' +
+                '<rect x="240.5" y="167" width="3" height="19" fill="#92400E"/>' +
+                '<rect x="240.5" y="167" width="3" height="4" fill="#ED1A3B"/>' +
+                '<rect x="240.5" y="171" width="3" height="3" fill="#FFFFFF"/>' +
               '</g>' +
 
-              // Backfill Stage Layers (inside trench x: 254..386)
+              // Backfill Stage Layers (inside trench x: 254..386; rendered behind cutaway pipes so pipes remain legible)
               '<g id="ex4-bf-stage-1" style="display:none">' +
                 '<rect x="254" y="356" width="132" height="58" fill="#ECD7A1" stroke="#C5A362" stroke-width="1"/>' +
+                '<rect x="254" y="356" width="132" height="58" fill="url(#ex4-sand-pat-v2)" opacity="0.75"/>' +
               '</g>' +
               '<g id="ex4-bf-stage-2" style="display:none">' +
                 '<rect x="254" y="304" width="132" height="52" fill="#DFC37F" stroke="#B6934D" stroke-width="1"/>' +
+                '<rect x="254" y="304" width="132" height="52" fill="url(#ex4-backfill-pat)"/>' +
                 '<line x1="266" y1="330" x2="374" y2="330" stroke="#9A7836" stroke-width="1.2" stroke-dasharray="6,5"/>' +
               '</g>' +
               '<g id="ex4-bf-stage-3" style="display:none">' +
                 '<rect x="250" y="266" width="140" height="38" fill="#D8BA77" stroke="#A78442" stroke-width="1"/>' +
+                '<rect x="250" y="266" width="140" height="38" fill="url(#ex4-backfill-pat)"/>' +
                 '<rect x="250" y="226" width="140" height="40" fill="#DFC384" stroke="#A78442" stroke-width="1"/>' +
+                '<rect x="250" y="226" width="140" height="40" fill="url(#ex4-backfill-pat)"/>' +
                 '<rect x="250" y="186" width="140" height="40" fill="#E6CD95" stroke="#A78442" stroke-width="1"/>' +
+                '<rect x="250" y="186" width="140" height="40" fill="url(#ex4-backfill-pat)"/>' +
               '</g>' +
 
-              // Worker Avatar Safely Standing on Dry Shored Trench Floor (Phase 2 & 3, naturally behind foreground pipes)
-              '<g id="ex4-worker-trench" transform="translate(308,348)" style="display:none">' +
-                '<rect x="4" y="50" width="8" height="6" rx="2" fill="#1B1918"/>' +
-                '<rect x="15" y="50" width="8" height="6" rx="2" fill="#1B1918"/>' +
-                '<rect x="5" y="36" width="7" height="15" rx="1.5" fill="#334155"/>' +
-                '<rect x="15" y="36" width="7" height="15" rx="1.5" fill="#334155"/>' +
-                '<rect x="3" y="17" width="21" height="21" rx="4" fill="#F97316" stroke="#C2410C" stroke-width="1.2"/>' +
-                '<rect x="3" y="24" width="21" height="2.8" fill="#F8FAFC"/>' +
-                '<rect x="3" y="30" width="21" height="2.8" fill="#F8FAFC"/>' +
-                '<circle cx="13.5" cy="10.5" r="5.5" fill="#F5CBA7"/>' +
-                '<path d="M7,9.5 Q13.5,1 20,9.5 Z" fill="#FACC15" stroke="#A16207" stroke-width="1.2"/>' +
-                '<rect x="6" y="8.5" width="15" height="2" rx="1" fill="#EAB308"/>' +
-              '</g>' +
-
-              // Parallel Sewer Mains in Trench Floor
-              // DWA (roodbruin RAL 8023) — already in place on left of floor
+              // Parallel 3D Cylindrical/Radial Sewer Mains in Trench Floor (DWA cx=289, RWA cx=349, r=17 -> 26px clear center lane for worker!)
               '<g id="ex4-pipe-dwa-xsec">' +
-                '<circle cx="294" cy="386" r="19" fill="#A65233" stroke="#7C361D" stroke-width="3"/>' +
-                '<circle cx="294" cy="386" r="12.5" fill="#4A2112"/>' +
+                '<circle cx="289" cy="389" r="17" fill="url(#ex4-dwa-rad)" stroke="#6A2C16" stroke-width="2.2"/>' +
+                '<path d="M279,381 A12,12 0 0 1 294,376" fill="none" stroke="#F5C0A6" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>' +
+                '<circle cx="289" cy="389" r="11.5" fill="#4A2112" stroke="#36160B" stroke-width="1"/>' +
               '</g>' +
-              // RWA (grijs RAL 7037) — dashed outline until pipeJoined, then solid grey PVC
               '<g id="ex4-pipe-rwa-ghost">' +
-                '<circle cx="348" cy="386" r="19" fill="#E2E8F0" fill-opacity="0.65" stroke="#64748B" stroke-width="2.2" stroke-dasharray="5,3"/>' +
+                '<circle cx="349" cy="389" r="17" fill="#E2E8F0" fill-opacity="0.68" stroke="#64748B" stroke-width="2" stroke-dasharray="5,3"/>' +
               '</g>' +
               '<g id="ex4-pipe-rwa-solid" style="display:none">' +
-                '<circle cx="348" cy="386" r="19" fill="#7E8285" stroke="#475569" stroke-width="3"/>' +
-                '<circle cx="348" cy="386" r="12.5" fill="#334155"/>' +
+                '<circle cx="349" cy="389" r="17" fill="url(#ex4-rwa-rad)" stroke="#475569" stroke-width="2.2"/>' +
+                '<path d="M339,381 A12,12 0 0 1 354,376" fill="none" stroke="#E2E8F0" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>' +
+                '<circle cx="349" cy="389" r="11.5" fill="#334155" stroke="#1E293B" stroke-width="1"/>' +
               '</g>' +
 
-              // Open Bemaling (Drain + Pompput + Dompelpomp + Slang + Opvangbak)
-              '<g id="ex4-bemaling-group" style="display:none">' +
-                '<rect x="256" y="408" width="102" height="6" rx="2" fill="#94A3B8" stroke="#475569" stroke-width="1"/>' +
-                '<rect x="356" y="414" width="28" height="24" rx="2" fill="#64748B" stroke="#334155" stroke-width="1.5"/>' +
-                // Submersible pump
-                '<rect x="361" y="395" width="18" height="32" rx="3" fill="#EAB308" stroke="#854D0E" stroke-width="1.5"/>' +
-                '<rect x="364" y="400" width="12" height="8" rx="1" fill="#1E293B"/>' +
-                // Discharge hose up right trench wall to opvangbak
-                '<polyline points="379,398 381,168 408,168" fill="none" stroke="#0284C7" stroke-width="4" stroke-linejoin="round"/>' +
-                // Surface Opvangtank / Bezinkbak
-                '<rect id="ex4-tank-body" x="398" y="156" width="40" height="24" rx="3" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>' +
-                '<rect id="ex4-tank-liquid" x="401" y="165" width="34" height="12" rx="1.5" fill="#F59E0B" opacity="0.7"/>' +
-              '</g>' +
-
-              // Sleufbekisting (Steel Shoring Panels + 2 Horizontal Telescopic Stempels)
+              // DEFECT (a) FIXED: Render Sleufbekisting BEFORE Bemaling so discharge hose routes cleanly INSIDE right shoring wall & arches over lip!
               '<g id="ex4-shoring-group" style="display:none">' +
-                '<rect x="244" y="174" width="10" height="244" rx="1.5" fill="url(#ex4-steel-grad)" stroke="#1E293B" stroke-width="1.4"/>' +
-                '<rect x="386" y="174" width="10" height="244" rx="1.5" fill="url(#ex4-steel-grad)" stroke="#1E293B" stroke-width="1.4"/>' +
-                // Upper stempel (y=224)
-                '<rect x="254" y="224" width="132" height="9" fill="#64748B" stroke="#1E293B" stroke-width="1.2"/>' +
-                '<rect x="306" y="222" width="28" height="13" rx="2" fill="#ED1A3B" stroke="#991B1B" stroke-width="1"/>' +
-                // Lower stempel (y=292)
-                '<rect x="254" y="292" width="132" height="9" fill="#64748B" stroke="#1E293B" stroke-width="1.2"/>' +
-                '<rect x="306" y="290" width="28" height="13" rx="2" fill="#ED1A3B" stroke="#991B1B" stroke-width="1"/>' +
-              '</g>' +
-
-              // Vluchtladder (>= 1,00 m above maaiveld: y=74..414)
-              '<g id="ex4-ladder-group" style="display:none">' +
-                '<line x1="259" y1="74" x2="259" y2="414" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/>' +
-                '<line x1="277" y1="74" x2="277" y2="414" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/>' +
-                '<g stroke="#64748B" stroke-width="2.4">' +
-                  '<line x1="259" y1="90" x2="277" y2="90"/><line x1="259" y1="114" x2="277" y2="114"/>' +
-                  '<line x1="259" y1="138" x2="277" y2="138"/><line x1="259" y1="162" x2="277" y2="162"/>' +
-                  '<line x1="259" y1="186" x2="277" y2="186"/><line x1="259" y1="210" x2="277" y2="210"/>' +
-                  '<line x1="259" y1="234" x2="277" y2="234"/><line x1="259" y1="258" x2="277" y2="258"/>' +
-                  '<line x1="259" y1="282" x2="277" y2="282"/><line x1="259" y1="306" x2="277" y2="306"/>' +
-                  '<line x1="259" y1="330" x2="277" y2="330"/><line x1="259" y1="354" x2="277" y2="354"/>' +
-                  '<line x1="259" y1="378" x2="277" y2="378"/><line x1="259" y1="402" x2="277" y2="402"/>' +
+                // Left corrugated steel panel (x=244..254, y=174..418) + top hijsoog + bottom snijrand
+                '<circle cx="249" cy="171.5" r="2.6" fill="none" stroke="#334155" stroke-width="1.6"/>' +
+                '<rect x="244" y="174" width="10" height="240" rx="1" fill="url(#ex4-steel-grad)" stroke="#1E293B" stroke-width="1.3"/>' +
+                '<polygon points="244,414 254,414 249,420" fill="#1E293B"/>' +
+                '<g stroke="#CBD5E1" stroke-width="1" opacity="0.55">' +
+                  '<line x1="245" y1="204" x2="253" y2="204"/><line x1="245" y1="238" x2="253" y2="238"/>' +
+                  '<line x1="245" y1="272" x2="253" y2="272"/><line x1="245" y1="306" x2="253" y2="306"/>' +
+                  '<line x1="245" y1="340" x2="253" y2="340"/><line x1="245" y1="374" x2="253" y2="374"/>' +
                 '</g>' +
-                // >= 1,00 m protrusion dimension bracket
-                '<line x1="285" y1="74" x2="285" y2="186" stroke="#15803D" stroke-width="1.6"/>' +
-                '<line x1="281" y1="74" x2="289" y2="74" stroke="#15803D" stroke-width="1.6"/>' +
-                '<line x1="281" y1="186" x2="289" y2="186" stroke="#15803D" stroke-width="1.6"/>' +
+                // Right corrugated steel panel (x=386..396, y=174..418) + top hijsoog + bottom snijrand
+                '<circle cx="391" cy="171.5" r="2.6" fill="none" stroke="#334155" stroke-width="1.6"/>' +
+                '<rect x="386" y="174" width="10" height="240" rx="1" fill="url(#ex4-steel-grad)" stroke="#1E293B" stroke-width="1.3"/>' +
+                '<polygon points="386,414 396,414 391,420" fill="#1E293B"/>' +
+                '<g stroke="#CBD5E1" stroke-width="1" opacity="0.55">' +
+                  '<line x1="387" y1="204" x2="395" y2="204"/><line x1="387" y1="238" x2="395" y2="238"/>' +
+                  '<line x1="387" y1="272" x2="395" y2="272"/><line x1="387" y1="306" x2="395" y2="306"/>' +
+                  '<line x1="387" y1="340" x2="395" y2="340"/><line x1="387" y1="374" x2="395" y2="374"/>' +
+                '</g>' +
+                // Upper telescopic hydraulic spindelstempel (y=224)
+                '<rect x="254" y="219" width="6" height="19" rx="1" fill="#334155" stroke="#1E293B" stroke-width="0.9"/>' +
+                '<rect x="380" y="219" width="6" height="19" rx="1" fill="#334155" stroke="#1E293B" stroke-width="0.9"/>' +
+                '<rect x="260" y="224" width="52" height="9" fill="#475569" stroke="#1E293B" stroke-width="1.1"/>' +
+                '<rect x="312" y="225.5" width="68" height="6" fill="url(#ex4-chrome-grad)" stroke="#475569" stroke-width="0.9"/>' +
+                '<rect x="305" y="222" width="18" height="13" rx="2" fill="#C9122F" stroke="#7F1D1D" stroke-width="1"/>' +
+                '<line x1="310" y1="223.5" x2="310" y2="233.5" stroke="#7F1D1D" stroke-width="1"/><line x1="318" y1="223.5" x2="318" y2="233.5" stroke="#7F1D1D" stroke-width="1"/>' +
+                '<line x1="314" y1="219" x2="314" y2="222" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>' +
+                // Lower telescopic hydraulic spindelstempel (y=292)
+                '<rect x="254" y="287" width="6" height="19" rx="1" fill="#334155" stroke="#1E293B" stroke-width="0.9"/>' +
+                '<rect x="380" y="287" width="6" height="19" rx="1" fill="#334155" stroke="#1E293B" stroke-width="0.9"/>' +
+                '<rect x="260" y="292" width="52" height="9" fill="#475569" stroke="#1E293B" stroke-width="1.1"/>' +
+                '<rect x="312" y="293.5" width="68" height="6" fill="url(#ex4-chrome-grad)" stroke="#475569" stroke-width="0.9"/>' +
+                '<rect x="305" y="290" width="18" height="13" rx="2" fill="#C9122F" stroke="#7F1D1D" stroke-width="1"/>' +
+                '<line x1="310" y1="291.5" x2="310" y2="301.5" stroke="#7F1D1D" stroke-width="1"/><line x1="318" y1="291.5" x2="318" y2="301.5" stroke="#7F1D1D" stroke-width="1"/>' +
+                '<line x1="314" y1="287" x2="314" y2="290" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>' +
               '</g>' +
 
-              // Right Roadway, Straatkolk, Trottoirband & Sidewalk
-              '<rect x="394" y="176" width="80" height="11" fill="#374151"/>' +
-              '<rect x="394" y="187" width="80" height="18" fill="#CBD5E1"/>' +
-              // Straatkolk (concrete chamber + grate + zandvang + water seal)
-              '<rect x="446" y="176" width="28" height="90" rx="2" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>' +
-              '<rect x="451" y="186" width="18" height="72" fill="#E2E8F0"/>' +
-              '<rect x="451" y="236" width="18" height="22" fill="#38BDF8" fill-opacity="0.55"/>' +
-              '<rect x="446" y="175" width="28" height="6" fill="#1E293B"/>' +
-              // Kolk outlet stub
-              '<rect x="438" y="242" width="10" height="11" fill="#7E8285" stroke="#475569" stroke-width="1"/>' +
+              // Open Bemaling: Perforated Drain + Gravel Pompput + Dompelpomp + Ribbed Hose INSIDE Right Shoring + Roadside Bezinkbak
+              '<g id="ex4-bemaling-group" style="display:none">' +
+                // Gravel-sleeved perforated bottom drain
+                '<rect x="256" y="408" width="108" height="6" rx="2" fill="#94A3B8" stroke="#475569" stroke-width="1"/>' +
+                '<line x1="262" y1="411" x2="358" y2="411" stroke="#334155" stroke-width="1.2" stroke-dasharray="2,4"/>' +
+                // Gravel-lined pompput sump (x=364..385, y=412..436)
+                '<rect x="364" y="412" width="21" height="24" rx="2" fill="#64748B" stroke="#334155" stroke-width="1.3"/>' +
+                '<circle cx="368" cy="432" r="1.4" fill="#CBD5E1"/><circle cx="374" cy="433" r="1.5" fill="#94A3B8"/><circle cx="381" cy="432" r="1.4" fill="#CBD5E1"/>' +
+                // Industrial yellow dompelpomp (x=367..381, y=393..428)
+                '<path d="M371,394 Q374,389 377,394" fill="none" stroke="#1E293B" stroke-width="1.5"/>' +
+                '<rect x="368" y="394" width="12" height="5" rx="1.5" fill="#1E293B"/>' +
+                '<rect x="367" y="399" width="14" height="21" rx="2" fill="url(#ex4-pump-grad)" stroke="#854D0E" stroke-width="1.2"/>' +
+                '<line x1="368" y1="404" x2="380" y2="404" stroke="#A16207" stroke-width="1"/>' +
+                '<line x1="368" y1="409" x2="380" y2="409" stroke="#A16207" stroke-width="1"/>' +
+                '<line x1="368" y1="414" x2="380" y2="414" stroke="#A16207" stroke-width="1"/>' +
+                '<rect x="368" y="420" width="12" height="8" rx="1" fill="#334155" stroke="#1E293B" stroke-width="0.9"/>' +
+                '<line x1="371" y1="421" x2="371" y2="427" stroke="#94A3B8" stroke-width="1"/>' +
+                '<line x1="374" y1="421" x2="374" y2="427" stroke="#94A3B8" stroke-width="1"/>' +
+                '<line x1="377" y1="421" x2="377" y2="427" stroke="#94A3B8" stroke-width="1"/>' +
+                // Black power cable neatly routed beside hose
+                '<path d="M374,394 L376,158 C376,153 383,152 396,152" fill="none" stroke="#1E293B" stroke-width="1.2" opacity="0.7"/>' +
+                // Flexible ribbed translucent blue discharge hose strictly INSIDE right shoring (x=380 < 386) arching at y=154 over lip into bezinkbak!
+                '<path d="M380,398 L380,160 C380,154 386,154 396,154 L404,154 L404,160" fill="none" stroke="#0284C7" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M380,398 L380,160 C380,154 386,154 396,154 L404,154 L404,160" fill="none" stroke="#7DD3FC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M380,396 L380,162" fill="none" stroke="#0369A1" stroke-width="5.2" stroke-dasharray="2,3.2" opacity="0.45"/>' +
+                // Upward clean-flow chevrons on hose (shown when waterAlertResolved)
+                '<g id="ex4-hose-flow-ok" style="display:none" pointer-events="none">' +
+                  '<polyline points="377.5,352 380,348 382.5,352" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+                  '<polyline points="377.5,264 380,260 382.5,264" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+                  '<polyline points="377.5,196 380,192 382.5,196" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '</g>' +
+                // Roadside Bezinkbak / Opvangtank (x=399..443, y=150..176, flush on asphalt, 2 internal baffles)
+                '<rect x="403" y="174.5" width="7" height="2" fill="#334155"/>' +
+                '<rect x="432" y="174.5" width="7" height="2" fill="#334155"/>' +
+                '<rect id="ex4-tank-body" x="399" y="150" width="44" height="25" rx="2.5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>' +
+                '<rect x="397.5" y="149" width="47" height="2.4" rx="1" fill="#475569"/>' +
+                '<rect id="ex4-tank-liquid" x="401" y="160" width="40" height="13.5" rx="1" fill="#F59E0B" opacity="0.78"/>' +
+                // Iridescent oil-sheen band on alert
+                '<rect id="ex4-tank-oil" x="401" y="158" width="40" height="3.5" fill="url(#ex4-oil-grad)" style="display:none"/>' +
+                // Clean surface ripples when resolved
+                '<path id="ex4-tank-ripples" d="M404,164 Q410,162 416,164 T428,164 T438,164" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.75" style="display:none"/>' +
+                // 2 internal sedimentation baffle plates
+                '<line x1="414" y1="152" x2="414" y2="168" stroke="#475569" stroke-width="1.6"/>' +
+                '<line x1="428" y1="160" x2="428" y2="174" stroke="#475569" stroke-width="1.6"/>' +
+              '</g>' +
 
-              // Sloped Grey PVC Ø125 mm Uitlegger connecting Straatkolk to RWA (visible once uitleggerConnected)
+              // DEFECT (b) FIXED: Upgraded Worker Standing Cleanly on Dry Trench Floor AFTER Pipes/Shoring/Bemaling (x=308..330 clear between DWA 306 & RWA 332!)
+              '<g id="ex4-worker-trench" transform="translate(308,346)" style="display:none">' +
+                workerShapes +
+              '</g>' +
+
+              // High-Contrast Extruded Aluminum Vluchtladder (x=257 & x=269, y=74..406; dark casing + bright specular core!)
+              '<g id="ex4-ladder-group" style="display:none">' +
+                // Curved top safety grab rails (y=66..76)
+                '<path d="M257,76 Q257,66 263,66 L263,66" fill="none" stroke="#334155" stroke-width="3.6" stroke-linecap="round"/>' +
+                '<path d="M269,76 Q269,66 263,66" fill="none" stroke="#334155" stroke-width="3.6" stroke-linecap="round"/>' +
+                '<path d="M257,76 Q257,66 263,66" fill="none" stroke="#ED1A3B" stroke-width="1.6" stroke-linecap="round"/>' +
+                '<path d="M269,76 Q269,66 263,66" fill="none" stroke="#ED1A3B" stroke-width="1.6" stroke-linecap="round"/>' +
+                // Twin extruded aluminum stiles (dark metallic outline + bright aluminum specular core)
+                '<line x1="257" y1="74" x2="257" y2="405" stroke="#334155" stroke-width="4.2" stroke-linecap="round"/>' +
+                '<line x1="257" y1="74" x2="257" y2="405" stroke="#E2E8F0" stroke-width="1.8" stroke-linecap="round"/>' +
+                '<line x1="269" y1="74" x2="269" y2="405" stroke="#334155" stroke-width="4.2" stroke-linecap="round"/>' +
+                '<line x1="269" y1="74" x2="269" y2="405" stroke="#E2E8F0" stroke-width="1.8" stroke-linecap="round"/>' +
+                // 14 ribbed dual-tone anti-slip rungs
+                '<g stroke="#334155" stroke-width="3">' +
+                  '<line x1="257" y1="88" x2="269" y2="88"/><line x1="257" y1="111" x2="269" y2="111"/>' +
+                  '<line x1="257" y1="134" x2="269" y2="134"/><line x1="257" y1="157" x2="269" y2="157"/>' +
+                  '<line x1="257" y1="180" x2="269" y2="180"/><line x1="257" y1="203" x2="269" y2="203"/>' +
+                  '<line x1="257" y1="226" x2="269" y2="226"/><line x1="257" y1="249" x2="269" y2="249"/>' +
+                  '<line x1="257" y1="272" x2="269" y2="272"/><line x1="257" y1="295" x2="269" y2="295"/>' +
+                  '<line x1="257" y1="318" x2="269" y2="318"/><line x1="257" y1="341" x2="269" y2="341"/>' +
+                  '<line x1="257" y1="364" x2="269" y2="364"/><line x1="257" y1="387" x2="269" y2="387"/>' +
+                '</g>' +
+                '<g stroke="#F1F5F9" stroke-width="1.1">' +
+                  '<line x1="258" y1="87.5" x2="268" y2="87.5"/><line x1="258" y1="110.5" x2="268" y2="110.5"/>' +
+                  '<line x1="258" y1="133.5" x2="268" y2="133.5"/><line x1="258" y1="156.5" x2="268" y2="156.5"/>' +
+                  '<line x1="258" y1="179.5" x2="268" y2="179.5"/><line x1="258" y1="202.5" x2="268" y2="202.5"/>' +
+                  '<line x1="258" y1="225.5" x2="268" y2="225.5"/><line x1="258" y1="248.5" x2="268" y2="248.5"/>' +
+                  '<line x1="258" y1="271.5" x2="268" y2="271.5"/><line x1="258" y1="294.5" x2="268" y2="294.5"/>' +
+                  '<line x1="258" y1="317.5" x2="268" y2="317.5"/><line x1="258" y1="340.5" x2="268" y2="340.5"/>' +
+                  '<line x1="258" y1="363.5" x2="268" y2="363.5"/><line x1="258" y1="386.5" x2="268" y2="386.5"/>' +
+                '</g>' +
+                // Black rubber anti-slip feet
+                '<rect x="254.5" y="403.5" width="5" height="3.2" rx="1" fill="#0F172A"/>' +
+                '<rect x="266.5" y="403.5" width="5" height="3.2" rx="1" fill="#0F172A"/>' +
+                // >= 1,00 m protrusion dimension bracket cleanly centered at x=277 between stile (269) & label pill (292)
+                '<line x1="277" y1="74" x2="277" y2="186" stroke="#15803D" stroke-width="1.6"/>' +
+                '<line x1="273" y1="74" x2="281" y2="74" stroke="#15803D" stroke-width="1.6"/>' +
+                '<line x1="273" y1="186" x2="281" y2="186" stroke="#15803D" stroke-width="1.6"/>' +
+              '</g>' +
+
+              // Right Roadway Crust (Asphalt + Menggranulaat), Cutaway Concrete Straatkolk, Uitlegger, Trottoirband & Sidewalk
+              '<rect x="396" y="187" width="50" height="18" fill="#B8C1CC" stroke="#94A3B8" stroke-width="0.7"/>' +
+              '<circle cx="404" cy="195" r="1.4" fill="#64748B"/><circle cx="416" cy="193" r="1.5" fill="#E2E8F0"/>' +
+              '<circle cx="428" cy="198" r="1.4" fill="#64748B"/><circle cx="439" cy="194" r="1.5" fill="#E2E8F0"/>' +
+              '<rect x="396" y="176" width="50" height="11" fill="#374151"/>' +
+              '<circle cx="406" cy="181" r="0.8" fill="#94A3B8"/><circle cx="422" cy="182" r="0.8" fill="#64748B"/><circle cx="438" cy="180" r="0.8" fill="#94A3B8"/>' +
+
+              // Cutaway Concrete Straatkolk (x=446..474, y=175..268) with cast-iron grate, stankafsluiter baffle & zandvang
+              '<rect x="446" y="176" width="28" height="92" rx="2" fill="url(#ex4-concrete-grad)" stroke="#475569" stroke-width="1.5"/>' +
+              '<rect x="451" y="185" width="18" height="77" fill="#E2E8F0"/>' +
+              // Granular zandvang sediment bed
+              '<rect x="451" y="254" width="18" height="8" fill="#C49B60"/>' +
+              // Water trap
+              '<rect x="451" y="234" width="18" height="20" fill="#38BDF8" fill-opacity="0.58"/>' +
+              // Hanging stankafsluiter siphon baffle dipping below water level
+              '<path d="M451,230 L458,230 L458,247" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round"/>' +
+              // Recessed cast-iron grate bars
+              '<rect x="446" y="174" width="28" height="6" rx="1" fill="#1E293B"/>' +
+              '<g stroke="#64748B" stroke-width="1.4">' +
+                '<line x1="451" y1="175" x2="451" y2="179"/><line x1="456" y1="175" x2="456" y2="179"/>' +
+                '<line x1="461" y1="175" x2="461" y2="179"/><line x1="466" y1="175" x2="466" y2="179"/>' +
+              '</g>' +
+              // Grey PVC Ø125 outlet collar
+              '<rect x="437" y="241" width="10" height="10" rx="1" fill="#7E8285" stroke="#475569" stroke-width="1"/>' +
+
+              // Sloped Cylindrical Grey PVC Ø125 mm Uitlegger + Bolted Aanboorzadel Saddle Clamp onto RWA (visible once uitleggerConnected)
               '<g id="ex4-uitlegger-xsec" style="display:none">' +
-                '<line x1="444" y1="247" x2="354" y2="372" stroke="#475569" stroke-width="13" stroke-linecap="round"/>' +
-                '<line x1="444" y1="247" x2="354" y2="372" stroke="#7E8285" stroke-width="9" stroke-linecap="round"/>' +
-                '<line x1="444" y1="246" x2="354" y2="371" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" opacity="0.6"/>' +
+                '<line x1="442" y1="246" x2="357" y2="376" stroke="#475569" stroke-width="12.5" stroke-linecap="round"/>' +
+                '<line x1="442" y1="246" x2="357" y2="376" stroke="#7E8285" stroke-width="8.5" stroke-linecap="round"/>' +
+                '<line x1="441" y1="245" x2="356" y2="375" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" opacity="0.65"/>' +
+                // Bolted aanboorzadel saddle clamp wrapping onto upper-right RWA shoulder
+                '<path d="M352,370 Q363,372 367,384" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round"/>' +
+                '<circle cx="355" cy="371" r="1.4" fill="#CBD5E1"/><circle cx="366" cy="382" r="1.4" fill="#CBD5E1"/>' +
               '</g>' +
 
-              // Concrete Trottoirband & Raised Sidewalk
-              '<rect x="474" y="162" width="14" height="26" rx="1.5" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>' +
-              '<rect x="488" y="164" width="60" height="22" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>' +
+              // Chamfered Precast Trottoirband + Steunrug + Stoeptegels Sidewalk
+              '<polygon points="488,188 497,188 495,176 488,172" fill="#94A3B8" stroke="#64748B" stroke-width="0.9"/>' +
+              '<polygon points="478,162 488,162 488,188 474,188 474,167" fill="url(#ex4-concrete-grad)" stroke="#475569" stroke-width="1.4"/>' +
+              '<rect x="488" y="164" width="60" height="10" fill="#CBD5E1" stroke="#94A3B8" stroke-width="1"/>' +
+              '<line x1="508" y1="164" x2="508" y2="174" stroke="#94A3B8" stroke-width="1"/>' +
+              '<line x1="528" y1="164" x2="528" y2="174" stroke="#94A3B8" stroke-width="1"/>' +
+              '<rect x="488" y="174" width="60" height="12" fill="#E6CF9E" stroke="#C5A362" stroke-width="0.7"/>' +
 
-              // Worker Avatar on Sidewalk (Phase 1, 4, 5) — Compliant Fluorescerend Oranje-Rood PBM
+              // Upgraded Worker Avatar on Sidewalk (Phase 1, 4, 5) — Compliant EN ISO 20471 #FF4F00 PBM
               '<g id="ex4-worker-surface" transform="translate(502,104)">' +
-                // Boots (S3)
-                '<rect x="4" y="53" width="8" height="7" rx="2" fill="#1B1918"/>' +
-                '<rect x="16" y="53" width="8" height="7" rx="2" fill="#1B1918"/>' +
-                // Work trousers
-                '<rect x="5" y="38" width="7" height="16" rx="1.5" fill="#334155"/>' +
-                '<rect x="16" y="38" width="7" height="16" rx="1.5" fill="#334155"/>' +
-                // Fluorescerend Oranje-Rood EN ISO 20471 Safety Vest + reflective stripes
-                '<rect x="3" y="18" width="22" height="22" rx="4" fill="#F97316" stroke="#C2410C" stroke-width="1.2"/>' +
-                '<rect x="3" y="25" width="22" height="3" fill="#F8FAFC"/>' +
-                '<rect x="3" y="32" width="22" height="3" fill="#F8FAFC"/>' +
-                // Head & Helmet
-                '<circle cx="14" cy="11" r="6" fill="#F5CBA7"/>' +
-                '<path d="M7,10 Q14,1 21,10 Z" fill="#FACC15" stroke="#A16207" stroke-width="1.2"/>' +
-                '<rect x="6" y="9" width="16" height="2.2" rx="1" fill="#EAB308"/>' +
+                workerShapes +
               '</g>' +
 
               // Transient Arbo STOP Red Trench Border Highlight
@@ -615,12 +974,12 @@
             // Left Cross-Section Border Frame
             '<rect x="12" y="46" width="536" height="436" rx="10" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>' +
 
-            // Leader Lines in Left Cross-Section
-            '<line x1="464" y1="76" x2="460" y2="175" stroke="#475569" stroke-width="1.2" stroke-dasharray="3,2"/>' +
-            '<line x1="278" y1="449" x2="292" y2="405" stroke="#7C361D" stroke-width="1.3"/>' +
-            '<line x1="362" y1="449" x2="350" y2="405" stroke="#475569" stroke-width="1.3"/>' +
+            // Leader Lines in Left Cross-Section (aligned with refined DWA cx=289 & RWA cx=349)
+            '<line x1="464" y1="76" x2="460" y2="174" stroke="#475569" stroke-width="1.2" stroke-dasharray="3,2"/>' +
+            '<line x1="278" y1="449" x2="289" y2="406" stroke="#7C361D" stroke-width="1.3"/>' +
+            '<line x1="362" y1="449" x2="349" y2="406" stroke="#475569" stroke-width="1.3"/>' +
 
-            // LEFT CROSS-SECTION LABELS (Strictly Non-Overlapping Table B)
+            // LEFT CROSS-SECTION LABELS (Strictly Non-Overlapping Table B — 0 new <text>)
             '<rect x="18" y="52" width="188" height="24" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#CBD5E1" stroke-width="1"/>' +
             '<text id="ex4-b-title" x="26" y="69" fill="#1B1918" font-size="13" font-weight="700">Dwarsdoorsnede sleuf</text>' +
 
@@ -633,17 +992,17 @@
               '<text x="186" y="106" text-anchor="middle" fill="#B91C1C" font-size="13" font-weight="700">Grond op rand!</text>' +
             '</g>' +
             '<g id="ex4-b-spoil-ok" style="display:none">' +
-              '<rect x="22" y="89" width="124" height="24" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.2"/>' +
-              '<text x="84" y="106" text-anchor="middle" fill="#166534" font-size="13" font-weight="700">Grond veilig</text>' +
+              '<rect x="22" y="89" width="124" height="24" rx="6" fill="#F0FDF4" stroke="#15803D" stroke-width="1.2"/>' +
+              '<text x="84" y="106" text-anchor="middle" fill="#14532D" font-size="13" font-weight="700">Grond veilig</text>' +
             '</g>' +
 
             // Conditional Ladder Protrusion Label
             '<g id="ex4-b-ladder" style="display:none">' +
-              '<rect x="292" y="89" width="88" height="24" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.2"/>' +
-              '<text x="336" y="106" text-anchor="middle" fill="#166534" font-size="13" font-weight="700">&ge; 1,00 m</text>' +
+              '<rect x="292" y="89" width="88" height="24" rx="6" fill="#F0FDF4" stroke="#15803D" stroke-width="1.2"/>' +
+              '<text x="336" y="106" text-anchor="middle" fill="#14532D" font-size="13" font-weight="700">&ge; 1,00 m</text>' +
             '</g>' +
 
-            // Conditional Polluted Water Alert Badge (x: 382..474, y: 122..146)
+            // Conditional Polluted Water Alert Badge (x: 382..474, y: 122..146 — 4px clear above tank top y=150!)
             '<g id="ex4-b-water-alert" style="display:none">' +
               '<rect x="382" y="122" width="92" height="24" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/>' +
               '<text x="428" y="139" text-anchor="middle" fill="#B45309" font-size="13" font-weight="700">Vervuild!</text>' +
@@ -651,8 +1010,8 @@
 
             // Conditional Ontlaststrook Cleared Label
             '<g id="ex4-b-ontlast" style="display:none">' +
-              '<rect x="126" y="145" width="124" height="24" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.2"/>' +
-              '<text x="188" y="162" text-anchor="middle" fill="#166534" font-size="13" font-weight="700">&ge; 0,50 m vrij</text>' +
+              '<rect x="126" y="145" width="124" height="24" rx="6" fill="#F0FDF4" stroke="#15803D" stroke-width="1.2"/>' +
+              '<text x="188" y="162" text-anchor="middle" fill="#14532D" font-size="13" font-weight="700">&ge; 0,50 m vrij</text>' +
             '</g>' +
 
             // Depth Ruler Labels
@@ -667,11 +1026,11 @@
 
             // Conditional Center Trench Badges (mutually exclusive: ARBO STOP vs Oplevering OK)
             '<g id="ex4-b-stop" style="display:none">' +
-              '<rect x="264" y="245" width="112" height="28" rx="6" fill="#ED1A3B" stroke="#991B1B" stroke-width="1.5"/>' +
+              '<rect x="264" y="245" width="112" height="28" rx="6" fill="#C9122F" stroke="#7F1D1D" stroke-width="1.5"/>' +
               '<text x="320" y="264" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">ARBO STOP!</text>' +
             '</g>' +
             '<g id="ex4-b-done" style="display:none">' +
-              '<rect x="256" y="247" width="128" height="24" rx="6" fill="#16A34A" stroke="#15803D" stroke-width="1.2"/>' +
+              '<rect x="256" y="247" width="128" height="24" rx="6" fill="#15803D" stroke="#166534" stroke-width="1.2"/>' +
               '<text x="320" y="264" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Oplevering OK</text>' +
             '</g>' +
 
@@ -681,15 +1040,15 @@
               '<text x="478" y="354" text-anchor="middle" fill="#0369A1" font-size="13" font-weight="700">GWS -1,15 m</text>' +
             '</g>' +
             '<g id="ex4-b-gws-lo" style="display:none">' +
-              '<rect x="422" y="431" width="112" height="24" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.2"/>' +
-              '<text x="478" y="448" text-anchor="middle" fill="#166534" font-size="13" font-weight="700">GWS -2,00 m</text>' +
+              '<rect x="422" y="431" width="112" height="24" rx="6" fill="#F0FDF4" stroke="#15803D" stroke-width="1.2"/>' +
+              '<text x="478" y="448" text-anchor="middle" fill="#14532D" font-size="13" font-weight="700">GWS -2,00 m</text>' +
             '</g>' +
 
             // Bottom Pipe Labels (DWA vs RWA)
             '<rect x="254" y="449" width="48" height="24" rx="6" fill="#A65233"/>' +
             '<text id="ex4-b-dwa" x="278" y="466" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">DWA</text>' +
 
-            '<rect x="338" y="449" width="48" height="24" rx="6" fill="#7E8285"/>' +
+            '<rect x="338" y="449" width="48" height="24" rx="6" fill="#5A5F66"/>' +
             '<text id="ex4-b-rwa" x="362" y="466" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">RWA</text>' +
 
             // REGION 3: RIGHT CONTEXTUAL DETAIL PANEL (x: 560..948, y: 46..482)
@@ -697,42 +1056,73 @@
             '<path d="M560,56 Q560,46 570,46 L938,46 Q948,46 948,56 L948,82 L560,82 Z" fill="#F1F5F9"/>' +
             '<line x1="560" y1="82" x2="948" y2="82" stroke="#CBD5E1" stroke-width="1"/>' +
 
-            // SUB-GROUP C1: Phase 1 Status & Open Bemaling Gauge
+            // SUB-GROUP C1: Phase 1 Status & Calibrated Peilbuis Gauge (0 new <text>)
             '<g id="ex4-detail-phase-1">' +
               '<text x="578" y="69" fill="#1B1918" font-size="14" font-weight="700">Status: Sleufveiligheid &amp; Bemaling</text>' +
 
               // 4 Status Rows
               '<rect id="ex4-c1-r1-bg" x="576" y="96" width="356" height="32" rx="6" fill="#F8FAFC" stroke="#E2E5EA" stroke-width="1"/>' +
               '<text x="588" y="117" fill="#1B1918" font-size="13" font-weight="600">1. Ontlaststrook (0,50 m)</text>' +
-              '<text id="ex4-c1-r1-val" x="920" y="117" text-anchor="end" fill="#B91C1C" font-size="13" font-weight="700">Open</text>' +
+              '<text id="ex4-c1-r1-val" x="920" y="117" text-anchor="end" fill="#C9122F" font-size="13" font-weight="700">Open</text>' +
 
               '<rect id="ex4-c1-r2-bg" x="576" y="138" width="356" height="32" rx="6" fill="#F8FAFC" stroke="#E2E5EA" stroke-width="1"/>' +
               '<text x="588" y="159" fill="#1B1918" font-size="13" font-weight="600">2. Sleufbekisting (1,00 m)</text>' +
-              '<text id="ex4-c1-r2-val" x="920" y="159" text-anchor="end" fill="#B91C1C" font-size="13" font-weight="700">Open</text>' +
+              '<text id="ex4-c1-r2-val" x="920" y="159" text-anchor="end" fill="#C9122F" font-size="13" font-weight="700">Open</text>' +
 
               '<rect id="ex4-c1-r3-bg" x="576" y="180" width="356" height="32" rx="6" fill="#F8FAFC" stroke="#E2E5EA" stroke-width="1"/>' +
               '<text x="588" y="201" fill="#1B1918" font-size="13" font-weight="600">3. Vluchtladder (+1,00 m)</text>' +
-              '<text id="ex4-c1-r3-val" x="920" y="201" text-anchor="end" fill="#B91C1C" font-size="13" font-weight="700">Open</text>' +
+              '<text id="ex4-c1-r3-val" x="920" y="201" text-anchor="end" fill="#C9122F" font-size="13" font-weight="700">Open</text>' +
 
               '<rect id="ex4-c1-r4-bg" x="576" y="222" width="356" height="32" rx="6" fill="#F8FAFC" stroke="#E2E5EA" stroke-width="1"/>' +
               '<text x="588" y="243" fill="#1B1918" font-size="13" font-weight="600">4. Open bemaling</text>' +
-              '<text id="ex4-c1-r4-val" x="920" y="243" text-anchor="end" fill="#B91C1C" font-size="13" font-weight="700">Uit</text>' +
+              '<text id="ex4-c1-r4-val" x="920" y="243" text-anchor="end" fill="#C9122F" font-size="13" font-weight="700">Uit</text>' +
 
               // Groundwater & P6-K1-W1 Quality Box
               '<rect x="576" y="268" width="356" height="196" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>' +
               '<text x="590" y="294" fill="#1B1918" font-size="13" font-weight="700">Open bemaling &amp; waterkwaliteit</text>' +
 
-              // Vertical Groundwater Tube Graphic (x: 590..622, y: 312..450)
-              '<rect x="590" y="312" width="32" height="138" rx="4" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"/>' +
-              '<rect id="ex4-c1-tube-water" x="592" y="346" width="28" height="102" rx="2" fill="#38BDF8"/>' +
-              '<line x1="586" y1="398" x2="626" y2="398" stroke="#1B1918" stroke-width="1.8" stroke-dasharray="3,2"/>' +
+              // Calibrated Peilbuis Graphic (x: 592..620, y: 312..450) with pure-<line> meter ticks (-0,5 to -2,0 m)
+              '<rect x="589" y="308" width="34" height="6" rx="2" fill="#475569"/>' +
+              '<rect x="592" y="314" width="28" height="136" rx="3" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"/>' +
+              '<rect id="ex4-c1-tube-water" x="594" y="346" width="24" height="102" rx="1.5" fill="#38BDF8"/>' +
+              '<ellipse id="ex4-c1-meniscus" cx="606" cy="346" rx="12" ry="2.5" fill="#BAE6FD" stroke="#0284C7" stroke-width="0.9"/>' +
+              '<rect id="ex4-c1-oil-bar" x="594" y="344" width="24" height="4.5" fill="url(#ex4-oil-grad)" style="display:none"/>' +
+              // Glass vertical specular highlight
+              '<rect x="595" y="316" width="4" height="131" rx="1" fill="#FFFFFF" opacity="0.45" pointer-events="none"/>' +
+              // Bottom gravel filter screen slits
+              '<g stroke="#475569" stroke-width="1" opacity="0.65">' +
+                '<line x1="596" y1="436" x2="616" y2="436"/><line x1="596" y1="440" x2="616" y2="440"/>' +
+                '<line x1="596" y1="444" x2="616" y2="444"/><line x1="596" y1="447" x2="616" y2="447"/>' +
+              '</g>' +
+              // Calibrated meter graduation ticks (0 extra <text>)
+              '<g stroke="#64748B" stroke-width="1.3">' +
+                '<line x1="587" y1="316" x2="592" y2="316"/><line x1="620" y1="316" x2="625" y2="316"/>' +
+                '<line x1="587" y1="374" x2="592" y2="374"/><line x1="620" y1="374" x2="625" y2="374"/>' +
+              '</g>' +
+              // -1,0 m Arbo tick (amber) & -2,0 m drained-target tick (emerald)
+              '<g stroke="#D97706" stroke-width="1.8">' +
+                '<line x1="586" y1="338" x2="592" y2="338"/><line x1="620" y1="338" x2="626" y2="338"/>' +
+              '</g>' +
+              '<g stroke="#15803D" stroke-width="1.8">' +
+                '<line x1="586" y1="424" x2="592" y2="424"/><line x1="620" y1="424" x2="626" y2="424"/>' +
+              '</g>' +
+              // Intermediate minor ticks
+              '<g stroke="#94A3B8" stroke-width="1">' +
+                '<line x1="589" y1="327" x2="592" y2="327"/><line x1="620" y1="327" x2="623" y2="327"/>' +
+                '<line x1="589" y1="356" x2="592" y2="356"/><line x1="620" y1="356" x2="623" y2="356"/>' +
+                '<line x1="589" y1="386" x2="592" y2="386"/><line x1="620" y1="386" x2="623" y2="386"/>' +
+                '<line x1="589" y1="411" x2="592" y2="411"/><line x1="620" y1="411" x2="623" y2="411"/>' +
+                '<line x1="589" y1="437" x2="592" y2="437"/><line x1="620" y1="437" x2="623" y2="437"/>' +
+              '</g>' +
+              // -1,80 m sleufbodem reference line
+              '<line x1="585" y1="398" x2="627" y2="398" stroke="#1B1918" stroke-width="1.8" stroke-dasharray="3,2"/>' +
 
               '<text id="ex4-c1-gw1" x="640" y="342" fill="#0369A1" font-size="13" font-weight="700">Peil: -1,15 m (nat)</text>' +
               '<text x="640" y="384" fill="#1B1918" font-size="13" font-weight="600">Sleufbodem: -1,80 m</text>' +
               '<text id="ex4-c1-wq" x="640" y="432" fill="#57534E" font-size="13" font-weight="700">Status: pomp uit</text>' +
             '</g>' +
 
-            // SUB-GROUP C2: Phase 2 Longitudinal Pipe Cutaway (Mof/Spie & Stroomrichting)
+            // SUB-GROUP C2: Phase 2 Cylindrical PVC Cutaway (Mof/Spie, EPDM Lip-Seal, Glijmiddel & Flow Chevrons)
             '<g id="ex4-detail-phase-2" style="display:none">' +
               '<text x="578" y="69" fill="#1B1918" font-size="14" font-weight="700">Detail: Rioolbuis (mof &amp; spie)</text>' +
 
@@ -746,40 +1136,60 @@
               '<text x="662" y="200" text-anchor="middle" fill="#1B1918" font-size="13" font-weight="700">Nieuwe buis</text>' +
               '<text x="858" y="200" text-anchor="middle" fill="#1B1918" font-size="13" font-weight="700">Gelegde buis</text>' +
 
-              // Pipe Cutaway Stage Background
+              // Pipe Cutaway Stage Background + Granular Sand Bedding Strip
               '<rect x="576" y="212" width="356" height="78" rx="8" fill="#F8FAFC" stroke="#E2E5EA" stroke-width="1"/>' +
+              '<rect x="577" y="277" width="354" height="12" rx="4" fill="#EAD5A6"/>' +
+              '<rect x="577" y="277" width="354" height="12" rx="4" fill="url(#ex4-sand-pat-v2)" opacity="0.8"/>' +
 
-              // Incoming Pipe — WRONG orientation (spie left, mof right clashing!)
+              // Incoming Pipe — WRONG orientation (chamfered spie left, sculpted flared mof right clashing!)
               '<g id="ex4-c2-pipe-wrong">' +
-                '<rect x="594" y="232" width="128" height="36" rx="2" fill="#7E8285" stroke="#475569" stroke-width="2"/>' +
-                '<rect x="720" y="224" width="28" height="52" rx="4" fill="#7E8285" stroke="#ED1A3B" stroke-width="2.5"/>' +
-                '<rect x="594" y="236" width="126" height="7" fill="#CBD5E1" opacity="0.45"/>' +
+                '<path d="M601,232 L714,232 L722,223 L747,223 Q750,223 750,227 L750,273 Q750,277 747,277 L722,277 L714,268 L601,268 L594,263 L594,237 Z" fill="url(#ex4-rwa-cyl)" stroke="#475569" stroke-width="1.8" stroke-linejoin="round"/>' +
+                '<path d="M722,223 L747,223 Q750,223 750,227 L750,273 Q750,277 747,277 L722,277" fill="none" stroke="#ED1A3B" stroke-width="2.6" stroke-linejoin="round"/>' +
+                '<rect x="602" y="243" width="110" height="14" fill="#334155" opacity="0.28"/>' +
+                '<line x1="601" y1="232" x2="601" y2="268" stroke="#475569" stroke-width="1" opacity="0.7"/>' +
+                // Recessed right gasket groove
+                '<rect x="733" y="226" width="9" height="6" rx="2" fill="#334155"/>' +
+                '<rect x="733" y="268" width="9" height="6" rx="2" fill="#334155"/>' +
               '</g>' +
 
-              // Incoming Pipe — CORRECT orientation (mof left upstream, spie right downstream!)
+              // Incoming Pipe — CORRECT orientation (sculpted flared mof left upstream, beveled spie right downstream!)
               '<g id="ex4-c2-pipe-ok" style="display:none">' +
-                '<rect x="592" y="224" width="28" height="52" rx="4" fill="#7E8285" stroke="#16A34A" stroke-width="2.2"/>' +
-                '<rect x="620" y="232" width="126" height="36" rx="2" fill="#7E8285" stroke="#475569" stroke-width="2"/>' +
-                '<rect x="620" y="236" width="124" height="7" fill="#CBD5E1" opacity="0.45"/>' +
+                '<path d="M595,223 L620,223 L627,232 L740,232 L749,237 L749,263 L740,268 L627,268 L620,277 L595,277 Q592,277 592,273 L592,227 Q592,223 595,223 Z" fill="url(#ex4-rwa-cyl)" stroke="#475569" stroke-width="1.8" stroke-linejoin="round"/>' +
+                '<path d="M620,223 L595,223 Q592,223 592,227 L592,273 Q592,277 595,277 L620,277" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linejoin="round"/>' +
+                // Recessed left gasket groove
+                '<rect x="599" y="226" width="9" height="6" rx="2" fill="#334155"/>' +
+                '<rect x="599" y="268" width="9" height="6" rx="2" fill="#334155"/>' +
+                // Cutaway inner bore + water-flow chevrons
+                '<rect x="628" y="242" width="110" height="16" fill="#0F172A" opacity="0.24"/>' +
+                '<polyline points="643,246 649,250 643,254" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<polyline points="673,246 679,250 673,254" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<polyline points="703,246 709,250 703,254" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
                 // Insteekdieptemarkering on spie
-                '<line x1="724" y1="232" x2="724" y2="268" stroke="#1B1918" stroke-width="2" stroke-dasharray="3,2"/>' +
-                // Teal lubricant sheen when manchetPrepped
-                '<rect id="ex4-c2-lube" x="726" y="233" width="20" height="34" fill="#2DD4BF" fill-opacity="0.55" style="display:none"/>' +
+                '<line x1="722" y1="232" x2="722" y2="268" stroke="#1B1918" stroke-width="2" stroke-dasharray="3,2"/>' +
+                // Translucent blue-teal glijmiddel sheen on chamfered spie when manchetPrepped
+                '<g id="ex4-c2-lube" style="display:none">' +
+                  '<path d="M724,232 L740,232 L749,237 L749,263 L740,268 L724,268 Z" fill="#06B6D4" fill-opacity="0.48"/>' +
+                  '<line x1="726" y1="237" x2="744" y2="237" stroke="#CCFBF1" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>' +
+                '</g>' +
               '</g>' +
 
-              // Existing Right Pipe (open mof facing LEFT upstream + rubber manchet)
+              // Existing Right Pipe (contoured open flared mof facing LEFT upstream + contoured EPDM lip-seal manchet)
               '<g id="ex4-c2-pipe-existing">' +
-                '<rect x="774" y="224" width="30" height="52" rx="4" fill="#7E8285" stroke="#475569" stroke-width="2"/>' +
-                '<rect x="804" y="232" width="118" height="36" rx="2" fill="#7E8285" stroke="#475569" stroke-width="2"/>' +
-                '<rect x="804" y="236" width="116" height="7" fill="#CBD5E1" opacity="0.45"/>' +
-                // Rubber manchet ring inside mof groove
-                '<rect id="ex4-c2-manchet-top" x="782" y="227" width="8" height="8" rx="3" fill="#1B1918"/>' +
-                '<rect id="ex4-c2-manchet-bot" x="782" y="265" width="8" height="8" rx="3" fill="#1B1918"/>' +
+                '<path d="M775,223 L800,223 L808,232 L924,232 L924,268 L808,268 L800,277 L775,277 Q772,277 772,273 L772,227 Q772,223 775,223 Z" fill="url(#ex4-rwa-cyl)" stroke="#475569" stroke-width="1.8" stroke-linejoin="round"/>' +
+                // Cutaway inner bore + water-flow chevrons
+                '<rect x="774" y="236" width="149" height="28" fill="#1E293B" opacity="0.22"/>' +
+                '<rect x="808" y="242" width="115" height="16" fill="#0F172A" opacity="0.24"/>' +
+                '<polyline points="839,246 845,250 839,254" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<polyline points="869,246 875,250 869,254" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<polyline points="899,246 905,250 899,254" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+                // Contoured EPDM lip-seal rubber manchet inside upper/lower mof grooves
+                '<path id="ex4-c2-manchet-top" d="M780,226 L790,226 Q792,226 792,231 L786,236 Q780,235 780,231 Z" fill="#1B1918" stroke="#0F172A" stroke-width="0.9"/>' +
+                '<path id="ex4-c2-manchet-bot" d="M780,274 L790,274 Q792,274 792,269 L786,264 Q780,265 780,269 Z" fill="#1B1918" stroke="#0F172A" stroke-width="0.9"/>' +
               '</g>' +
 
               // Labels below pipes
               '<text id="ex4-c2-end-l" x="606" y="310" text-anchor="middle" fill="#1B1918" font-size="13" font-weight="700">Spie</text>' +
-              '<text id="ex4-c2-end-r" x="734" y="310" text-anchor="middle" fill="#B91C1C" font-size="13" font-weight="700">Mof &#10005;</text>' +
+              '<text id="ex4-c2-end-r" x="734" y="310" text-anchor="middle" fill="#C9122F" font-size="13" font-weight="700">Mof &#10005;</text>' +
               '<text x="856" y="310" text-anchor="middle" fill="#1B1918" font-size="13" font-weight="600">Mof + manchet</text>' +
 
               // Status & Golden Rule Box
@@ -789,19 +1199,37 @@
               '<text x="590" y="446" fill="#57534E" font-size="13" font-weight="600">Mof tegen de stroom in (spie mee)</text>' +
             '</g>' +
 
-            // SUB-GROUP C3: Phase 3 Straatkolk & Gescheiden Stelsel (RWA vs DWA)
+            // SUB-GROUP C3: Phase 3 Cutaway Straatkolk & 3D Cylindrical Shaded RWA / DWA Pipes
             '<g id="ex4-detail-phase-3" style="display:none">' +
               '<text x="578" y="69" fill="#1B1918" font-size="14" font-weight="700">Detail: Kolk aansluiten (RWA/DWA)</text>' +
 
-              // Straatkolk visual (left of detail panel)
+              // Cutaway Concrete Straatkolk (x: 592..652, y: 124..218) with grate slots, stankafsluiter, water trap & zandvang
               '<text x="622" y="114" text-anchor="middle" fill="#1B1918" font-size="13" font-weight="700">Straatkolk</text>' +
-              '<rect x="594" y="124" width="56" height="92" rx="4" fill="#94A3B8" stroke="#475569" stroke-width="2"/>' +
-              '<rect x="594" y="124" width="56" height="10" fill="#1E293B"/>' +
-              '<rect x="602" y="142" width="40" height="64" fill="#E2E8F0"/>' +
-              '<rect x="602" y="182" width="40" height="24" fill="#38BDF8" fill-opacity="0.6"/>' +
+              '<rect x="592" y="124" width="60" height="94" rx="4" fill="url(#ex4-concrete-grad)" stroke="#475569" stroke-width="2"/>' +
+              '<rect x="600" y="140" width="44" height="68" fill="#E2E8F0"/>' +
+              // Granular zandvang sediment bed
+              '<rect x="600" y="200" width="44" height="8" fill="#C49B60"/>' +
+              '<rect x="600" y="200" width="44" height="8" fill="url(#ex4-sand-pat-v2)" opacity="0.7"/>' +
+              // Blue water trap
+              '<rect x="600" y="178" width="44" height="22" fill="#38BDF8" fill-opacity="0.6"/>' +
+              // Hanging stankafsluiter baffle
+              '<path d="M644,174 L630,174 L630,194" fill="none" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/>' +
+              // Recessed cast-iron grate with 6 slots + raindrop chevrons
+              '<rect x="592" y="124" width="60" height="10" rx="1.5" fill="#1E293B"/>' +
+              '<g stroke="#64748B" stroke-width="2">' +
+                '<line x1="600" y1="126" x2="600" y2="132"/><line x1="609" y1="126" x2="609" y2="132"/>' +
+                '<line x1="618" y1="126" x2="618" y2="132"/><line x1="627" y1="126" x2="627" y2="132"/>' +
+                '<line x1="636" y1="126" x2="636" y2="132"/><line x1="645" y1="126" x2="645" y2="132"/>' +
+              '</g>' +
+              '<g stroke="#0284C7" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0.7">' +
+                '<line x1="612" y1="145" x2="612" y2="155"/><line x1="622" y1="150" x2="622" y2="161"/><line x1="634" y1="144" x2="634" y2="154"/>' +
+              '</g>' +
+              // Grey Ø125 outlet collar
+              '<rect x="647" y="178" width="8" height="12" rx="1" fill="#7E8285" stroke="#475569" stroke-width="1.2"/>' +
 
-              // Neutral symmetric decision fork (no RWA spoiler before selection!)
-              '<polyline id="ex4-c3-uitl-stub" points="650,184 670,184 690,236" fill="none" stroke="#64748B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+              // Neutral symmetric decision fork (100% neutral before click — zero spoiler!)
+              '<polyline id="ex4-c3-uitl-stub" points="654,184 670,184 690,236" fill="none" stroke="#475569" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<polyline points="654,184 670,184 690,236" fill="none" stroke="#94A3B8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' +
               '<polyline id="ex4-c3-branch-rwa" points="711,236 728,182 742,182" fill="none" stroke="#64748B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>' +
               '<polyline id="ex4-c3-branch-dwa" points="711,254 728,308 742,308" fill="none" stroke="#64748B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,4"/>' +
               '<circle id="ex4-c3-junction" cx="700" cy="245" r="14" fill="#F8FAFC" stroke="#475569" stroke-width="2.2"/>' +
@@ -809,13 +1237,19 @@
               '<line x1="636" y1="274" x2="676" y2="214" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="3,2"/>' +
               '<text x="624" y="292" text-anchor="middle" fill="#475569" font-size="13" font-weight="700">Uitlegger &Oslash;125</text>' +
 
-              // RWA Target Pipe Card (x: 744..928, y: 144..220)
-              '<rect id="ex4-c3-rwa-card" x="744" y="144" width="184" height="76" rx="10" fill="#7E8285" stroke="#475569" stroke-width="2.5"/>' +
+              // 3D Cylindrical Shaded RWA Target Pipe Barrel (x: 744..928, y: 144..220; exact 184x76 hitbox preserved)
+              '<rect id="ex4-c3-rwa-card" x="744" y="144" width="184" height="76" rx="10" fill="url(#ex4-rwa-cyl)" stroke="#475569" stroke-width="2.5"/>' +
+              '<rect x="745.5" y="149" width="4.5" height="66" rx="2" fill="#CBD5E1" fill-opacity="0.24" stroke="#334155" stroke-width="0.9" stroke-opacity="0.45"/>' +
+              '<ellipse cx="924" cy="182" rx="3" ry="30" fill="#334155" fill-opacity="0.48" stroke="#94A3B8" stroke-width="0.9" stroke-opacity="0.45"/>' +
+              '<rect x="751" y="156" width="170" height="56" rx="6" fill="#1E293B" fill-opacity="0.36"/>' +
               '<text x="836" y="174" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">RWA (grijs RAL 7037)</text>' +
               '<text x="836" y="204" text-anchor="middle" fill="#F1F5F9" font-size="13" font-weight="500">Regenwaterafvoer</text>' +
 
-              // DWA Distractor Pipe Card (x: 744..928, y: 270..346)
-              '<rect id="ex4-c3-dwa-card" x="744" y="270" width="184" height="76" rx="10" fill="#A65233" stroke="#7C361D" stroke-width="2.5"/>' +
+              // 3D Cylindrical Shaded DWA Distractor Pipe Barrel (x: 744..928, y: 270..346; exact 184x76 hitbox preserved)
+              '<rect id="ex4-c3-dwa-card" x="744" y="270" width="184" height="76" rx="10" fill="url(#ex4-dwa-cyl)" stroke="#7C361D" stroke-width="2.5"/>' +
+              '<rect x="745.5" y="275" width="4.5" height="66" rx="2" fill="#F5C0A6" fill-opacity="0.22" stroke="#542414" stroke-width="0.9" stroke-opacity="0.45"/>' +
+              '<ellipse cx="924" cy="308" rx="3" ry="30" fill="#4A2112" fill-opacity="0.50" stroke="#CF7B59" stroke-width="0.9" stroke-opacity="0.45"/>' +
+              '<rect x="751" y="282" width="170" height="56" rx="6" fill="#3F1B0E" fill-opacity="0.34"/>' +
               '<text x="836" y="300" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">DWA (bruin RAL 8023)</text>' +
               '<text x="836" y="330" text-anchor="middle" fill="#FEF2F2" font-size="13" font-weight="500">Vuilwater &rarr; RWZI</text>' +
 
@@ -825,31 +1259,72 @@
               '<text x="754" y="448" text-anchor="middle" fill="#57534E" font-size="13" font-weight="500">Gescheiden rioolstelsel (NEN/RIONED)</text>' +
             '</g>' +
 
-            // SUB-GROUP C4: Phase 4 & 5 Backfill Cutaway (NEN-EN 1610 / RAW)
+            // SUB-GROUP C4: Phase 4 & 5 Backfill Cutaway (Granular Sand Bed, Quadrant-Haunching Arrows, Handstamper & Trilplaat)
             '<g id="ex4-detail-phase-4" style="display:none">' +
               '<text x="578" y="69" fill="#1B1918" font-size="14" font-weight="700">Detail: Aanvullen (NEN-EN 1610)</text>' +
 
               // Left Backfill Diagram Box (x: 576..734, y: 106..420)
               '<rect x="576" y="106" width="158" height="314" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>' +
 
-              // Layer 3 (20-30 cm compacted layers)
+              // Layer 3 (20-30 cm compacted strata + mini trilplaat icon)
               '<rect id="ex4-c4-lay3" x="580" y="114" width="150" height="92" rx="4" fill="#F1F5F9" stroke="#CBD5E1" stroke-dasharray="4,3"/>' +
-              // Layer 2 (30 cm clean sand cover)
-              '<rect id="ex4-c4-lay2" x="580" y="210" width="150" height="74" rx="4" fill="#F1F5F9" stroke="#CBD5E1" stroke-dasharray="4,3"/>' +
-              // Layer 1 (Aanstoppen lower quadrants)
-              '<rect id="ex4-c4-lay1" x="580" y="288" width="150" height="88" rx="4" fill="#F1F5F9" stroke="#CBD5E1" stroke-dasharray="4,3"/>' +
-              // Layer 0 (Steenvrij zandbed — always present)
-              '<rect x="580" y="380" width="150" height="36" rx="4" fill="#DFC384" stroke="#B6934D" stroke-width="1"/>' +
+              '<g id="ex4-c4-lay3-tex" style="display:none" pointer-events="none">' +
+                '<rect x="580" y="114" width="150" height="92" rx="4" fill="url(#ex4-backfill-pat)"/>' +
+                '<line x1="582" y1="145" x2="728" y2="145" stroke="#9A7836" stroke-width="1.1" stroke-dasharray="5,3"/>' +
+                '<line x1="582" y1="175" x2="728" y2="175" stroke="#9A7836" stroke-width="1.1" stroke-dasharray="5,3"/>' +
+              '</g>' +
+              // Mini vector trilplaat icon (x: 686..724, y: 122..158; 0 text)
+              '<g id="ex4-c4-trilplaat" pointer-events="none" opacity="0.92">' +
+                '<path d="M688,153 L718,153 Q723,153 724,148" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>' +
+                '<rect x="694" y="139" width="18" height="12" rx="2" fill="#C9122F" stroke="#7F1D1D" stroke-width="1"/>' +
+                '<path d="M695,139 L695,133 L711,133 L711,139" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round"/>' +
+                '<polyline points="694,143 686,125 693,122" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<line x1="696" y1="158" x2="704" y2="158" stroke="#64748B" stroke-width="1.2"/><line x1="708" y1="158" x2="716" y2="158" stroke="#64748B" stroke-width="1.2"/>' +
+              '</g>' +
 
-              // PVC Pipe Cross-Section inside Layer 1
-              '<circle id="ex4-c4-pipe" cx="655" cy="336" r="34" fill="#7E8285" stroke="#475569" stroke-width="4"/>' +
-              '<circle cx="655" cy="336" r="24" fill="#334155"/>' +
+              // Layer 2 (30 cm clean sand cover + vertical bracket ticks + mini handstamper icon)
+              '<rect id="ex4-c4-lay2" x="580" y="210" width="150" height="74" rx="4" fill="#F1F5F9" stroke="#CBD5E1" stroke-dasharray="4,3"/>' +
+              '<rect id="ex4-c4-lay2-tex" x="580" y="210" width="150" height="74" rx="4" fill="url(#ex4-sand-pat-v2)" opacity="0.7" style="display:none" pointer-events="none"/>' +
+              '<g stroke="#64748B" stroke-width="1.3" pointer-events="none">' +
+                '<line x1="587" y1="215" x2="587" y2="279"/>' +
+                '<line x1="584" y1="215" x2="590" y2="215"/><line x1="584" y1="279" x2="590" y2="279"/>' +
+              '</g>' +
+              // Mini vector handstamper icon (x: 698..722, y: 218..266; 0 text)
+              '<g id="ex4-c4-stamper" pointer-events="none" opacity="0.92">' +
+                '<line x1="702" y1="221" x2="718" y2="221" stroke="#78350F" stroke-width="3" stroke-linecap="round"/>' +
+                '<line x1="710" y1="221" x2="710" y2="256" stroke="#78350F" stroke-width="2.4"/>' +
+                '<rect x="700" y="256" width="20" height="5" rx="1" fill="#334155"/>' +
+                '<path d="M701,265 Q710,268 719,265" fill="none" stroke="#64748B" stroke-width="1.2" stroke-linecap="round"/>' +
+              '</g>' +
+
+              // Layer 1 (Aanstoppen lower quadrants + curved quadrant-haunching arrows)
+              '<rect id="ex4-c4-lay1" x="580" y="288" width="150" height="88" rx="4" fill="#F1F5F9" stroke="#CBD5E1" stroke-dasharray="4,3"/>' +
+              '<rect id="ex4-c4-lay1-tex" x="580" y="288" width="150" height="88" rx="4" fill="url(#ex4-sand-pat-v2)" opacity="0.75" style="display:none" pointer-events="none"/>' +
+              // Curved quadrant-haunching arrows under lower pipe quadrants
+              '<g id="ex4-c4-haunch-arrows" stroke="#92400E" fill="#92400E" pointer-events="none">' +
+                '<path d="M594,348 Q602,370 623,368" fill="none" stroke-width="2.2" stroke-linecap="round"/>' +
+                '<polygon points="620,363.5 628,367.5 621.5,372" stroke="none"/>' +
+                '<path d="M716,348 Q708,370 687,368" fill="none" stroke-width="2.2" stroke-linecap="round"/>' +
+                '<polygon points="690,363.5 682,367.5 688.5,372" stroke="none"/>' +
+              '</g>' +
+
+              // Layer 0 (Steenvrij zandbed — always present, granular texture + concave pipe bedding cradle)
+              '<rect x="580" y="380" width="150" height="36" rx="4" fill="#E5CA8E" stroke="#B6934D" stroke-width="1"/>' +
+              '<rect x="580" y="380" width="150" height="36" rx="4" fill="url(#ex4-sand-pat-v2)" opacity="0.8"/>' +
+              '<path d="M624,380 Q655,392 686,380" fill="none" stroke="#9A7836" stroke-width="1.3"/>' +
+
+              // 3D Radial-Shaded PVC Pipe Cross-Section inside Layer 1
+              '<circle id="ex4-c4-pipe" cx="655" cy="336" r="34" fill="url(#ex4-rwa-rad)" stroke="#475569" stroke-width="3.5"/>' +
+              '<path d="M635,321 A24,24 0 0 1 666,311" fill="none" stroke="#E2E8F0" stroke-width="2.8" stroke-linecap="round" opacity="0.65"/>' +
+              '<circle cx="655" cy="336" r="23" fill="#1E293B" stroke="#334155" stroke-width="2"/>' +
 
               // Crush Warning Overlay (visible on heavy compactor error)
               '<g id="ex4-c4-crush" style="display:none">' +
                 '<ellipse cx="655" cy="336" rx="40" ry="26" fill="none" stroke="#ED1A3B" stroke-width="3.5" stroke-dasharray="5,3"/>' +
                 '<line x1="655" y1="242" x2="655" y2="296" stroke="#ED1A3B" stroke-width="4"/>' +
                 '<polygon points="645,288 665,288 655,302" fill="#ED1A3B"/>' +
+                '<line x1="613" y1="322" x2="621" y2="328" stroke="#ED1A3B" stroke-width="2.2" stroke-linecap="round"/>' +
+                '<line x1="697" y1="322" x2="689" y2="328" stroke="#ED1A3B" stroke-width="2.2" stroke-linecap="round"/>' +
               '</g>' +
 
               // Right Layer Descriptions (x = 748)
@@ -869,7 +1344,7 @@
               '<text id="ex4-c4-stat" x="754" y="456" text-anchor="middle" fill="#1B1918" font-size="13" font-weight="700">Werkvolgorde: stap 1 &rarr; 2 &rarr; 3</text>' +
             '</g>' +
 
-            // INTERACTIVE SVG HOTSPOTS (ALL >= 72x72 SVG units -> >= 48x48 CSS px at 1024px; hidden via display:none when inactive!)
+            // INTERACTIVE SVG HOTSPOTS (ALL >= 72x72 SVG units -> >= 47x47 CSS px at 1024px; hidden via display:none when inactive!)
             '<g data-testid="svg-hotspot-spoil" class="svg-interactive" role="button" tabindex="0" aria-label="Verplaats uitgekomen grond buiten 0,50 m ontlaststrook">' +
               '<rect x="130" y="118" width="118" height="72" rx="8" fill="transparent" pointer-events="all"/>' +
             '</g>' +
@@ -909,7 +1384,7 @@
             '<rect x="488" y="506" width="14" height="12" rx="2" fill="#64748B" stroke="#1E293B" stroke-width="1"/>' +
             '<text id="ex4-leg-4" x="508" y="517" fill="#1B1918" font-size="13" font-weight="500">Sleufbekisting</text>' +
 
-            '<rect x="668" y="506" width="14" height="12" rx="2" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>' +
+            '<rect x="668" y="506" width="14" height="12" rx="2" fill="#DCFCE7" stroke="#15803D" stroke-width="1.2"/>' +
             '<text id="ex4-leg-5" x="688" y="517" fill="#1B1918" font-size="13" font-weight="500">Ontlaststrook &ge; 0,50 m</text>' +
           '</svg>'
         );
@@ -918,6 +1393,7 @@
       function mount(containerEl, opts) {
         opts = opts || {};
         var core = window.GWWCore || {};
+        var UI_ICONS = Object.assign({}, DEFAULT_UI_ICONS, (core && core.UI_ICONS) || {});
         var escapeHtml = core.escapeHtml || function (s) { return String(s); };
         var safeStorage = core.safeStorage || { get: function (k, f) { return f; }, set: function () {} };
 
@@ -926,6 +1402,7 @@
         var timers = new Set();
         var rafs = new Set();
         var docListeners = [];
+        var glossaryOpenMeta = { openedAt: 0, x: 0, y: 0, hasCoord: false };
 
         function addTimer(fn, ms) {
           var id = window.setTimeout(function () {
@@ -976,85 +1453,94 @@
         }
 
         var soundButtonMarkup = opts.hideSoundToggle ? '' : (
-          '<button type="button" data-testid="btn-sound-toggle" aria-pressed="true" class="tap-target inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#E2E5EA] bg-white hover:bg-[#F4F5F7] text-xs sm:text-sm font-semibold text-westpoort-dark transition-colors">' +
-            '<span data-role="sound-icon" aria-hidden="true">&#128266;</span>' +
+          '<button type="button" data-testid="btn-sound-toggle" aria-pressed="true" aria-label="Geluid aan of uit zetten" class="tap-target wp-btn-secondary inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium">' +
+            '<span data-role="sound-icon" class="inline-flex items-center" aria-hidden="true">' + UI_ICONS.soundOn + '</span>' +
             '<span data-role="sound-label">Geluid aan</span>' +
           '</button>'
         );
 
         containerEl.innerHTML =
           '<div data-testid="exercise-root" data-exercise-id="4" data-completed="false" data-phase="1" class="space-y-4">' +
-            // Top Exercise Bar
+            // Top Unified Exercise Toolbar
             '<div class="wp-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">' +
               '<div class="min-w-0">' +
-                '<div class="flex flex-wrap items-center gap-2 mb-1">' +
-                  '<span class="px-2 py-0.5 rounded bg-westpoort-dark text-white text-xs font-bold tracking-wide">Oefening 4</span>' +
-                  '<span class="px-2 py-0.5 rounded bg-westpoort-redSoft text-westpoort-red text-xs font-semibold">P6-K1-W1</span>' +
-                  '<span class="px-2 py-0.5 rounded bg-[#F1F5F9] text-westpoort-dark text-xs font-semibold">P5-K1-W2/W3 &bull; P6-K1-W3/W4</span>' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FDF2F4] text-[#C9122F] border border-[#F5C2CB] text-xs font-semibold">Oefening 4 &bull; Gevorderd</span>' +
+                  '<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F4F5F7] text-[#57534E] border border-[#DDE1E8] text-xs font-medium">P6-K1-W1</span>' +
+                  '<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F4F5F7] text-[#57534E] border border-[#DDE1E8] text-xs font-medium">P5-K1-W2/W3 &bull; P6-K1-W3/W4</span>' +
                 '</div>' +
-                '<h1 class="text-lg sm:text-xl font-bold text-westpoort-dark tracking-tight leading-snug">Sleufveiligheid, bemaling &amp; rioolaansluiting</h1>' +
+                '<h1 class="mt-1 text-base sm:text-lg font-bold text-[#1B1918] tracking-[-0.015em] leading-snug">Sleufveiligheid, bemaling &amp; rioolaansluiting</h1>' +
               '</div>' +
               '<div class="flex flex-wrap items-center gap-2">' +
-                '<div class="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg bg-[#F4F5F7] border border-[#E2E5EA] text-xs sm:text-sm font-semibold text-westpoort-dark">' +
-                  '<span class="text-westpoort-muted">Fouten:</span>' +
-                  '<span data-testid="error-counter" class="wp-tabular font-bold text-westpoort-dark">0</span>' +
+                '<div class="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-[#F4F5F7] border border-[#E2E5EA] text-sm font-medium text-[#1B1918]">' +
+                  '<span class="text-[#57534E]">Fouten:</span>' +
+                  '<span data-testid="error-counter" class="wp-tabular font-bold text-[#1B1918]">0</span>' +
                 '</div>' +
-                '<button type="button" data-testid="btn-glossary" class="tap-target inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#E2E5EA] bg-white hover:bg-[#F4F5F7] text-xs sm:text-sm font-semibold text-westpoort-dark transition-colors">' +
-                  '<span aria-hidden="true">&#128214;</span><span>Vakbegrippen</span>' +
+                '<button type="button" data-testid="btn-glossary" class="tap-target wp-btn-secondary inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium">' +
+                  UI_ICONS.book + '<span>Vakbegrippen</span>' +
                 '</button>' +
                 soundButtonMarkup +
-                '<button type="button" data-testid="btn-reset" class="tap-target inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-westpoort-dark hover:bg-[#33302E] text-white text-xs sm:text-sm font-semibold transition-colors">' +
-                  '<span aria-hidden="true">&#8635;</span><span>Opnieuw</span>' +
+                '<button type="button" data-testid="btn-reset" class="tap-target wp-btn-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold">' +
+                  UI_ICONS.reset + '<span>Opnieuw</span>' +
                 '</button>' +
               '</div>' +
             '</div>' +
 
-            // Two-Column Responsive Layout
-            '<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">' +
-              // Left Stage (SVG + Direct Feedback)
-              '<div class="lg:col-span-8 min-w-0 space-y-3">' +
-                '<div class="wp-card p-2 sm:p-3">' +
-                  buildWorkplaceSvgMarkup() +
+            // Unified Workspace Grid Split
+            '<div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_316px] xl:grid-cols-[minmax(0,1fr)_344px] gap-4 items-start">' +
+              // Left Stage (Above-SVG Phase Strip + SVG + Unified Flush-Bar Feedback)
+              '<div class="min-w-0 space-y-3">' +
+                '<div class="wp-card p-2 sm:p-2.5">' +
+                  '<div data-slot="above-svg" data-role="phase-strip" class="mb-2 px-1 flex flex-wrap items-center justify-between gap-2 text-xs"></div>' +
+                  '<div class="w-full max-w-full overflow-hidden rounded-lg border border-[#E2E5EA] bg-[#F8FAFC]">' +
+                    buildWorkplaceSvgMarkup() +
+                  '</div>' +
                 '</div>' +
 
-                '<div data-testid="feedback-panel" role="status" aria-live="polite" data-feedback-type="info" class="wp-card p-3.5 sm:p-4 border-l-4 border-l-[#0284C7] transition-colors">' +
-                  '<div class="flex items-start gap-3">' +
-                    '<span data-role="fb-badge" class="shrink-0 mt-0.5 inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold bg-[#E0F2FE] text-[#0369A1]" aria-hidden="true">i</span>' +
+                '<div data-testid="feedback-panel" role="status" aria-live="polite" data-feedback-type="info" class="wp-feedback no-print">' +
+                  '<div class="flex items-start gap-2.5">' +
+                    '<span data-slot="feedback-icon" data-role="fb-badge" class="shrink-0 mt-0.5 inline-flex items-center justify-center" aria-hidden="true"></span>' +
                     '<div class="min-w-0">' +
-                      '<div data-role="fb-title" class="text-sm font-bold text-westpoort-dark"></div>' +
-                      '<p data-role="fb-body" class="text-sm text-westpoort-muted mt-0.5 leading-relaxed"></p>' +
+                      '<div data-role="fb-title" class="text-sm font-bold leading-snug"></div>' +
+                      '<p data-role="fb-body" class="text-sm mt-0.5 leading-relaxed"></p>' +
                     '</div>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
 
-              // Right Column (Control Deck + Progress Checklist)
-              '<div class="lg:col-span-4 min-w-0 space-y-3">' +
+              // Right Column (Control Deck TOP + Voortgangschecklist BOTTOM)
+              '<aside class="min-w-0 space-y-3">' +
                 '<div data-testid="control-deck" class="wp-card p-4"></div>' +
 
-                '<div class="wp-card p-4">' +
-                  '<h2 class="text-sm font-bold text-westpoort-dark mb-3">Voortgangschecklist</h2>' +
-                  '<ol data-testid="progress-checklist" class="space-y-2"></ol>' +
+                '<div class="wp-card p-3.5 sm:p-4">' +
+                  '<div class="flex items-center justify-between gap-2 mb-2">' +
+                    '<h2 class="text-xs font-bold uppercase tracking-wider text-[#57534E]">Voortgangschecklist</h2>' +
+                    '<span data-role="progress-count" class="text-xs font-bold wp-tabular text-[#1B1918]">0 / 6</span>' +
+                  '</div>' +
+                  '<div class="h-1.5 w-full rounded-full bg-[#E2E5EA] overflow-hidden mb-3" aria-hidden="true">' +
+                    '<div data-role="progress-bar" class="h-full rounded-full bg-[#15803D]" style="width:0%"></div>' +
+                  '</div>' +
+                  '<ol data-testid="progress-checklist" class="space-y-1.5"></ol>' +
                 '</div>' +
-              '</div>' +
+              '</aside>' +
             '</div>' +
 
-            // Tap-to-Open Glossary Modal
-            '<div data-testid="glossary-modal" role="dialog" aria-modal="true" aria-labelledby="ex4-glossary-title" class="hidden fixed inset-0 z-50 bg-black/50 p-3 sm:p-6 flex items-center justify-center">' +
-              '<div class="bg-white rounded-2xl border border-[#E2E5EA] shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">' +
+            // Accessible Tap-to-Open Glossary Modal
+            '<div data-testid="glossary-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="ex4-glossary-title" class="hidden wp-modal-hidden !mt-0 fixed inset-0 z-50 bg-[#1B1918]/50 p-3 sm:p-6 flex items-center justify-center no-print">' +
+              '<div class="bg-white rounded-2xl border border-[#DDE1E8] shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">' +
                 '<div class="px-5 py-4 border-b border-[#E2E5EA] flex items-center justify-between gap-3">' +
                   '<div>' +
-                    '<h2 id="ex4-glossary-title" class="text-base sm:text-lg font-bold text-westpoort-dark">Vakbegrippen &mdash; Sleufveiligheid, Bemaling &amp; Riolering</h2>' +
-                    '<p class="text-xs text-westpoort-muted mt-0.5">KD Grond-, water- en wegenbouw (Crebonr. 23303)</p>' +
+                    '<h2 id="ex4-glossary-title" class="text-base sm:text-lg font-bold text-[#1B1918]">Vakbegrippen &mdash; Sleufveiligheid, Bemaling &amp; Riolering</h2>' +
+                    '<p class="text-xs text-[#57534E] mt-0.5">KD Grond-, water- en wegenbouw (Crebonr. 23303)</p>' +
                   '</div>' +
-                  '<button type="button" data-testid="btn-glossary-close" class="tap-target px-3.5 py-2 rounded-lg border border-[#E2E5EA] bg-[#F4F5F7] hover:bg-[#E2E5EA] text-sm font-semibold text-westpoort-dark">Sluiten</button>' +
+                  '<button type="button" data-testid="btn-glossary-close" class="tap-target wp-btn-secondary px-3.5 py-2 rounded-lg text-sm font-semibold">Sluiten</button>' +
                 '</div>' +
-                '<div class="p-5 overflow-y-auto space-y-2.5">' +
+                '<div tabindex="0" class="p-4 sm:p-5 overflow-y-auto space-y-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#ED1A3B]">' +
                   GLOSSARY_TERMS.map(function (item) {
                     return (
                       '<div class="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E5EA]">' +
-                        '<div class="text-sm font-bold text-westpoort-dark">' + escapeHtml(item.term) + '</div>' +
-                        '<div class="text-xs sm:text-sm text-westpoort-muted mt-0.5 leading-relaxed">' + escapeHtml(item.desc) + '</div>' +
+                        '<div class="text-sm font-bold text-[#1B1918]">' + escapeHtml(item.term) + '</div>' +
+                        '<div class="text-xs sm:text-sm text-[#57534E] mt-0.5 leading-relaxed">' + escapeHtml(item.desc) + '</div>' +
                       '</div>'
                     );
                   }).join('') +
@@ -1065,12 +1551,15 @@
 
         // Scoped DOM refs
         var rootEl = containerEl.querySelector('[data-testid="exercise-root"]');
+        var phaseStripEl = rootEl.querySelector('[data-role="phase-strip"]');
         var feedbackPanel = rootEl.querySelector('[data-testid="feedback-panel"]');
         var fbBadge = feedbackPanel.querySelector('[data-role="fb-badge"]');
         var fbTitle = feedbackPanel.querySelector('[data-role="fb-title"]');
         var fbBody = feedbackPanel.querySelector('[data-role="fb-body"]');
         var controlDeck = rootEl.querySelector('[data-testid="control-deck"]');
         var checklistEl = rootEl.querySelector('[data-testid="progress-checklist"]');
+        var progressCountEl = rootEl.querySelector('[data-role="progress-count"]');
+        var progressBarEl = rootEl.querySelector('[data-role="progress-bar"]');
         var errorCounterEl = rootEl.querySelector('[data-testid="error-counter"]');
         var btnReset = rootEl.querySelector('[data-testid="btn-reset"]');
         var btnSound = rootEl.querySelector('[data-testid="btn-sound-toggle"]');
@@ -1085,6 +1574,7 @@
         var soilWater = q('#ex4-soil-water');
         var gwsLineL = q('#ex4-gws-line-l');
         var gwsLineR = q('#ex4-gws-line-r');
+        var looseWalls = q('#ex4-loose-walls');
         var trenchWater = q('#ex4-trench-water');
         var spoilBad = q('#ex4-spoil-bad');
         var spoilOk = q('#ex4-spoil-ok');
@@ -1094,8 +1584,11 @@
         var pipeRwaGhost = q('#ex4-pipe-rwa-ghost');
         var pipeRwaSolid = q('#ex4-pipe-rwa-solid');
         var bemalingGroup = q('#ex4-bemaling-group');
+        var hoseFlowOk = q('#ex4-hose-flow-ok');
         var tankBody = q('#ex4-tank-body');
         var tankLiquid = q('#ex4-tank-liquid');
+        var tankOil = q('#ex4-tank-oil');
+        var tankRipples = q('#ex4-tank-ripples');
         var shoringGroup = q('#ex4-shoring-group');
         var ladderGroup = q('#ex4-ladder-group');
         var uitleggerXsec = q('#ex4-uitlegger-xsec');
@@ -1147,18 +1640,37 @@
           btnSound.setAttribute('aria-pressed', isMuted ? 'false' : 'true');
           var iconEl = btnSound.querySelector('[data-role="sound-icon"]');
           var labelEl = btnSound.querySelector('[data-role="sound-label"]');
-          if (iconEl) iconEl.innerHTML = isMuted ? '&#128263;' : '&#128266;';
+          if (iconEl) iconEl.innerHTML = isMuted ? UI_ICONS.soundOff : UI_ICONS.soundOn;
           if (labelEl) labelEl.textContent = isMuted ? 'Geluid uit' : 'Geluid aan';
         }
 
-        function setGlossaryOpen(open) {
+        function isGlossaryBounceEvent(ev) {
+          if (!ev) return false;
+          var elapsed = Date.now() - glossaryOpenMeta.openedAt;
+          if (ev.detail > 1 && elapsed < 500) return true;
+          if (!glossaryOpenMeta.hasCoord || elapsed >= 400) return false;
+          var cx = typeof ev.clientX === 'number' ? ev.clientX : 0;
+          var cy = typeof ev.clientY === 'number' ? ev.clientY : 0;
+          if (cx === 0 && cy === 0) return false;
+          var dx = cx - glossaryOpenMeta.x;
+          var dy = cy - glossaryOpenMeta.y;
+          return (dx * dx + dy * dy) <= (24 * 24);
+        }
+
+        function setGlossaryOpen(open, triggerEv) {
+          var wasOpen = state.glossaryOpen;
           state.glossaryOpen = Boolean(open);
           if (state.glossaryOpen) {
-            glossaryModal.classList.remove('hidden');
-            btnGlossaryClose.focus();
+            var cx = triggerEv && typeof triggerEv.clientX === 'number' ? triggerEv.clientX : 0;
+            var cy = triggerEv && typeof triggerEv.clientY === 'number' ? triggerEv.clientY : 0;
+            glossaryOpenMeta = { openedAt: Date.now(), x: cx, y: cy, hasCoord: (cx !== 0 || cy !== 0) };
+            glossaryModal.classList.remove('hidden', 'wp-modal-hidden');
+            glossaryModal.setAttribute('aria-hidden', 'false');
+            if (btnGlossaryClose) btnGlossaryClose.focus();
           } else {
-            glossaryModal.classList.add('hidden');
-            if (btnGlossary) btnGlossary.focus();
+            glossaryModal.classList.add('hidden', 'wp-modal-hidden');
+            glossaryModal.setAttribute('aria-hidden', 'true');
+            if (wasOpen && btnGlossary) btnGlossary.focus();
           }
         }
 
@@ -1167,7 +1679,7 @@
           if (status === 'ok') {
             bgEl.setAttribute('fill', '#F0FDF4');
             bgEl.setAttribute('stroke', '#86EFAC');
-            valEl.setAttribute('fill', '#166534');
+            valEl.setAttribute('fill', '#14532D');
           } else if (status === 'warn') {
             bgEl.setAttribute('fill', '#FFFBEB');
             bgEl.setAttribute('stroke', '#F59E0B');
@@ -1175,12 +1687,41 @@
           } else {
             bgEl.setAttribute('fill', '#F8FAFC');
             bgEl.setAttribute('stroke', '#E2E5EA');
-            valEl.setAttribute('fill', '#B91C1C');
+            valEl.setAttribute('fill', '#C9122F');
           }
         }
 
+        function renderPhaseStrip() {
+          if (!phaseStripEl) return;
+          var titles = {
+            1: 'Sleufveiligheid & bemaling',
+            2: 'Rioolbuis leggen (mof/spie)',
+            3: 'Straatkolk aansluiten (RWA)',
+            4: 'Aanvullen & verdichten',
+            5: 'Sleuf veilig opgeleverd'
+          };
+          var done = state.phase === 5;
+          var pillCls = done
+            ? 'bg-[#DCFCE7] text-[#14532D] border-[#BBF7D0]'
+            : 'bg-[#FDF2F4] text-[#C9122F] border-[#F5C2CB]';
+          var pillTxt = done ? 'Afgerond' : ('Stap ' + state.phase + ' van 4');
+
+          var segs = '';
+          for (var i = 1; i <= 4; i++) {
+            var segCol = i < state.phase ? 'bg-[#15803D]' : (i === state.phase ? 'bg-[#ED1A3B]' : 'bg-[#DDE1E8]');
+            segs += '<span class="inline-block w-6 h-1.5 rounded-full ' + segCol + '"></span>';
+          }
+
+          phaseStripEl.innerHTML =
+            '<div class="flex flex-wrap items-center gap-2 min-w-0">' +
+              '<span class="inline-flex items-center px-2 py-0.5 rounded-md border font-semibold wp-tabular ' + pillCls + '">' + pillTxt + '</span>' +
+              '<span class="font-medium text-[#1B1918] truncate">' + escapeHtml(titles[state.phase] || titles[1]) + '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">' + segs + '</div>';
+        }
+
         function renderSvg() {
-          // Header phase badge
+          // Header phase badge (WCAG AA >= 5.02:1 with white text)
           var phaseLabels = {
             1: 'Fase 1/4: Sleufveiligheid',
             2: 'Fase 2/4: Rioolbuis leggen',
@@ -1189,7 +1730,7 @@
             5: 'Voltooid: Sleuf opgeleverd ✓'
           };
           hdrR.textContent = phaseLabels[state.phase] || phaseLabels[1];
-          hdrPill.setAttribute('fill', state.completed ? '#16A34A' : '#ED1A3B');
+          hdrPill.setAttribute('fill', state.completed ? '#15803D' : '#C9122F');
 
           // Groundwater elevation in left cross-section
           var drained = state.waterAlertResolved;
@@ -1213,6 +1754,9 @@
 
           // Shoring, Ladder, Open Bemaling (withdrawn at backfillStage === 3)
           var equipmentVisible = state.backfillStage < 3;
+          if (looseWalls) {
+            looseWalls.style.display = (!state.shoringPlaced && equipmentVisible) ? '' : 'none';
+          }
           shoringGroup.style.display = (state.shoringPlaced && equipmentVisible) ? '' : 'none';
           ladderGroup.style.display = (state.ladderPlaced && equipmentVisible) ? '' : 'none';
           bLadder.style.display = (state.ladderPlaced && equipmentVisible) ? '' : 'none';
@@ -1221,12 +1765,18 @@
           if (state.pumpStarted) {
             if (state.waterAlertResolved) {
               tankBody.setAttribute('fill', '#DCFCE7');
-              tankBody.setAttribute('stroke', '#16A34A');
+              tankBody.setAttribute('stroke', '#15803D');
               tankLiquid.setAttribute('fill', '#38BDF8');
+              if (tankOil) tankOil.style.display = 'none';
+              if (tankRipples) tankRipples.style.display = '';
+              if (hoseFlowOk) hoseFlowOk.style.display = '';
             } else {
               tankBody.setAttribute('fill', '#FEF3C7');
               tankBody.setAttribute('stroke', '#D97706');
               tankLiquid.setAttribute('fill', '#F59E0B');
+              if (tankOil) tankOil.style.display = '';
+              if (tankRipples) tankRipples.style.display = 'none';
+              if (hoseFlowOk) hoseFlowOk.style.display = 'none';
             }
           }
           bWaterAlert.style.display = (state.waterAlertTriggered && !state.waterAlertResolved) ? '' : 'none';
@@ -1257,7 +1807,7 @@
           detailP3.style.display = state.phase === 3 ? '' : 'none';
           detailP4.style.display = (state.phase === 4 || state.phase === 5) ? '' : 'none';
 
-          // Update C1 (Phase 1)
+          // Update C1 (Phase 1 calibrated peilbuis)
           styleStatusRow(q('#ex4-c1-r1-bg'), q('#ex4-c1-r1-val'), state.spoilMoved ? 'OK ✓' : 'Open', state.spoilMoved ? 'ok' : 'open');
           styleStatusRow(q('#ex4-c1-r2-bg'), q('#ex4-c1-r2-val'), state.shoringPlaced ? 'OK ✓' : 'Open', state.shoringPlaced ? 'ok' : 'open');
           styleStatusRow(q('#ex4-c1-r3-bg'), q('#ex4-c1-r3-val'), state.ladderPlaced ? 'OK ✓' : 'Open', state.ladderPlaced ? 'ok' : 'open');
@@ -1270,48 +1820,68 @@
           }
 
           var tubeWater = q('#ex4-c1-tube-water');
+          var tubeMeniscus = q('#ex4-c1-meniscus');
+          var tubeOilBar = q('#ex4-c1-oil-bar');
           var c1Gw1 = q('#ex4-c1-gw1');
           var c1Wq = q('#ex4-c1-wq');
           if (state.waterAlertResolved) {
             tubeWater.setAttribute('y', '424');
             tubeWater.setAttribute('height', '24');
             tubeWater.setAttribute('fill', '#0284C7');
+            if (tubeMeniscus) {
+              tubeMeniscus.setAttribute('cy', '424');
+              tubeMeniscus.setAttribute('fill', '#7DD3FC');
+              tubeMeniscus.setAttribute('stroke', '#0369A1');
+            }
+            if (tubeOilBar) tubeOilBar.style.display = 'none';
             c1Gw1.textContent = 'Peil: -2,00 m (droog)';
-            c1Gw1.setAttribute('fill', '#166534');
+            c1Gw1.setAttribute('fill', '#14532D');
             c1Wq.textContent = 'Gemeld + opvangtank OK';
-            c1Wq.setAttribute('fill', '#166534');
+            c1Wq.setAttribute('fill', '#14532D');
           } else if (state.waterAlertTriggered) {
             tubeWater.setAttribute('y', '346');
             tubeWater.setAttribute('height', '102');
             tubeWater.setAttribute('fill', '#F59E0B');
+            if (tubeMeniscus) {
+              tubeMeniscus.setAttribute('cy', '346');
+              tubeMeniscus.setAttribute('fill', '#FDE68A');
+              tubeMeniscus.setAttribute('stroke', '#B45309');
+            }
+            if (tubeOilBar) tubeOilBar.style.display = '';
             c1Gw1.textContent = 'Peil: -1,15 m (nat)';
             c1Gw1.setAttribute('fill', '#B45309');
             c1Wq.textContent = 'ALERT: zout/vervuild!';
-            c1Wq.setAttribute('fill', '#B91C1C');
+            c1Wq.setAttribute('fill', '#C9122F');
           } else {
             tubeWater.setAttribute('y', '346');
             tubeWater.setAttribute('height', '102');
             tubeWater.setAttribute('fill', '#38BDF8');
+            if (tubeMeniscus) {
+              tubeMeniscus.setAttribute('cy', '346');
+              tubeMeniscus.setAttribute('fill', '#BAE6FD');
+              tubeMeniscus.setAttribute('stroke', '#0284C7');
+            }
+            if (tubeOilBar) tubeOilBar.style.display = 'none';
             c1Gw1.textContent = 'Peil: -1,15 m (nat)';
             c1Gw1.setAttribute('fill', '#0369A1');
             c1Wq.textContent = 'Status: pomp uit';
             c1Wq.setAttribute('fill', '#57534E');
           }
 
-          // Update C2 (Phase 2)
+          // Update C2 (Phase 2 cylindrical PVC cutaway)
           var isOrientOk = state.pipeOrientation === 'correct';
           q('#ex4-c2-pipe-wrong').style.display = isOrientOk ? 'none' : '';
           q('#ex4-c2-pipe-ok').style.display = isOrientOk ? '' : 'none';
           q('#ex4-c2-lube').style.display = (isOrientOk && state.manchetPrepped) ? '' : 'none';
           q('#ex4-c2-end-l').textContent = isOrientOk ? 'Mof' : 'Spie';
           q('#ex4-c2-end-r').textContent = isOrientOk ? 'Spie ✓' : 'Mof ✕';
-          q('#ex4-c2-end-r').setAttribute('fill', isOrientOk ? '#166534' : '#B91C1C');
-          q('#ex4-c2-manchet-top').setAttribute('fill', state.manchetPrepped ? '#16A34A' : '#1B1918');
-          q('#ex4-c2-manchet-bot').setAttribute('fill', state.manchetPrepped ? '#16A34A' : '#1B1918');
+          q('#ex4-c2-end-r').setAttribute('fill', isOrientOk ? '#14532D' : '#C9122F');
+          q('#ex4-c2-manchet-top').setAttribute('fill', state.manchetPrepped ? '#15803D' : '#1B1918');
+          q('#ex4-c2-manchet-bot').setAttribute('fill', state.manchetPrepped ? '#15803D' : '#1B1918');
           q('#ex4-c2-stat-1').textContent = state.manchetPrepped ? 'Manchet & glijmiddel: OK ✓' : 'Manchet & glijmiddel: nog doen';
-          q('#ex4-c2-stat-1').setAttribute('fill', state.manchetPrepped ? '#166534' : '#B45309');
+          q('#ex4-c2-stat-1').setAttribute('fill', state.manchetPrepped ? '#14532D' : '#B45309');
 
-          // Update C3 (Phase 3)
+          // Update C3 (Phase 3 cutaway straatkolk & 3D cylindrical RWA/DWA)
           var c3DwaCard = q('#ex4-c3-dwa-card');
           var c3BranchDwa = q('#ex4-c3-branch-dwa');
           var c3Prompt = q('#ex4-c3-prompt');
@@ -1321,7 +1891,7 @@
             c3DwaCard.setAttribute('stroke-width', '4');
             if (c3BranchDwa) c3BranchDwa.setAttribute('stroke', '#ED1A3B');
             c3Prompt.textContent = 'FOUT: geen regenwater op DWA!';
-            c3Prompt.setAttribute('fill', '#B91C1C');
+            c3Prompt.setAttribute('fill', '#C9122F');
             c3MsgBox.setAttribute('fill', '#FEF2F2');
             c3MsgBox.setAttribute('stroke', '#FCA5A5');
           } else {
@@ -1334,10 +1904,14 @@
             c3MsgBox.setAttribute('stroke', '#CBD5E1');
           }
 
-          // Update C4 (Phase 4 & 5)
+          // Update C4 (Phase 4 & 5 granular backfill, haunching arrows & compactors)
           var lay1 = q('#ex4-c4-lay1');
           var lay2 = q('#ex4-c4-lay2');
           var lay3 = q('#ex4-c4-lay3');
+          var lay1Tex = q('#ex4-c4-lay1-tex');
+          var lay2Tex = q('#ex4-c4-lay2-tex');
+          var lay3Tex = q('#ex4-c4-lay3-tex');
+          var haunchArrows = q('#ex4-c4-haunch-arrows');
           var l1s = q('#ex4-c4-l1s');
           var l2s = q('#ex4-c4-l2s');
           var l3s = q('#ex4-c4-l3s');
@@ -1346,34 +1920,42 @@
           var c4StatBox = q('#ex4-c4-stat-box');
 
           lay1.setAttribute('fill', state.backfillStage >= 1 ? '#ECD7A1' : '#F1F5F9');
-          lay1.setAttribute('stroke', state.backfillStage >= 1 ? '#16A34A' : '#CBD5E1');
+          lay1.setAttribute('stroke', state.backfillStage >= 1 ? '#15803D' : '#CBD5E1');
           lay1.setAttribute('stroke-dasharray', state.backfillStage >= 1 ? 'none' : '4,3');
+          if (lay1Tex) lay1Tex.style.display = state.backfillStage >= 1 ? '' : 'none';
+          if (haunchArrows) {
+            var haunchCol = state.backfillStage >= 1 ? '#15803D' : '#92400E';
+            haunchArrows.setAttribute('stroke', haunchCol);
+            haunchArrows.setAttribute('fill', haunchCol);
+          }
           l1s.textContent = state.backfillStage >= 1 ? 'Aangestopt ✓' : 'Onderkwadranten';
-          l1s.setAttribute('fill', state.backfillStage >= 1 ? '#166534' : '#57534E');
+          l1s.setAttribute('fill', state.backfillStage >= 1 ? '#14532D' : '#57534E');
 
           lay2.setAttribute('fill', state.backfillStage >= 2 ? '#DFC37F' : '#F1F5F9');
-          lay2.setAttribute('stroke', state.backfillStage >= 2 ? '#16A34A' : '#CBD5E1');
+          lay2.setAttribute('stroke', state.backfillStage >= 2 ? '#15803D' : '#CBD5E1');
           lay2.setAttribute('stroke-dasharray', state.backfillStage >= 2 ? 'none' : '4,3');
+          if (lay2Tex) lay2Tex.style.display = state.backfillStage >= 2 ? '' : 'none';
           l2s.textContent = state.backfillStage >= 2 ? 'Aangebracht ✓' : 'Licht verdichten';
-          l2s.setAttribute('fill', state.backfillStage >= 2 ? '#166534' : '#57534E');
+          l2s.setAttribute('fill', state.backfillStage >= 2 ? '#14532D' : '#57534E');
 
           lay3.setAttribute('fill', state.backfillStage >= 3 ? '#D6B772' : '#F1F5F9');
-          lay3.setAttribute('stroke', state.backfillStage >= 3 ? '#16A34A' : '#CBD5E1');
+          lay3.setAttribute('stroke', state.backfillStage >= 3 ? '#15803D' : '#CBD5E1');
           lay3.setAttribute('stroke-dasharray', state.backfillStage >= 3 ? 'none' : '4,3');
+          if (lay3Tex) lay3Tex.style.display = state.backfillStage >= 3 ? '' : 'none';
           l3s.textContent = state.backfillStage >= 3 ? 'Afgerond ✓' : 'Verdichten + trekken';
-          l3s.setAttribute('fill', state.backfillStage >= 3 ? '#166534' : '#57534E');
+          l3s.setAttribute('fill', state.backfillStage >= 3 ? '#14532D' : '#57534E');
 
           c4Crush.style.display = state.crushWarningActive ? '' : 'none';
           if (state.backfillStage === 3) {
             c4Stat.textContent = 'Sleuf veilig opgeleverd ✓';
-            c4Stat.setAttribute('fill', '#166534');
+            c4Stat.setAttribute('fill', '#14532D');
             c4StatBox.setAttribute('fill', '#F0FDF4');
             c4StatBox.setAttribute('stroke', '#86EFAC');
           } else if (state.crushWarningActive) {
             c4Stat.textContent = state.backfillStage === 2
               ? 'FOUT: niet volstorten, laagsgewijs!'
               : 'STOP: buisbreuk bij zwaar trillen!';
-            c4Stat.setAttribute('fill', '#B91C1C');
+            c4Stat.setAttribute('fill', '#C9122F');
             c4StatBox.setAttribute('fill', '#FEF2F2');
             c4StatBox.setAttribute('stroke', '#FCA5A5');
           } else {
@@ -1396,29 +1978,9 @@
 
         function renderFeedback() {
           feedbackPanel.setAttribute('data-feedback-type', state.feedbackType);
+          fbBadge.innerHTML = UI_ICONS[state.feedbackType] || UI_ICONS.info;
           fbTitle.textContent = state.feedbackTitle;
           fbBody.textContent = state.feedbackBody;
-
-          feedbackPanel.classList.remove('border-l-[#0284C7]', 'border-l-[#16A34A]', 'border-l-[#ED1A3B]', 'border-l-[#D97706]', 'bg-[#FEF2F2]', 'bg-[#F0FDF4]', 'bg-[#FFFBEB]');
-          fbBadge.classList.remove('bg-[#E0F2FE]', 'text-[#0369A1]', 'bg-[#DCFCE7]', 'text-[#15803D]', 'bg-[#FEE2E2]', 'text-[#B91C1C]', 'bg-[#FEF3C7]', 'text-[#B45309]');
-
-          if (state.feedbackType === 'success') {
-            feedbackPanel.classList.add('border-l-[#16A34A]', 'bg-[#F0FDF4]');
-            fbBadge.classList.add('bg-[#DCFCE7]', 'text-[#15803D]');
-            fbBadge.textContent = '✓';
-          } else if (state.feedbackType === 'error') {
-            feedbackPanel.classList.add('border-l-[#ED1A3B]', 'bg-[#FEF2F2]');
-            fbBadge.classList.add('bg-[#FEE2E2]', 'text-[#B91C1C]');
-            fbBadge.textContent = '!';
-          } else if (state.feedbackType === 'warning') {
-            feedbackPanel.classList.add('border-l-[#D97706]', 'bg-[#FFFBEB]');
-            fbBadge.classList.add('bg-[#FEF3C7]', 'text-[#B45309]');
-            fbBadge.textContent = '!';
-          } else {
-            feedbackPanel.classList.add('border-l-[#0284C7]');
-            fbBadge.classList.add('bg-[#E0F2FE]', 'text-[#0369A1]');
-            fbBadge.textContent = 'i';
-          }
         }
 
         function renderChecklist() {
@@ -1457,22 +2019,29 @@
             }
           ];
 
+          var doneCount = 0;
+          for (var i = 0; i < steps.length; i++) {
+            if (steps[i].status === 'done') doneCount++;
+          }
+          if (progressCountEl) progressCountEl.textContent = doneCount + ' / ' + steps.length;
+          if (progressBarEl) progressBarEl.style.width = Math.round((doneCount / steps.length) * 100) + '%';
+
           checklistEl.innerHTML = steps.map(function (s) {
             var dotClass = s.status === 'done'
-              ? 'bg-[#16A34A] text-white border-[#16A34A]'
+              ? 'bg-[#15803D] text-white border-[#15803D]'
               : (s.status === 'active'
-                ? 'bg-westpoort-red text-white border-westpoort-red'
-                : 'bg-white text-westpoort-muted border-[#CBD5E1]');
+                ? 'bg-[#C9122F] text-white border-[#C9122F]'
+                : 'bg-white text-[#57534E] border-[#CBD5E1]');
             var rowClass = s.status === 'done'
               ? 'bg-[#F0FDF4] border-[#BBF7D0]'
               : (s.status === 'active'
-                ? 'bg-westpoort-redSoft border-[#F8B4BF]'
+                ? 'bg-[#FDF2F4] border-[#F5C2CB]'
                 : 'bg-[#F8FAFC] border-[#E2E5EA]');
             var icon = s.status === 'done' ? '✓' : s.id;
             return (
               '<li data-testid="checklist-item" data-step-id="' + s.id + '" data-step-status="' + s.status + '" class="flex items-center gap-2.5 px-3 py-2 rounded-lg border text-xs sm:text-sm ' + rowClass + '">' +
                 '<span class="shrink-0 w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold ' + dotClass + '" aria-hidden="true">' + icon + '</span>' +
-                '<span class="font-medium text-westpoort-dark leading-snug">' + escapeHtml(s.label) + '</span>' +
+                '<span class="font-medium text-[#1B1918] leading-snug">' + escapeHtml(s.label) + '</span>' +
               '</li>'
             );
           }).join('');
@@ -1480,48 +2049,48 @@
 
         function btnStateClass(done) {
           return done
-            ? 'bg-[#F0FDF4] border-[#86EFAC] text-[#166534]'
-            : 'bg-white hover:bg-[#F8FAFC] border-[#CBD5E1] text-westpoort-dark';
+            ? 'bg-[#F0FDF4] border-[#86EFAC] text-[#14532D]'
+            : 'wp-btn-secondary';
         }
 
         function renderControlDeck() {
           if (state.phase === 1) {
             var safe = isPhase1Safe(state);
             var waterPanelMarkup = (state.waterAlertTriggered && !state.waterAlertResolved) ? (
-              '<div data-testid="water-alert-panel" class="p-3 rounded-xl bg-[#FFFBEB] border-2 border-[#D97706] space-y-2 wp-fade-in">' +
+              '<div data-testid="water-alert-panel" class="p-3 rounded-xl bg-[#FFFBEB] border-2 border-[#D97706] space-y-2">' +
                 '<div class="text-xs font-bold uppercase tracking-wide text-[#B45309]">Melding verplicht (KD P6-K1-W1)</div>' +
-                '<p class="text-xs text-westpoort-dark leading-relaxed">Het opgepompte bemalingswater vertoont een <strong>oliefilm / afwijkend zoutgehalte</strong>. Wat doe je direct?</p>' +
+                '<p class="text-xs text-[#1B1918] leading-relaxed">Het opgepompte bemalingswater vertoont een <strong>oliefilm / afwijkend zoutgehalte</strong>. Wat doe je direct?</p>' +
                 '<div class="space-y-2">' +
-                  '<button type="button" data-testid="btn-water-ignore" class="tap-target w-full text-left px-3 py-2.5 rounded-lg border border-[#FCD34D] bg-white hover:bg-[#FEF3C7] text-xs font-semibold text-westpoort-dark transition-colors">Gewoon doorpompen naar de sloot</button>' +
-                  '<button type="button" data-testid="btn-water-dilute" class="tap-target w-full text-left px-3 py-2.5 rounded-lg border border-[#FCD34D] bg-white hover:bg-[#FEF3C7] text-xs font-semibold text-westpoort-dark transition-colors">Verdunnen met schoon water en lozen</button>' +
-                  '<button type="button" data-testid="btn-water-stop-report" class="tap-target w-full text-left px-3 py-2.5 rounded-lg border border-[#D97706] bg-white hover:bg-[#FEF3C7] text-xs font-bold text-westpoort-dark transition-colors">Pomp direct stoppen, niet ongezuiverd lozen &amp; direct melden aan leidinggevende</button>' +
+                  '<button type="button" data-testid="btn-water-ignore" class="tap-target w-full text-left px-3 py-2.5 rounded-lg border border-[#F59E0B] bg-white hover:bg-[#FEF3C7] text-xs font-semibold text-[#1B1918]">Gewoon doorpompen naar de sloot</button>' +
+                  '<button type="button" data-testid="btn-water-dilute" class="tap-target w-full text-left px-3 py-2.5 rounded-lg border border-[#F59E0B] bg-white hover:bg-[#FEF3C7] text-xs font-semibold text-[#1B1918]">Verdunnen met schoon water en lozen</button>' +
+                  '<button type="button" data-testid="btn-water-stop-report" class="tap-target w-full text-left px-3 py-2.5 rounded-lg border border-[#B45309] bg-white hover:bg-[#FEF3C7] text-xs font-bold text-[#1B1918]">Pomp direct stoppen, niet ongezuiverd lozen &amp; direct melden aan leidinggevende</button>' +
                 '</div>' +
               '</div>'
             ) : '';
 
             controlDeck.innerHTML =
-              '<div class="wp-fade-in space-y-3">' +
+              '<div class="space-y-3">' +
                 '<div class="flex items-center justify-between gap-2">' +
-                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Fase 1 van 4</span>' +
-                  '<span class="text-xs text-westpoort-muted">Arbobesluit &bull; P6-K1-W1</span>' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-[#C9122F]">Fase 1 van 4</span>' +
+                  '<span class="text-xs font-medium text-[#57534E]">Arbobesluit &bull; P6-K1-W1</span>' +
                 '</div>' +
-                '<h2 class="text-base font-bold text-westpoort-dark">Sleuf beveiligen &amp; open bemaling</h2>' +
-                '<p class="text-xs text-westpoort-muted leading-relaxed">Tik op de knoppen hieronder (of direct in de tekening) om de 1,80 m sleuf veilig en droog te maken.</p>' +
+                '<h2 class="text-base font-bold text-[#1B1918]">Sleuf beveiligen &amp; open bemaling</h2>' +
+                '<p class="text-xs text-[#57534E] leading-relaxed">Tik op de knoppen hieronder (of direct in de tekening) om de 1,80 m sleuf veilig en droog te maken.</p>' +
 
                 '<div class="space-y-2">' +
-                  '<button type="button" data-testid="btn-move-spoil" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold transition-colors flex items-center justify-between gap-2 ' + btnStateClass(state.spoilMoved) + '">' +
+                  '<button type="button" data-testid="btn-move-spoil" aria-pressed="' + (state.spoilMoved ? 'true' : 'false') + '" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 ' + btnStateClass(state.spoilMoved) + '">' +
                     '<span>1. Grond uit ontlaststrook (&ge; 0,50 m)</span>' +
                     '<span class="shrink-0 font-bold">' + (state.spoilMoved ? '✓' : '&rarr;') + '</span>' +
                   '</button>' +
-                  '<button type="button" data-testid="btn-place-shoring" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold transition-colors flex items-center justify-between gap-2 ' + btnStateClass(state.shoringPlaced) + '">' +
+                  '<button type="button" data-testid="btn-place-shoring" aria-pressed="' + (state.shoringPlaced ? 'true' : 'false') + '" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 ' + btnStateClass(state.shoringPlaced) + '">' +
                     '<span>2. Sleufbekisting plaatsen (&ge; 1,00 m)</span>' +
                     '<span class="shrink-0 font-bold">' + (state.shoringPlaced ? '✓' : '&rarr;') + '</span>' +
                   '</button>' +
-                  '<button type="button" data-testid="btn-place-ladder" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold transition-colors flex items-center justify-between gap-2 ' + btnStateClass(state.ladderPlaced) + '">' +
+                  '<button type="button" data-testid="btn-place-ladder" aria-pressed="' + (state.ladderPlaced ? 'true' : 'false') + '" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 ' + btnStateClass(state.ladderPlaced) + '">' +
                     '<span>3. Vluchtladder plaatsen (+1,00 m)</span>' +
                     '<span class="shrink-0 font-bold">' + (state.ladderPlaced ? '✓' : '&rarr;') + '</span>' +
                   '</button>' +
-                  '<button type="button" data-testid="btn-start-pump" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold transition-colors flex items-center justify-between gap-2 ' + (state.waterAlertResolved ? btnStateClass(true) : (state.waterAlertTriggered ? 'bg-[#FFFBEB] border-[#D97706] text-[#B45309]' : btnStateClass(false))) + '">' +
+                  '<button type="button" data-testid="btn-start-pump" aria-pressed="' + (state.waterAlertResolved ? 'true' : 'false') + '" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 ' + (state.waterAlertResolved ? btnStateClass(true) : (state.waterAlertTriggered ? 'bg-[#FFFBEB] border-[#D97706] text-[#78350F]' : btnStateClass(false))) + '">' +
                     '<span>4. Open bemaling starten (P6-K1-W1)</span>' +
                     '<span class="shrink-0 font-bold">' + (state.waterAlertResolved ? '✓' : (state.waterAlertTriggered ? '!' : '&rarr;')) + '</span>' +
                   '</button>' +
@@ -1529,7 +2098,7 @@
 
                 waterPanelMarkup +
 
-                '<button type="button" data-testid="btn-enter-trench" data-safe="' + (safe ? 'true' : 'false') + '" class="tap-target min-h-[48px] w-full px-4 py-2.5 rounded-lg text-sm font-bold text-white transition-colors ' + (safe ? 'bg-[#16A34A] hover:bg-[#15803D]' : 'bg-westpoort-red hover:bg-westpoort-redDark') + '">' +
+                '<button type="button" data-testid="btn-enter-trench" data-safe="' + (safe ? 'true' : 'false') + '" class="tap-target min-h-[48px] w-full px-4 py-2.5 rounded-lg text-sm font-bold ' + (safe ? 'wp-btn-success' : 'wp-btn-primary') + '">' +
                   (safe ? 'Veilige sleuf betreden &rarr; Rioolbuis leggen' : 'Sleuf betreden / Rioolbuis nu leggen') +
                 '</button>' +
               '</div>';
@@ -1551,26 +2120,26 @@
           if (state.phase === 2) {
             var orientOk = state.pipeOrientation === 'correct';
             controlDeck.innerHTML =
-              '<div class="wp-fade-in space-y-3">' +
+              '<div class="space-y-3">' +
                 '<div class="flex items-center justify-between gap-2">' +
-                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Fase 2 van 4</span>' +
-                  '<span class="text-xs text-westpoort-muted">P5-K1-W2 / P6-K1-W3</span>' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-[#C9122F]">Fase 2 van 4</span>' +
+                  '<span class="text-xs font-medium text-[#57534E]">P5-K1-W2 / P6-K1-W3</span>' +
                 '</div>' +
-                '<h2 class="text-base font-bold text-westpoort-dark">Rioolbuis leggen (mof &amp; spie)</h2>' +
-                '<p class="text-xs text-westpoort-muted leading-relaxed">Controleer in het detailpaneel rechts de stroomrichting (<strong>Hoog &rarr; Laag</strong>), bereid de rubbermanchet voor en schuif de buis waterdicht in.</p>' +
+                '<h2 class="text-base font-bold text-[#1B1918]">Rioolbuis leggen (mof &amp; spie)</h2>' +
+                '<p class="text-xs text-[#57534E] leading-relaxed">Controleer in het detailpaneel rechts de stroomrichting (<strong>Hoog &rarr; Laag</strong>), bereid de rubbermanchet voor en schuif de buis waterdicht in.</p>' +
 
                 '<div class="space-y-2">' +
-                  '<button type="button" data-testid="btn-flip-pipe" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold transition-colors flex items-center justify-between gap-2 ' + btnStateClass(orientOk) + '">' +
+                  '<button type="button" data-testid="btn-flip-pipe" aria-pressed="' + (orientOk ? 'true' : 'false') + '" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 ' + btnStateClass(orientOk) + '">' +
                     '<span>Rioolbuis 180&deg; draaien (mof/spie)</span>' +
-                    '<span class="shrink-0 font-bold">' + (orientOk ? 'Mof tegen stroom ✓' : 'Draaien &#8635;') + '</span>' +
+                    '<span class="shrink-0 font-bold inline-flex items-center gap-1">' + (orientOk ? 'Juist ✓' : ('<span>Draaien</span>' + UI_ICONS.rotate)) + '</span>' +
                   '</button>' +
-                  '<button type="button" data-testid="btn-prep-manchet" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold transition-colors flex items-center justify-between gap-2 ' + btnStateClass(state.manchetPrepped) + '">' +
+                  '<button type="button" data-testid="btn-prep-manchet" aria-pressed="' + (state.manchetPrepped ? 'true' : 'false') + '" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 ' + btnStateClass(state.manchetPrepped) + '">' +
                     '<span>Rubbermanchet inspecteren &amp; glijmiddel aanbrengen</span>' +
                     '<span class="shrink-0 font-bold">' + (state.manchetPrepped ? '✓' : '&rarr;') + '</span>' +
                   '</button>' +
                 '</div>' +
 
-                '<button type="button" data-testid="btn-join-pipe" class="tap-target min-h-[48px] w-full px-4 py-2.5 rounded-lg text-sm font-bold text-white transition-colors ' + (orientOk && state.manchetPrepped ? 'bg-[#16A34A] hover:bg-[#15803D]' : 'bg-westpoort-red hover:bg-westpoort-redDark') + '">Buis inschuiven &amp; verbinden tot insteekdiepte</button>' +
+                '<button type="button" data-testid="btn-join-pipe" class="tap-target min-h-[48px] w-full px-4 py-2.5 rounded-lg text-sm font-bold ' + (orientOk && state.manchetPrepped ? 'wp-btn-success' : 'wp-btn-primary') + '">Buis inschuiven &amp; verbinden tot insteekdiepte</button>' +
               '</div>';
 
             bindSingleClick(controlDeck.querySelector('[data-testid="btn-flip-pipe"]'), handleFlipPipe);
@@ -1581,21 +2150,21 @@
 
           if (state.phase === 3) {
             controlDeck.innerHTML =
-              '<div class="wp-fade-in space-y-3">' +
+              '<div class="space-y-3">' +
                 '<div class="flex items-center justify-between gap-2">' +
-                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Fase 3 van 4</span>' +
-                  '<span class="text-xs text-westpoort-muted">P5-K1-W3 / P6-K1-W4</span>' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-[#C9122F]">Fase 3 van 4</span>' +
+                  '<span class="text-xs font-medium text-[#57534E]">P5-K1-W3 / P6-K1-W4</span>' +
                 '</div>' +
-                '<h2 class="text-base font-bold text-westpoort-dark">Straatkolk &amp; uitlegger aansluiten</h2>' +
-                '<p class="text-xs text-westpoort-muted leading-relaxed">Sluit de <strong>straatkolk</strong> via de grijze PVC &Oslash;125 mm <strong>uitlegger</strong> aan op de juiste hoofdleiding van het nieuwe gescheiden rioolstelsel.</p>' +
+                '<h2 class="text-base font-bold text-[#1B1918]">Straatkolk &amp; uitlegger aansluiten</h2>' +
+                '<p class="text-xs text-[#57534E] leading-relaxed">Sluit de <strong>straatkolk</strong> via de grijze PVC &Oslash;125 mm <strong>uitlegger</strong> aan op de juiste hoofdleiding van het nieuwe gescheiden rioolstelsel.</p>' +
 
                 '<div class="space-y-2.5">' +
-                  '<button type="button" data-testid="btn-connect-rwa" class="tap-target min-h-[48px] w-full text-left px-3.5 py-3 rounded-lg border-2 border-[#64748B] bg-white hover:bg-[#F8FAFC] text-xs sm:text-sm font-bold text-westpoort-dark transition-colors flex items-center gap-2.5">' +
-                    '<span class="shrink-0 w-4 h-4 rounded-sm bg-[#7E8285] border border-[#475569]" aria-hidden="true"></span>' +
+                  '<button type="button" data-testid="btn-connect-rwa" class="tap-target min-h-[48px] w-full text-left px-3.5 py-3 rounded-lg border-2 border-[#64748B] bg-white hover:bg-[#F8FAFC] text-xs sm:text-sm font-bold text-[#1B1918] flex items-center gap-2.5">' +
+                    UI_ICONS.pipeRwaSwatch +
                     '<span>Uitlegger aansluiten op RWA (grijs RAL 7037)</span>' +
                   '</button>' +
-                  '<button type="button" data-testid="btn-connect-dwa" class="tap-target min-h-[48px] w-full text-left px-3.5 py-3 rounded-lg border-2 border-[#A65233] bg-white hover:bg-[#FEF2F2] text-xs sm:text-sm font-bold text-westpoort-dark transition-colors flex items-center gap-2.5">' +
-                    '<span class="shrink-0 w-4 h-4 rounded-sm bg-[#A65233] border border-[#7C361D]" aria-hidden="true"></span>' +
+                  '<button type="button" data-testid="btn-connect-dwa" class="tap-target min-h-[48px] w-full text-left px-3.5 py-3 rounded-lg border-2 border-[#A65233] bg-white hover:bg-[#FEF2F2] text-xs sm:text-sm font-bold text-[#1B1918] flex items-center gap-2.5">' +
+                    UI_ICONS.pipeDwaSwatch +
                     '<span>Uitlegger aansluiten op DWA (roodbruin RAL 8023)</span>' +
                   '</button>' +
                 '</div>' +
@@ -1608,28 +2177,28 @@
 
           if (state.phase === 4) {
             controlDeck.innerHTML =
-              '<div class="wp-fade-in space-y-3">' +
+              '<div class="space-y-3">' +
                 '<div class="flex items-center justify-between gap-2">' +
-                  '<span class="text-xs font-bold uppercase tracking-wider text-westpoort-red">Fase 4 van 4</span>' +
-                  '<span class="text-xs text-westpoort-muted">NEN-EN 1610 &bull; RAW</span>' +
+                  '<span class="text-xs font-bold uppercase tracking-wider text-[#C9122F]">Fase 4 van 4</span>' +
+                  '<span class="text-xs font-medium text-[#57534E]">NEN-EN 1610 &bull; RAW</span>' +
                 '</div>' +
-                '<h2 class="text-base font-bold text-westpoort-dark">Aanstoppen &amp; laagsgewijs aanvullen</h2>' +
-                '<p class="text-xs text-westpoort-muted leading-relaxed">Voer het aanvullen en verdichten van de rioolsleuf uit in de exacte vakvolgorde zonder de PVC-buis te beschadigen.</p>' +
+                '<h2 class="text-base font-bold text-[#1B1918]">Aanstoppen &amp; laagsgewijs aanvullen</h2>' +
+                '<p class="text-xs text-[#57534E] leading-relaxed">Voer het aanvullen en verdichten van de rioolsleuf uit in de exacte vakvolgorde zonder de PVC-buis te beschadigen.</p>' +
 
                 '<div class="space-y-2">' +
-                  '<button type="button" data-testid="btn-backfill-aanstoppen" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold transition-colors flex items-center justify-between gap-2 ' + btnStateClass(state.backfillStage >= 1) + '">' +
+                  '<button type="button" data-testid="btn-backfill-aanstoppen" aria-pressed="' + (state.backfillStage >= 1 ? 'true' : 'false') + '" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 ' + btnStateClass(state.backfillStage >= 1) + '">' +
                     '<span>Onderkwadranten aanstoppen (steenvrij zand)</span>' +
                     '<span class="shrink-0 font-bold">' + (state.backfillStage >= 1 ? '✓' : '&rarr;') + '</span>' +
                   '</button>' +
-                  '<button type="button" data-testid="btn-backfill-cover30" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold transition-colors flex items-center justify-between gap-2 ' + btnStateClass(state.backfillStage >= 2) + '">' +
+                  '<button type="button" data-testid="btn-backfill-cover30" aria-pressed="' + (state.backfillStage >= 2 ? 'true' : 'false') + '" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 ' + btnStateClass(state.backfillStage >= 2) + '">' +
                     '<span>30 cm schoon zand + handmatig / licht verdichten</span>' +
                     '<span class="shrink-0 font-bold">' + (state.backfillStage >= 2 ? '✓' : '&rarr;') + '</span>' +
                   '</button>' +
-                  '<button type="button" data-testid="btn-backfill-layers" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold transition-colors flex items-center justify-between gap-2 ' + btnStateClass(state.backfillStage >= 3) + '">' +
+                  '<button type="button" data-testid="btn-backfill-layers" aria-pressed="' + (state.backfillStage >= 3 ? 'true' : 'false') + '" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 ' + btnStateClass(state.backfillStage >= 3) + '">' +
                     '<span>Laagsgewijs aanvullen (20&ndash;30 cm), bekisting trekken &amp; verdichten</span>' +
                     '<span class="shrink-0 font-bold">' + (state.backfillStage >= 3 ? '✓' : '&rarr;') + '</span>' +
                   '</button>' +
-                  '<button type="button" data-testid="btn-backfill-heavy-wrong" class="tap-target w-full text-left px-3.5 py-2.5 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#FEF2F2] text-xs sm:text-sm font-semibold text-westpoort-dark transition-colors flex items-center justify-between gap-2">' +
+                  '<button type="button" data-testid="btn-backfill-heavy-wrong" class="tap-target wp-btn-secondary w-full text-left px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold hover:bg-[#FEF2F2] flex items-center justify-between gap-2">' +
                     '<span>Direct volstorten &amp; zware trilplaat erop</span>' +
                     '<span class="shrink-0 font-bold">&rarr;</span>' +
                   '</button>' +
@@ -1645,15 +2214,15 @@
 
           // Phase 5: Completion Banner
           controlDeck.innerHTML =
-            '<div data-testid="completion-banner" class="wp-fade-in space-y-3">' +
-              '<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#166534] text-xs font-bold">✓ Oefening 4 afgerond</div>' +
-              '<h2 class="text-base font-bold text-westpoort-dark">Rioolsleuf veilig &amp; vakkundig opgeleverd!</h2>' +
-              '<p class="text-xs sm:text-sm text-westpoort-muted leading-relaxed">Alle Arbo-sleufmaatregelen, open bemaling met <strong>P6-K1-W1</strong> watermelding, mof/spie-montage, gescheiden <strong>RWA</strong>-kolkaansluiting en <strong>NEN-EN 1610</strong> laagsgewijs verdichten zijn correct uitgevoerd.</p>' +
-              '<div class="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E5EA] text-xs space-y-1 wp-tabular">' +
+            '<div data-testid="completion-banner" class="space-y-3">' +
+              '<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#14532D] border border-[#BBF7D0] text-xs font-bold">✓ Oefening 4 afgerond</div>' +
+              '<h2 class="text-base font-bold text-[#1B1918]">Rioolsleuf veilig &amp; vakkundig opgeleverd!</h2>' +
+              '<p class="text-xs sm:text-sm text-[#57534E] leading-relaxed">Alle Arbo-sleufmaatregelen, open bemaling met <strong class="text-[#1B1918]">P6-K1-W1</strong> watermelding, mof/spie-montage, gescheiden <strong class="text-[#1B1918]">RWA</strong>-kolkaansluiting en <strong class="text-[#1B1918]">NEN-EN 1610</strong> laagsgewijs verdichten zijn correct uitgevoerd.</p>' +
+              '<div class="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E5EA] text-xs space-y-1 wp-tabular text-[#1B1918]">' +
                 '<div><strong>Aantal fouten:</strong> ' + state.errorCount + '</div>' +
                 '<div><strong>KD-werkprocessen:</strong> P6-K1-W1, P5-K1-W2/W3, P6-K1-W3/W4</div>' +
               '</div>' +
-              '<button type="button" data-testid="btn-restart-summary" class="tap-target w-full px-4 py-2.5 rounded-lg bg-westpoort-dark hover:bg-[#33302E] text-white text-sm font-bold transition-colors">Opnieuw oefenen</button>' +
+              '<button type="button" data-testid="btn-restart-summary" class="tap-target wp-btn-primary w-full px-4 py-2.5 rounded-lg text-sm font-bold">Opnieuw oefenen</button>' +
             '</div>';
 
           bindSingleClick(controlDeck.querySelector('[data-testid="btn-restart-summary"]'), reset);
@@ -1663,8 +2232,13 @@
           rootEl.setAttribute('data-completed', state.completed ? 'true' : 'false');
           rootEl.setAttribute('data-phase', String(state.phase));
           errorCounterEl.textContent = String(state.errorCount);
+          errorCounterEl.classList.toggle('text-[#C9122F]', state.errorCount > 0);
+          errorCounterEl.classList.toggle('text-[#1B1918]', state.errorCount === 0);
           glossaryModal.classList.toggle('hidden', !state.glossaryOpen);
+          glossaryModal.classList.toggle('wp-modal-hidden', !state.glossaryOpen);
+          glossaryModal.setAttribute('aria-hidden', state.glossaryOpen ? 'false' : 'true');
           updateSoundButton();
+          renderPhaseStrip();
           renderSvg();
           renderFeedback();
           renderChecklist();
@@ -1961,7 +2535,8 @@
           clearAllTimers();
           feedbackPanel.classList.remove('wp-shake');
           controlDeck.classList.remove('wp-shake');
-          glossaryModal.classList.add('hidden');
+          glossaryModal.classList.add('hidden', 'wp-modal-hidden');
+          glossaryModal.setAttribute('aria-hidden', 'true');
           state = createInitialState();
           playSound(core, 'click');
           renderAll();
@@ -1982,31 +2557,73 @@
 
         if (btnSound) {
           btnSound.addEventListener('click', function () {
-            if (core.SoundFX && typeof core.SoundFX.toggleMute === 'function') {
-              core.SoundFX.toggleMute();
+            if (core.SoundFX) {
+              if (typeof core.SoundFX.toggleMute === 'function') {
+                core.SoundFX.toggleMute();
+              } else if (typeof core.SoundFX.toggle === 'function') {
+                core.SoundFX.toggle();
+              }
             }
             updateSoundButton();
           });
         }
 
-        btnGlossary.addEventListener('click', function () {
+        btnGlossary.addEventListener('click', function (ev) {
           playSound(core, 'click');
-          setGlossaryOpen(true);
+          setGlossaryOpen(true, ev);
         });
-        btnGlossaryClose.addEventListener('click', function () {
+        btnGlossaryClose.addEventListener('click', function (ev) {
+          if (isGlossaryBounceEvent(ev)) return;
           playSound(core, 'click');
           setGlossaryOpen(false);
         });
-        glossaryModal.addEventListener('click', function (e) {
-          if (e.target === glossaryModal) setGlossaryOpen(false);
-        });
-
-        addDocListener('keydown', function (e) {
-          if (e.key === 'Escape' && state.glossaryOpen) {
-            e.preventDefault();
+        glossaryModal.addEventListener('click', function (ev) {
+          if (ev.target === glossaryModal && !isGlossaryBounceEvent(ev)) {
             setGlossaryOpen(false);
           }
         });
+
+        function onGlossaryKeyDown(ev) {
+          if (!state.glossaryOpen || ev.defaultPrevented) return;
+          if (ev.key === 'Escape') {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            setGlossaryOpen(false);
+            return;
+          }
+          if (ev.key === 'Tab') {
+            var nodes = glossaryModal.querySelectorAll(
+              'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            );
+            var focusables = [];
+            for (var i = 0; i < nodes.length; i++) {
+              if (nodes[i].offsetParent !== null || nodes[i] === document.activeElement) {
+                focusables.push(nodes[i]);
+              }
+            }
+            if (!focusables.length) {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              return;
+            }
+            var first = focusables[0];
+            var last = focusables[focusables.length - 1];
+            if (!glossaryModal.contains(document.activeElement) || focusables.length === 1) {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              first.focus();
+            } else if (ev.shiftKey && document.activeElement === first) {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              last.focus();
+            } else if (!ev.shiftKey && document.activeElement === last) {
+              ev.preventDefault();
+              ev.stopImmediatePropagation();
+              first.focus();
+            }
+          }
+        }
+        addDocListener('keydown', onGlossaryKeyDown);
 
         // Bind all 8 SVG hotspots (mouse + touch + Enter/Space)
         bindSvgButton(hsSpoil, handleMoveSpoil);

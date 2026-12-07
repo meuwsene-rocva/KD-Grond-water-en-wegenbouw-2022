@@ -7,8 +7,12 @@
   <meta name="description" content="Interactieve MBO micro-oefening KLIC-melding lezen en proefsleuf graven volgens WIBON, CROW 500, CROW 400 en KD Grond-, water- en wegenbouw (Crebonr. 23303, B1-K1-W4) — MBO College Westpoort (ROC van Amsterdam).">
   <script>
     (function () {
-      var params = new URLSearchParams(window.location.search);
-      var embedParam = params.get('embed') === 'true' || params.get('embed') === '1';
+      var embedParam = false;
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var val = (params.get('embed') || '').toLowerCase();
+        embedParam = val === 'true' || val === '1';
+      } catch (e) { embedParam = false; }
       var inIframe = false;
       try { inIframe = window.self !== window.top; } catch (e) { inIframe = true; }
       if (embedParam || inIframe) {
@@ -26,6 +30,7 @@
               westpoort: {
                 red: '#ED1A3B',
                 redDark: '#C9122F',
+                redDarker: '#A60E26',
                 redSoft: '#FDF2F4',
                 dark: '#1B1918',
                 muted: '#57534E',
@@ -41,13 +46,16 @@
     :root {
       --wp-red: #ED1A3B;
       --wp-red-dark: #C9122F;
+      --wp-red-darker: #A60E26;
       --wp-red-soft: #FDF2F4;
       --wp-dark: #1B1918;
       --wp-muted: #57534E;
       --wp-bg: #F4F5F7;
       --wp-surface: #FFFFFF;
-      --wp-border: #E2E5EA;
+      --wp-border: #DDE1E8;
+      --wp-border-subtle: #E2E5EA;
     }
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
       background-color: var(--wp-bg);
       color: var(--wp-dark);
@@ -62,23 +70,28 @@
     h1, h2, h3 { letter-spacing: -0.015em; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
-    /* Embed mode (applied synchronously in <head> before first paint) */
-    html.is-embed .embed-hide { display: none !important; }
-    html.is-embed .embed-compact { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
-    html.is-embed .embed-header-slim { padding-top: 0.45rem !important; padding-bottom: 0.45rem !important; }
-
-    /* Modal visibility override immune to Tailwind Play CDN declaration order */
-    .wp-modal-hidden { display: none !important; }
-
-    /* Surfaces & Cards */
-    .wp-card {
-      background: var(--wp-surface);
-      border: 1px solid var(--wp-border);
-      border-radius: 12px;
-      box-shadow: 0 1px 2px rgba(27, 25, 24, 0.05), 0 1px 1px rgba(27, 25, 24, 0.03);
+    /* Offline-resilient visibility rules (keep modals & hidden elements hidden if Tailwind CDN is blocked) */
+    .hidden { display: none; }
+    [hidden],
+    .wp-modal-hidden,
+    [data-testid="glossary-modal"].hidden {
+      display: none !important;
     }
 
-    /* Touch-first ergonomics (iPad + desktop) */
+    /* Embed mode (applied synchronously in <head> before first paint — zero FOUC) */
+    html.is-embed .embed-hide { display: none !important; }
+    html.is-embed .embed-compact { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
+    html.is-embed .embed-header-slim { padding-top: 0.4rem !important; padding-bottom: 0.4rem !important; }
+
+    /* Unified MBO College Westpoort card elevation (PROJECT.md §8.4) */
+    .wp-card {
+      background-color: var(--wp-surface);
+      border: 1px solid #DDE1E8;
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(27, 25, 24, 0.05), 0 4px 12px rgba(27, 25, 24, 0.03);
+    }
+
+    /* Touch-first ergonomics (iPad + desktop — >= 44x44px) */
     .tap-target {
       min-height: 44px;
       min-width: 44px;
@@ -87,18 +100,25 @@
       transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 110ms ease, box-shadow 150ms ease;
     }
     .tap-target:active:not(:disabled) { transform: scale(0.985); }
-    .tap-target:focus-visible {
-      outline: 3px solid var(--wp-red);
-      outline-offset: 2px;
-    }
+
+    /* WCAG AA Primary CTA (#C9122F = 5.82:1, hover #A60E26 = 7.74:1) & crisp slate disabled CTA (6.04:1) */
     .wp-btn-primary {
-      background-color: var(--wp-red);
+      background-color: var(--wp-red-dark);
       color: #FFFFFF;
-      border: 1px solid var(--wp-red);
+      border: 1px solid var(--wp-red-dark);
     }
     .wp-btn-primary:hover:not(:disabled) {
-      background-color: var(--wp-red-dark);
-      border-color: var(--wp-red-dark);
+      background-color: var(--wp-red-darker);
+      border-color: var(--wp-red-darker);
+      box-shadow: 0 2px 6px rgba(166, 14, 38, 0.18);
+    }
+    .wp-btn-primary:disabled,
+    .wp-btn-disabled {
+      background-color: #E2E5EA;
+      color: #57534E;
+      border: 1px solid #CBD5E1;
+      cursor: not-allowed;
+      box-shadow: none;
     }
     .wp-btn-secondary {
       background-color: #FFFFFF;
@@ -108,6 +128,7 @@
     .wp-btn-secondary:hover:not(:disabled) {
       background-color: #F8F9FB;
       border-color: #B4BAC4;
+      box-shadow: 0 1px 3px rgba(27, 25, 24, 0.06);
     }
     .wp-btn-selected {
       background-color: var(--wp-red-soft) !important;
@@ -116,59 +137,88 @@
       box-shadow: 0 0 0 2px rgba(237, 26, 59, 0.22);
     }
 
-    /* SVG interactive targets */
+    /* SVG & keyboard focus ergonomics */
     .svg-interactive {
       cursor: pointer;
       touch-action: manipulation;
     }
-    .svg-interactive:focus { outline: none; }
-    .svg-interactive:focus-visible {
+    .svg-interactive:focus:not(:focus-visible) { outline: none; }
+    .svg-interactive:focus-visible,
+    .tap-target:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible,
+    [tabindex]:focus-visible {
       outline: 3px solid var(--wp-red);
       outline-offset: 2px;
     }
 
-    /* Feedback panel semantic tones (WCAG AA) */
+    /* Unified flush-bar feedback panel (zero pinched corners; WCAG AA >= 4.5:1 directly on panel) */
     .wp-feedback {
-      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
       border: 1px solid #CBD5E1;
-      border-left-width: 4px;
-      padding: 0.75rem 0.9rem;
+      padding: 0.75rem 0.95rem 0.75rem 1.1rem;
       transition: background-color 160ms ease, border-color 160ms ease;
     }
+    .wp-feedback::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 4px;
+      background-color: var(--wp-fb-bar, #475569);
+    }
     .wp-feedback[data-feedback-type="info"] {
+      --wp-fb-bar: #475569;
       background-color: #F8FAFC;
       border-color: #CBD5E1;
-      border-left-color: #475569;
       color: #1E293B;
     }
     .wp-feedback[data-feedback-type="success"] {
+      --wp-fb-bar: #15803D;
       background-color: #F0FDF4;
       border-color: #BBF7D0;
-      border-left-color: #15803D;
       color: #14532D;
     }
     .wp-feedback[data-feedback-type="error"] {
+      --wp-fb-bar: #C9122F;
       background-color: #FEF2F2;
       border-color: #FECACA;
-      border-left-color: #B91C1C;
       color: #7F1D1D;
     }
     .wp-feedback[data-feedback-type="warning"] {
+      --wp-fb-bar: #B45309;
       background-color: #FFFBEB;
       border-color: #FDE68A;
-      border-left-color: #B45309;
       color: #78350F;
     }
 
-    /* Micro-animations */
+    /* Micro-animations (strictly NO opacity-0 fade-in flashes!) */
     @keyframes wpShake {
       0%, 100% { transform: translateX(0); }
       20%, 60% { transform: translateX(-4px); }
       40%, 80% { transform: translateX(4px); }
     }
     .wp-shake { animation: wpShake 0.32s ease-in-out; }
+    @keyframes wpSlotPulse {
+      0%, 100% { stroke-opacity: 0.95; fill-opacity: 0.28; }
+      50% { stroke-opacity: 0.55; fill-opacity: 0.14; }
+    }
+    .wp-slot-pulse { animation: wpSlotPulse 1.5s ease-in-out infinite; }
+    @keyframes wpPulseStroke {
+      0%, 100% { stroke-opacity: 0.95; }
+      50% { stroke-opacity: 0.35; }
+    }
+    .wp-pulse-stroke { animation: wpPulseStroke 1.8s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .wp-shake, .wp-slot-pulse, .wp-pulse-stroke { animation: none !important; }
+      * { transition-duration: 0.01ms !important; }
+    }
 
-    /* Print Contract (Oefening 6 Praktijkcertificaat — zero blank pages) */
+    /* Print Contract (shared baseline) */
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
       html, body {
@@ -178,22 +228,6 @@
         height: auto !important;
       }
       .no-print, header, nav, footer { display: none !important; }
-      #certificate-printable {
-        display: block !important;
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-        padding: 20px 28px !important;
-        border: 3px solid #1B1918 !important;
-        box-shadow: none !important;
-        background: #FFFFFF !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-      }
-      .print-only-name { display: inline !important; }
-      .screen-only-input { display: none !important; }
     }
   </style>
 </head>
@@ -210,14 +244,15 @@
       var WESTPOORT_LOGO_SVG = '<svg viewBox="0 0 340.16 170.08" width="84" height="42" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="MBO College Westpoort — ROC van Amsterdam" focusable="false" class="shrink-0 h-10 sm:h-11 w-auto block rounded-[3px] overflow-hidden"><rect x="0" y="0" width="170.08" height="170.08" fill="#FFFFFF"/><rect x="0.75" y="0.75" width="169.33" height="168.58" fill="none" stroke="#E2E5EA" stroke-width="1.5"/><rect x="170.08" y="0" width="170.08" height="170.08" fill="#ED1A3B"/><g fill="#ED1A3B"><path d="M27.84,108.78h2.1l2.05,5.38h.03l2.06-5.38h1.97l-3.03,7.68h-2.05l-3.14-7.68Z" /> <path d="M42.04,115.4h-.05c-.54.86-1.44,1.25-2.46,1.25-1.42,0-2.8-.78-2.8-2.31,0-2.5,2.91-2.67,4.83-2.67h.48v-.21c0-.94-.74-1.44-1.76-1.44-.8,0-1.54.32-2.05.8l-1.01-1.01c.85-.86,2.05-1.23,3.27-1.23,3.28,0,3.28,2.37,3.28,3.46v4.42h-1.73v-1.06ZM41.93,113.02h-.4c-1.06,0-2.88.08-2.88,1.18,0,.7.72,1.01,1.34,1.01,1.31,0,1.94-.69,1.94-1.76v-.43Z" /> <path d="M46.16,108.78h1.82v1.23h.03c.35-.77,1.07-1.42,2.35-1.42,2.06,0,2.8,1.46,2.8,3.03v4.85h-1.92v-3.89c0-.85-.06-2.26-1.41-2.26-1.26,0-1.76.93-1.76,1.95v4.19h-1.92v-7.68Z" /> <path d="M64.12,115.4h-.05c-.54.86-1.44,1.25-2.46,1.25-1.42,0-2.8-.78-2.8-2.31,0-2.5,2.91-2.67,4.83-2.67h.48v-.21c0-.94-.74-1.44-1.76-1.44-.8,0-1.54.32-2.05.8l-1.01-1.01c.85-.86,2.05-1.23,3.27-1.23,3.28,0,3.28,2.37,3.28,3.46v4.42h-1.73v-1.06ZM64.01,113.02h-.4c-1.06,0-2.88.08-2.88,1.18,0,.7.72,1.01,1.34,1.01,1.31,0,1.94-.69,1.94-1.76v-.43Z" /> <path d="M68.21,108.78h1.82v1.2h.03c.34-.72,1.07-1.39,2.35-1.39,1.18,0,2,.46,2.4,1.42.56-.98,1.38-1.42,2.53-1.42,2.05,0,2.77,1.46,2.77,3.3v4.58h-1.92v-4.35c0-.96-.29-1.79-1.42-1.79-1.2,0-1.65.99-1.65,1.98v4.16h-1.92v-4.58c0-.94-.38-1.57-1.31-1.57-1.26,0-1.76.93-1.76,1.95v4.19h-1.92v-7.68Z" /> <path d="M86.52,110.9c-.37-.51-.85-.78-1.5-.78-.51,0-1.12.24-1.12.82,0,1.38,4.15.26,4.15,3.25,0,1.82-1.74,2.46-3.31,2.46-1.18,0-2.21-.3-2.99-1.18l1.28-1.2c.5.54,1.01.95,1.82.95.56,0,1.28-.27,1.28-.88,0-1.58-4.15-.34-4.15-3.27,0-1.71,1.54-2.48,3.09-2.48,1.02,0,2.11.32,2.74,1.17l-1.28,1.15Z" /> <path d="M88.97,110.41v-1.63h1.58v-2.22h1.92v2.22h2.11v1.63h-2.11v3.36c0,.77.22,1.25,1.07,1.25.34,0,.8-.06,1.04-.24v1.62c-.4.19-1.07.26-1.52.26-2.03,0-2.51-.91-2.51-2.72v-3.52h-1.58Z" /> <path d="M97.74,113.29c.13,1.14.99,1.82,2.06,1.82.96,0,1.58-.45,2.06-1.04l1.38,1.04c-.9,1.1-2.03,1.54-3.25,1.54-2.32,0-4.18-1.62-4.18-4.03s1.86-4.03,4.18-4.03c2.14,0,3.6,1.5,3.6,4.18v.53h-5.86ZM101.68,111.85c-.02-1.12-.75-1.83-1.95-1.83-1.14,0-1.84.72-1.98,1.83h3.94Z" /> <path d="M105.53,108.78h1.92v1.22h.03c.42-.88,1.26-1.41,2.27-1.41.24,0,.46.05.69.11v1.86c-.32-.08-.62-.14-.93-.14-1.81,0-2.06,1.52-2.06,1.94v4.11h-1.92v-7.68Z" /> <path d="M117.62,115.31h-.03c-.56.93-1.57,1.34-2.64,1.34-2.37,0-3.79-1.76-3.79-4.03s1.52-4.03,3.71-4.03c1.44,0,2.21.67,2.61,1.17h.05v-5.39h1.92v12.1h-1.82v-1.15ZM115.33,114.92c1.41,0,2.26-1.1,2.26-2.3s-.85-2.3-2.26-2.3-2.26,1.1-2.26,2.3.85,2.3,2.26,2.3Z" /> <path d="M126.55,115.4h-.05c-.54.86-1.44,1.25-2.46,1.25-1.42,0-2.8-.78-2.8-2.31,0-2.5,2.91-2.67,4.83-2.67h.48v-.21c0-.94-.74-1.44-1.76-1.44-.8,0-1.54.32-2.05.8l-1.01-1.01c.85-.86,2.05-1.23,3.27-1.23,3.28,0,3.28,2.37,3.28,3.46v4.42h-1.73v-1.06ZM126.43,113.02h-.4c-1.06,0-2.88.08-2.88,1.18,0,.7.72,1.01,1.34,1.01,1.31,0,1.94-.69,1.94-1.76v-.43Z" /> <path d="M130.47,108.78h1.82v1.2h.03c.34-.72,1.07-1.39,2.35-1.39,1.18,0,2,.46,2.4,1.42.56-.98,1.38-1.42,2.53-1.42,2.05,0,2.77,1.46,2.77,3.3v4.58h-1.92v-4.35c0-.96-.29-1.79-1.42-1.79-1.2,0-1.65.99-1.65,1.98v4.16h-1.92v-4.58c0-.94-.38-1.57-1.31-1.57-1.26,0-1.76.93-1.76,1.95v4.19h-1.92v-7.68Z" /> <path d="M27.74,53.52h13.85v7.2h.18c2.95-5.45,6.83-8.31,12.92-8.31,1.57,0,3.32.09,4.62.46v12.65c-1.94-.56-3.88-.93-5.91-.93-10.52,0-11.81,6.1-11.81,15.06v18.75h-13.85v-44.89Z" /> <path d="M135.44,68.02c-1.38-1.94-3.97-3.42-6.83-3.42-6.92,0-11.08,4.62-11.08,11.36s4.15,11.36,11.08,11.36c3.05,0,5.26-1.57,6.83-3.42l9.14,9.61c-4.34,4.43-10.71,6-15.97,6-13.85,0-24.92-9.24-24.92-23.56s11.07-23.55,24.92-23.55c5.26,0,11.63,1.57,15.97,6l-9.14,9.61Z" /></g><image width="116" height="114" transform="translate(50.48 48.05) scale(.48)" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHQAAABxCAMAAAAziXemAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAMBQTFRF966R+sexz83R/Pz98JVuVCwjra62smpNynVW0I1ttLnGr4dyjU437tLHBQIJjomSbmxz1Njg5uXrzrit+bqiNCcqU0pMckExjnRurZOIkZancFFImGZRvcPUjVhE9aN+7ZqGmqe3z66Y6+vxcIiZc3eDzYRfLxMTsXle2JqE8t/R2ePsu6OV8err5oVjpl1CXGd2VlZdFRIaNzU7x8DDg36G4N3iJB4lfWNc8vH2QERN3p51ZF5jo6GlTTw6AAAAaDaDGAAAAEB0Uk5T////////////////////////////////////////////////////////////////////////////////////AMJ7sUQAABXwSURBVHja1FuJeqJIuEUCsioqsgkiakQ0BmVRXMn7v9U9f6Hp9HTSPT0939x7y47pGJPDv59TRbi3/4XF/f8H9YKj9h+DbnzHcQJt9l+CBo7oJ5qiXLT/DtR3RNERwyTRkuRfAX16e+Oz7K3/k7doQHScEP69JMnmXwDtWVWXrf3py/ccHbZix0mSpP5zUDvv3ld+Lp++8m6QxHEcxBIcnDh/DHp9xwSqdTt8nrlwqzDBulwuk1jb/BnooP0OyJ6q6/7T0IbJZcINh8PWcMgp8Z9aWr8bucxz+nQ2Xr+7qgbTUYDZGrZa+Lj8olZ/CbonPIAtnW3oLOmL5ZV/fJNX2+32jZauRw/Q1lBR/sxSvgmoWG9TIU31JfvKvifxTVVLgm3fRnISxfGlxTBbfwh6u7JgSoJAWSKkW8JcWieWw7d2yfN8yatluy2vJrGrca0WdxGGivxHoEZBKFU6mXATjov1mCJcnZl/jZHKDw79PgGrUcRxq9WkNVz1uNYl+iPQRU3utVIgDrnAT1IJDq5svm0e3vY3vj9g63AYmBekLjfBR8S1JjP+D0DnNWtFohwkK24i+4GQ6gCtzNLsv/Xa/cPrgB5YswigVDOUS5zJ8/8ctNc0IytIHEngUgCnMyqb/WbWPxij/mD+On9lS4kmQ06AO1guHfifov4cdH9vuql+TIQJcolLLcqswrdvp0G7PwDm/ISPubLihhPgEmrncDj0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" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHQAAABxCAMAAAAziXemAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAMBQTFRF966R+sexz83R/Pz98JVuVCwjra62smpNynVW0I1ttLnGr4dyjU437tLHBQIJjomSbmxz1Njg5uXrzrit+bqiNCcqU0pMckExjnRurZOIkZancFFImGZRvcPUjVhE9aN+7ZqGmqe3z66Y6+vxcIiZc3eDzYRfLxMTsXle2JqE8t/R2ePsu6OV8err5oVjpl1CXGd2VlZdFRIaNzU7x8DDg36G4N3iJB4lfWNc8vH2QERN3p51ZF5jo6GlTTw6AAAAaDaDGAAAAEB0Uk5T////////////////////////////////////////////////////////////////////////////////////AMJ7sUQAABXwSURBVHja1FuJeqJIuEUCsioqsgkiakQ0BmVRXMn7v9U9f6Hp9HTSPT0939x7y47pGJPDv59TRbi3/4XF/f8H9YKj9h+DbnzHcQJt9l+CBo7oJ5qiXLT/DtR3RNERwyTRkuRfAX16e+Oz7K3/k7doQHScEP69JMnmXwDtWVWXrf3py/ccHbZix0mSpP5zUDvv3ld+Lp++8m6QxHEcxBIcnDh/DHp9xwSqdTt8nrlwqzDBulwuk1jb/BnooP0OyJ6q6/7T0IbJZcINh8PWcMgp8Z9aWr8bucxz+nQ2Xr+7qgbTUYDZGrZa+Lj8olZ/CbonPIAtnW3oLOmL5ZV/fJNX2+32jZauRw/Q1lBR/sxSvgmoWG9TIU31JfvKvifxTVVLgm3fRnISxfGlxTBbfwh6u7JgSoJAWSKkW8JcWieWw7d2yfN8yatluy2vJrGrca0WdxGGivxHoEZBKFU6mXATjov1mCJcnZl/jZHKDw79PgGrUcRxq9WkNVz1uNYl+iPQRU3utVIgDrnAT1IJDq5svm0e3vY3vj9g63AYmBekLjfBR8S1JjP+D0DnNWtFohwkK24i+4GQ6gCtzNLsv/Xa/cPrgB5YswigVDOUS5zJ8/8ctNc0IytIHEngUgCnMyqb/WbWPxij/mD+On9lS4kmQ06AO1guHfifov4cdH9vuql+TIQJcolLLcqswrdvp0G7PwDm/ISPubLihhPgEmrncDj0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"/><g fill="#FFFFFF" text-anchor="middle" font-family="Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Arial, sans-serif" font-weight="700"><text x="255.12" y="63" font-size="24" letter-spacing="0.3">MBO</text><text x="255.12" y="93" font-size="23.5">College</text><text x="255.12" y="123" font-size="22.5" letter-spacing="-0.2">Westpoort</text></g></svg>';
 
       var UI_ICONS = {
-        soundOn: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3,7.5 7,7.5 11,4 11,16 7,12.5 3,12.5" fill="currentColor" stroke="none"/><path d="M14 7.2a4 4 0 0 1 0 5.6"/><path d="M16.3 5a7 7 0 0 1 0 10"/></svg>',
-        soundOff: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3,7.5 7,7.5 11,4 11,16 7,12.5 3,12.5" fill="currentColor" stroke="none"/><line x1="14" y1="7.5" x2="18" y2="12.5"/><line x1="18" y1="7.5" x2="14" y2="12.5"/></svg>',
-        book: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5h5a2.5 2.5 0 0 1 2.5 2.5v9.5a2 2 0 0 0-2-2h-5.5z"/><path d="M16.5 4.5h-5A2.5 2.5 0 0 0 9 7v9.5a2 2 0 0 1 2-2h5.5z"/></svg>',
-        reset: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 1 1 1.6 3.9"/><polyline points="4.5 15.2 4.5 11 8.7 11"/></svg>',
-        info: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><line x1="10" y1="9" x2="10" y2="14"/><circle cx="10" cy="6.2" r="0.8" fill="currentColor" stroke="none"/></svg>',
-        success: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><polyline points="6.5 10.3 9 12.8 13.8 7.5"/></svg>',
-        error: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 18 16.5H2Z"/><line x1="10" y1="8" x2="10" y2="12"/><circle cx="10" cy="14.4" r="0.8" fill="currentColor" stroke="none"/></svg>',
-        warning: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 18 16.5H2Z"/><line x1="10" y1="8" x2="10" y2="12"/><circle cx="10" cy="14.4" r="0.8" fill="currentColor" stroke="none"/></svg>'
+        soundOn: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 shrink-0"><polygon points="3,7.5 7,7.5 11,4 11,16 7,12.5 3,12.5" fill="currentColor" stroke="none"/><path d="M14 7.2a4 4 0 0 1 0 5.6"/><path d="M16.3 5a7 7 0 0 1 0 10"/></svg>',
+        soundOff: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 shrink-0"><polygon points="3,7.5 7,7.5 11,4 11,16 7,12.5 3,12.5" fill="currentColor" stroke="none"/><line x1="14" y1="7.5" x2="18" y2="12.5"/><line x1="18" y1="7.5" x2="14" y2="12.5"/></svg>',
+        book: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 shrink-0"><path d="M3.5 4.5h5a2.5 2.5 0 0 1 2.5 2.5v9.5a2 2 0 0 0-2-2h-5.5z"/><path d="M16.5 4.5h-5A2.5 2.5 0 0 0 9 7v9.5a2 2 0 0 1 2-2h5.5z"/></svg>',
+        reset: '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4 shrink-0"><path d="M4.5 10a5.5 5.5 0 1 1 1.6 3.9"/><polyline points="4.5 15.2 4.5 11 8.7 11"/></svg>',
+        info: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-[18px] h-[18px] shrink-0"><circle cx="10" cy="10" r="8"/><line x1="10" y1="9" x2="10" y2="14"/><circle cx="10" cy="6.2" r="0.8" fill="currentColor" stroke="none"/></svg>',
+        success: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-[18px] h-[18px] shrink-0"><circle cx="10" cy="10" r="8"/><polyline points="6.5 10.3 9 12.8 13.8 7.5"/></svg>',
+        error: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-[18px] h-[18px] shrink-0"><path d="M10 2.5 18 16.5H2Z"/><line x1="10" y1="8" x2="10" y2="12"/><circle cx="10" cy="14.4" r="0.8" fill="currentColor" stroke="none"/></svg>',
+        warning: '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-[18px] h-[18px] shrink-0"><path d="M10 2.5 18 16.5H2Z"/><line x1="10" y1="8" x2="10" y2="12"/><circle cx="10" cy="14.4" r="0.8" fill="currentColor" stroke="none"/></svg>',
+        check: '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-3 h-3 shrink-0"><polyline points="3.2 8.4 6.5 11.6 12.8 4.8"/></svg>'
       };
 
       var KD_META = Object.freeze({
@@ -259,7 +294,8 @@
       });
 
       function escapeHtml(value) {
-        return String(value == null ? '' : value)
+        if (value === null || value === undefined) return '';
+        return String(value)
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
@@ -269,51 +305,92 @@
 
       function parseDutchNumber(raw) {
         if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
-        if (raw == null) return NaN;
+        if (raw === null || raw === undefined) return NaN;
         var cleaned = String(raw)
           .trim()
           .replace(/[\u2212\u2013\u2014]/g, '-')
+          .replace(/^([+-])\s+/, '$1')
           .replace(/\s*(?:m\s*-?\s*mv|-?\s*mv|m\s*nap|nap|mm|cm|m|%)?\s*$/i, '')
           .trim();
-        if (!/^[+-]?\d+(?:[.,]\d+)?$/.test(cleaned)) return NaN;
+        if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(cleaned)) return NaN;
         var parsed = Number.parseFloat(cleaned.replace(',', '.'));
         return Number.isFinite(parsed) ? parsed : NaN;
       }
 
-      /* Safe localStorage with transparent in-memory fallback (Safari ITP / Canvas iframe safe) */
+      function formatDutchDate(date) {
+        var d = date instanceof Date ? date : new Date();
+        try {
+          return new Intl.DateTimeFormat('nl-NL', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          }).format(d);
+        } catch (e) {
+          var months = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+          return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+        }
+      }
+
+      /* Safe localStorage with transparent in-memory fallback (Safari ITP SecurityError + QuotaExceededError + corrupt JSON safe) */
       var memoryStore = Object.create(null);
+      var memoryOverrides = Object.create(null);
+      var REMOVED_SENTINEL = {};
       var safeStorage = {
         get: function (key, fallback) {
+          if (Object.prototype.hasOwnProperty.call(memoryOverrides, key)) {
+            if (memoryOverrides[key] === REMOVED_SENTINEL) {
+              return fallback !== undefined ? fallback : null;
+            }
+            return memoryOverrides[key];
+          }
           try {
-            var raw = window.localStorage.getItem(key);
-            if (raw !== null) return JSON.parse(raw);
-          } catch (e) { /* blocked iframe storage */ }
+            var ls = window.localStorage;
+            if (ls) {
+              var raw = ls.getItem(key);
+              if (raw !== null) {
+                try { return JSON.parse(raw); } catch (parseErr) { return raw; }
+              }
+            }
+          } catch (e) { /* SecurityError / blocked third-party iframe storage */ }
           if (Object.prototype.hasOwnProperty.call(memoryStore, key)) {
             return memoryStore[key];
           }
-          return fallback;
+          return fallback !== undefined ? fallback : null;
         },
         set: function (key, value) {
           memoryStore[key] = value;
           try {
-            window.localStorage.setItem(key, JSON.stringify(value));
-            return true;
-          } catch (e) {
-            return false;
-          }
+            var ls = window.localStorage;
+            if (ls) {
+              ls.setItem(key, JSON.stringify(value));
+              delete memoryOverrides[key];
+              return true;
+            }
+          } catch (e) { /* SecurityError / QuotaExceededError — in-memory override takes precedence */ }
+          memoryOverrides[key] = value;
+          return false;
         },
         remove: function (key) {
           delete memoryStore[key];
           try {
-            window.localStorage.removeItem(key);
-          } catch (e) { /* ignore */ }
+            var ls = window.localStorage;
+            if (ls) {
+              ls.removeItem(key);
+              delete memoryOverrides[key];
+              return true;
+            }
+          } catch (e) { /* SecurityError — tombstone suppresses stale localStorage entry */ }
+          memoryOverrides[key] = REMOVED_SENTINEL;
+          return false;
         }
       };
 
-      /* iPad/Safari-safe Web Audio synthesizer (lazy init, synchronous resume(), gain <= 0.09) */
+      /* Unified iPad/Safari-safe Web Audio synthesizer (lazy init, rejection-safe resume(), gain <= 0.09) */
       var SoundFX = (function () {
         var ctx = null;
-        var muted = Boolean(safeStorage.get('gww_sound_muted', false));
+        var rawMuted = safeStorage.get('gww_sound_muted', false);
+        var muted = rawMuted === true || rawMuted === 'true';
+        var boundButtons = [];
 
         function ensureContext() {
           if (muted) return null;
@@ -321,7 +398,7 @@
             var AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (!AudioCtx) return null;
             if (!ctx) ctx = new AudioCtx();
-            if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            if (ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted')) {
               var p = ctx.resume();
               if (p && typeof p.catch === 'function') p.catch(function () {});
             }
@@ -331,42 +408,74 @@
           }
         }
 
-        function playTone(freq, duration, type, peakGain, startOffset) {
-          var c = ensureContext();
-          if (!c) return;
-          try {
-            var now = c.currentTime + (startOffset || 0);
-            var osc = c.createOscillator();
-            var gain = c.createGain();
-            var safeGain = Math.min(peakGain, 0.09);
-            osc.type = type || 'sine';
-            osc.frequency.setValueAtTime(freq, now);
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.linearRampToValueAtTime(safeGain, now + 0.012);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-            osc.connect(gain);
-            gain.connect(c.destination);
-            osc.start(now);
-            osc.stop(now + duration + 0.02);
-          } catch (e) { /* silent fallback */ }
+        function scheduleTone(c, type, startFreq, endFreq, startOffset, duration, peakGain) {
+          var now = c.currentTime + (startOffset || 0);
+          var osc = c.createOscillator();
+          var gain = c.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(startFreq, now);
+          if (endFreq && endFreq !== startFreq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+          }
+          var safePeak = Math.min(0.09, Math.max(0.005, peakGain));
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(safePeak, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        function syncButton(btnEl) {
+          if (!btnEl) return;
+          var soundOn = !muted;
+          btnEl.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+          btnEl.setAttribute('data-muted', muted ? 'true' : 'false');
+          btnEl.setAttribute('aria-label', soundOn ? 'Geluid uitschakelen (nu aan)' : 'Geluid inschakelen (nu uit)');
+          btnEl.innerHTML =
+            (soundOn ? UI_ICONS.soundOn : UI_ICONS.soundOff) +
+            '<span>' + (soundOn ? 'Geluid aan' : 'Geluid uit') + '</span>';
+        }
+
+        function syncAllButtons() {
+          boundButtons = boundButtons.filter(function (b) { return b && b.isConnected; });
+          boundButtons.forEach(syncButton);
         }
 
         function play(kind) {
           if (muted) return;
-          if (kind === 'click') {
-            playTone(520, 0.055, 'triangle', 0.05, 0);
-          } else if (kind === 'success') {
-            playTone(523.25, 0.11, 'sine', 0.07, 0);
-            playTone(659.25, 0.14, 'sine', 0.075, 0.08);
-          } else if (kind === 'error') {
-            playTone(240, 0.13, 'sawtooth', 0.055, 0);
-            playTone(190, 0.16, 'sawtooth', 0.055, 0.1);
-          } else if (kind === 'fanfare') {
-            playTone(523.25, 0.11, 'triangle', 0.075, 0);
-            playTone(659.25, 0.11, 'triangle', 0.075, 0.09);
-            playTone(783.99, 0.12, 'triangle', 0.08, 0.18);
-            playTone(1046.5, 0.24, 'triangle', 0.085, 0.27);
-          }
+          try {
+            var c = ensureContext();
+            if (!c) return;
+            if (kind === 'click') {
+              scheduleTone(c, 'triangle', 540, 440, 0, 0.055, 0.048);
+            } else if (kind === 'success') {
+              scheduleTone(c, 'sine', 523.25, 523.25, 0, 0.10, 0.072);
+              scheduleTone(c, 'sine', 659.25, 659.25, 0.085, 0.14, 0.075);
+            } else if (kind === 'error') {
+              scheduleTone(c, 'triangle', 225, 180, 0, 0.13, 0.062);
+              scheduleTone(c, 'triangle', 180, 150, 0.11, 0.15, 0.058);
+            } else if (kind === 'fanfare') {
+              scheduleTone(c, 'triangle', 523.25, 523.25, 0.00, 0.11, 0.08);
+              scheduleTone(c, 'triangle', 659.25, 659.25, 0.095, 0.11, 0.08);
+              scheduleTone(c, 'triangle', 783.99, 783.99, 0.19, 0.12, 0.085);
+              scheduleTone(c, 'triangle', 1046.5, 1046.5, 0.29, 0.24, 0.085);
+            }
+          } catch (e) { /* silent fallback */ }
+        }
+
+        function setMuted(val) {
+          muted = Boolean(val);
+          safeStorage.set('gww_sound_muted', muted);
+          syncAllButtons();
+          return muted;
+        }
+
+        function toggle() {
+          setMuted(!muted);
+          if (!muted) play('click');
+          return muted;
         }
 
         return {
@@ -376,62 +485,54 @@
           error: function () { play('error'); },
           fanfare: function () { play('fanfare'); },
           isMuted: function () { return muted; },
-          setMuted: function (val) {
-            muted = Boolean(val);
-            safeStorage.set('gww_sound_muted', muted);
-            return muted;
-          },
-          toggleMute: function () {
-            muted = !muted;
-            safeStorage.set('gww_sound_muted', muted);
-            if (!muted) play('click');
-            return muted;
-          },
-          syncButton: function (btnEl) {
-            if (!btnEl) return;
-            var soundOn = !muted;
-            btnEl.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-            btnEl.setAttribute('data-muted', muted ? 'true' : 'false');
-            btnEl.innerHTML =
-              (soundOn ? UI_ICONS.soundOn : UI_ICONS.soundOff) +
-              '<span>' + (soundOn ? 'Geluid aan' : 'Geluid uit') + '</span>';
+          setMuted: setMuted,
+          toggle: toggle,
+          toggleMute: toggle,
+          syncButton: syncButton,
+          bindToggleButton: function (btn) {
+            if (!btn) return;
+            if (boundButtons.indexOf(btn) === -1) {
+              boundButtons.push(btn);
+              btn.addEventListener('click', function () { toggle(); });
+            }
+            syncButton(btn);
           }
         };
       })();
 
       /* Per-exercise timer/RAF registry so reset() and destroy() never leak callbacks */
       function createTimerRegistry() {
-        var timeouts = [];
-        var rafs = [];
+        var timeouts = new Set();
+        var rafs = new Set();
         return {
           setTimeout: function (fn, ms) {
             var id = window.setTimeout(function () {
-              timeouts = timeouts.filter(function (t) { return t !== id; });
+              timeouts.delete(id);
               fn();
             }, ms);
-            timeouts.push(id);
+            timeouts.add(id);
             return id;
           },
           requestAnimationFrame: function (fn) {
             var id = window.requestAnimationFrame(function (ts) {
-              rafs = rafs.filter(function (r) { return r !== id; });
+              rafs.delete(id);
               fn(ts);
             });
-            rafs.push(id);
+            rafs.add(id);
             return id;
           },
           clearAll: function () {
             timeouts.forEach(function (id) { window.clearTimeout(id); });
+            timeouts.clear();
             rafs.forEach(function (id) { window.cancelAnimationFrame(id); });
-            timeouts = [];
-            rafs = [];
+            rafs.clear();
           }
         };
       }
 
       function renderLogoLockup(opts) {
         var o = opts || {};
-        var size = o.size || 36;
+        var size = o.size || 42;
         var testIdAttr = o.testId ? ' data-testid="' + escapeHtml(o.testId) + '"' : '';
         var svg = WESTPOORT_LOGO_SVG.replace(/width="\d+"\s+height="\d+"/, 'width="' + (size * 2) + '" height="' + size + '"');
         var sub = o.subtitle || 'ROC van Amsterdam &bull; Grond-, water- en wegenbouw';
@@ -439,8 +540,8 @@
           '<div' + testIdAttr + ' class="inline-flex items-center gap-2.5 min-w-0">' +
             svg +
             '<div class="min-w-0 leading-tight">' +
-              '<div class="text-sm sm:text-[15px] font-bold text-[#1B1918] tracking-tight truncate">MBO College Westpoort</div>' +
-              '<div class="text-xs text-[#57534E] truncate embed-hide">' + sub + '</div>' +
+              '<div class="text-sm sm:text-base font-bold tracking-[-0.01em] text-[#1B1918] truncate">MBO College Westpoort</div>' +
+              '<div class="text-xs text-[#57534E] truncate">' + sub + '</div>' +
             '</div>' +
           '</div>'
         );
@@ -448,19 +549,20 @@
 
       function renderExerciseShell(containerEl, cfg) {
         var standalone = Boolean(cfg.standalone);
+        var showSoundBtn = standalone && !cfg.hideSoundToggle;
         var kdBadges = (cfg.kdCodes || []).map(function (code) {
-          return '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-[#F4F5F7] text-[#57534E] border border-[#E2E5EA]">' + escapeHtml(code) + '</span>';
+          return '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-[#F4F5F7] text-[#57534E] border border-[#DDE1E8]">' + escapeHtml(code) + '</span>';
         }).join(' ');
 
-        var headingTag = standalone ? 'h1' : 'h2';
+        var headingTag = 'h1';
         var mainTag = standalone ? 'main' : 'div';
         var topHeaderHtml = standalone
-          ? '<header class="bg-white border-b border-[#E2E5EA] no-print">' +
-              '<div class="max-w-[1260px] mx-auto px-3 sm:px-5 py-2.5 embed-header-slim flex flex-wrap items-center justify-between gap-2">' +
+          ? '<header class="bg-white border-t-[3px] border-t-[#ED1A3B] border-b border-[#E2E5EA] no-print">' +
+              '<div class="max-w-[1260px] mx-auto px-3 sm:px-5 py-2.5 embed-header-slim flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">' +
                 renderLogoLockup({ testId: 'westpoort-logo', size: 42 }) +
-                '<div class="flex items-center gap-2 text-xs text-[#57534E] embed-hide">' +
-                  '<span class="font-medium text-[#1B1918]">KD ' + escapeHtml(KD_META.crebo) + '</span>' +
-                  '<span aria-hidden="true">&middot;</span>' +
+                '<div class="embed-hide shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4F5F7] border border-[#DDE1E8] text-xs font-medium text-[#57534E] whitespace-nowrap">' +
+                  '<span class="font-semibold text-[#1B1918]">KD Crebo ' + escapeHtml(KD_META.crebo) + '</span>' +
+                  '<span aria-hidden="true">&bull;</span>' +
                   '<span>' + escapeHtml(KD_META.versie) + '</span>' +
                 '</div>' +
               '</div>' +
@@ -476,6 +578,10 @@
             '</footer>'
           : '';
 
+        var soundBtnHtml = showSoundBtn
+          ? '<button type="button" data-testid="btn-sound-toggle" aria-label="Geluid uitschakelen (nu aan)" aria-pressed="true" class="tap-target wp-btn-secondary px-3 rounded-lg text-sm font-medium inline-flex items-center gap-1.5"></button>'
+          : '';
+
         containerEl.innerHTML =
           topHeaderHtml +
           '<' + mainTag + ' class="' + (standalone ? 'max-w-[1260px] mx-auto px-3 sm:px-5 py-3 sm:py-4 embed-compact' : '') + '">' +
@@ -483,35 +589,35 @@
               '<div class="wp-card px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 no-print">' +
                 '<div class="min-w-[260px] flex-1">' +
                   '<div class="flex flex-wrap items-center gap-2">' +
-                    '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-[#FDF2F4] text-[#C9122F] border border-[#F9D0D8]">' +
+                    '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-[#FDF2F4] text-[#C9122F] border border-[#F5C2CB]">' +
                       'Oefening ' + escapeHtml(cfg.id) + ' &bull; ' + escapeHtml(cfg.level) +
                     '</span>' +
                     kdBadges +
                   '</div>' +
-                  '<' + headingTag + ' class="mt-1 text-base sm:text-lg font-bold text-[#1B1918] leading-snug">' +
+                  '<' + headingTag + ' class="mt-1 text-base sm:text-lg font-bold tracking-[-0.015em] text-[#1B1918] leading-snug">' +
                     escapeHtml(cfg.title) +
                   '</' + headingTag + '>' +
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
-                  '<div class="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-[#F4F5F7] border border-[#E2E5EA] text-sm font-medium text-[#1B1918]">' +
+                  '<div class="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-[#F4F5F7] border border-[#DDE1E8] text-sm font-medium text-[#1B1918]">' +
                     '<span class="text-[#57534E]">Fouten:</span>' +
                     '<span data-testid="error-counter" class="font-bold tabular-nums text-[#1B1918]">0</span>' +
                   '</div>' +
                   '<button type="button" data-testid="btn-glossary" class="tap-target wp-btn-secondary px-3 rounded-lg text-sm font-medium inline-flex items-center gap-1.5">' +
                     UI_ICONS.book + '<span>Vakbegrippen</span>' +
                   '</button>' +
-                  '<button type="button" data-testid="btn-sound-toggle" aria-label="Geluid aan of uit zetten" aria-pressed="true" class="tap-target wp-btn-secondary px-3 rounded-lg text-sm font-medium inline-flex items-center gap-1.5"></button>' +
+                  soundBtnHtml +
                   '<button type="button" data-testid="btn-reset" class="tap-target wp-btn-secondary px-3.5 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5">' +
                     UI_ICONS.reset + '<span>Opnieuw</span>' +
                   '</button>' +
                 '</div>' +
               '</div>' +
 
-              '<div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_296px] xl:grid-cols-[minmax(0,1fr)_332px] gap-3 xl:gap-4 items-start">' +
+              '<div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_316px] xl:grid-cols-[minmax(0,1fr)_344px] gap-4 items-start">' +
                 '<div class="min-w-0 space-y-3">' +
                   '<div class="wp-card p-2 sm:p-2.5 no-print">' +
                     '<div data-slot="above-svg" class="empty:hidden mb-2 min-w-0"></div>' +
-                    '<div data-slot="svg-stage" class="w-full max-w-full overflow-hidden rounded-lg bg-[#F8FAFC] border border-[#E2E5EA]"></div>' +
+                    '<div data-slot="svg-stage" class="w-full max-w-full overflow-hidden rounded-lg bg-[#F8FAFC] border border-[#DDE1E8]"></div>' +
                   '</div>' +
                   '<div data-testid="feedback-panel" role="status" aria-live="polite" data-feedback-type="info" class="wp-feedback no-print">' +
                     '<div class="flex items-start gap-2.5">' +
@@ -528,9 +634,12 @@
                 '<aside class="min-w-0 space-y-3 no-print">' +
                   '<div data-slot="action-panel" data-testid="action-panel" class="wp-card p-3.5 space-y-3"></div>' +
                   '<div class="wp-card p-3.5">' +
-                    '<div class="flex items-center justify-between gap-2 mb-2.5">' +
+                    '<div class="flex items-center justify-between gap-2 mb-1.5">' +
                       '<h3 class="text-xs font-bold uppercase tracking-wider text-[#57534E]">Voortgangschecklist</h3>' +
                       '<span data-slot="progress-count" class="text-xs font-semibold tabular-nums text-[#57534E]">0 / 0</span>' +
+                    '</div>' +
+                    '<div class="h-1.5 w-full rounded-full bg-[#E2E5EA] overflow-hidden mb-2.5" aria-hidden="true">' +
+                      '<div data-slot="progress-bar" class="h-full rounded-full bg-[#15803D] transition-all duration-300" style="width: 0%;"></div>' +
                     '</div>' +
                     '<ol data-testid="progress-checklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5"></ol>' +
                   '</div>' +
@@ -540,7 +649,7 @@
           '</' + mainTag + '>' +
           footerHtml +
           '<div data-testid="glossary-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="gww-glossary-title" class="wp-modal-hidden fixed inset-0 z-50 bg-[#1B1918]/50 p-3 sm:p-6 flex items-center justify-center no-print">' +
-            '<div class="bg-white border border-[#E2E5EA] rounded-xl shadow-xl max-w-xl w-full max-h-[82vh] flex flex-col overflow-hidden">' +
+            '<div class="bg-white border border-[#DDE1E8] border-t-[3px] border-t-[#ED1A3B] rounded-xl shadow-xl max-w-xl w-full max-h-[82vh] flex flex-col overflow-hidden">' +
               '<div class="px-4 py-3 border-b border-[#E2E5EA] flex items-center justify-between gap-2">' +
                 '<h3 id="gww-glossary-title" class="text-base font-bold text-[#1B1918]">Vakbegrippen &amp; Normen</h3>' +
                 '<button type="button" data-testid="btn-glossary-close" aria-label="Sluit vakbegrippen" class="tap-target wp-btn-secondary px-3 rounded-lg text-sm font-semibold">Sluiten</button>' +
@@ -563,27 +672,56 @@
         var errorCounterEl = containerEl.querySelector('[data-testid="error-counter"]');
         var checklistEl = containerEl.querySelector('[data-testid="progress-checklist"]');
         var progressCountEl = containerEl.querySelector('[data-slot="progress-count"]');
+        var progressBarEl = containerEl.querySelector('[data-slot="progress-bar"]');
 
         var glossaryItems = cfg.glossary || [];
         glossaryBody.innerHTML = glossaryItems.map(function (item) {
           return (
-            '<div class="p-2.5 rounded-lg bg-[#F4F5F7] border border-[#E2E5EA]">' +
+            '<div class="p-2.5 rounded-lg bg-[#F4F5F7] border border-[#DDE1E8]">' +
               '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
                 '<span class="font-bold text-[#1B1918]">' + escapeHtml(item.term) + '</span>' +
-                (item.norm ? '<span class="text-xs font-semibold px-2 py-0.5 rounded bg-white border border-[#E2E5EA] text-[#57534E]">' + escapeHtml(item.norm) + '</span>' : '') +
+                (item.norm ? '<span class="text-xs font-semibold px-2 py-0.5 rounded bg-white border border-[#DDE1E8] text-[#57534E]">' + escapeHtml(item.norm) + '</span>' : '') +
               '</div>' +
-              '<p class="mt-1 text-xs sm:text-sm text-[#1B1918]/90 leading-relaxed">' + escapeHtml(item.desc) + '</p>' +
+              '<p class="mt-1 text-xs sm:text-sm text-[#1B1918]/90 leading-relaxed">' + escapeHtml(item.desc || item.def || '') + '</p>' +
             '</div>'
           );
         }).join('');
 
-        SoundFX.syncButton(soundBtn);
-        soundBtn.addEventListener('click', function () {
-          SoundFX.toggleMute();
-          SoundFX.syncButton(soundBtn);
-        });
+        if (soundBtn) {
+          SoundFX.bindToggleButton(soundBtn);
+        }
 
-        function openGlossary() {
+        var glossaryOpenedAt = 0;
+        var glossaryOpenCoord = null;
+        function recordGlossaryCoord(ev) {
+          var cx = ev && typeof ev.clientX === 'number' ? ev.clientX : 0;
+          var cy = ev && typeof ev.clientY === 'number' ? ev.clientY : 0;
+          return { x: cx, y: cy, hasCoord: (cx !== 0 || cy !== 0) };
+        }
+        function isGlossaryBounce(ev) {
+          if (!ev) return false;
+          var cx = typeof ev.clientX === 'number' ? ev.clientX : 0;
+          var cy = typeof ev.clientY === 'number' ? ev.clientY : 0;
+          var hasEvCoord = (cx !== 0 || cy !== 0);
+          var hasOpenCoord = Boolean(glossaryOpenCoord && glossaryOpenCoord.hasCoord);
+          var elapsed = Date.now() - glossaryOpenedAt;
+          if (typeof ev.detail === 'number' && ev.detail > 1) {
+            if (hasOpenCoord && hasEvCoord) {
+              var mdx = cx - glossaryOpenCoord.x;
+              var mdy = cy - glossaryOpenCoord.y;
+              return (mdx * mdx + mdy * mdy) <= (32 * 32) && elapsed < 700;
+            }
+            return elapsed < 500;
+          }
+          if (!hasOpenCoord || !hasEvCoord) return false;
+          var dx = cx - glossaryOpenCoord.x;
+          var dy = cy - glossaryOpenCoord.y;
+          return (dx * dx + dy * dy) <= (24 * 24) && elapsed < 400;
+        }
+        function openGlossary(ev) {
+          if (!glossaryModal.classList.contains('wp-modal-hidden')) return;
+          glossaryOpenedAt = Date.now();
+          glossaryOpenCoord = recordGlossaryCoord(ev);
           SoundFX.click();
           glossaryModal.classList.remove('wp-modal-hidden');
           glossaryModal.setAttribute('aria-hidden', 'false');
@@ -595,9 +733,15 @@
           glossaryBtn.focus();
         }
         glossaryBtn.addEventListener('click', openGlossary);
-        glossaryClose.addEventListener('click', closeGlossary);
+        glossaryClose.addEventListener('click', function (ev) {
+          if (isGlossaryBounce(ev)) return;
+          closeGlossary();
+        });
         glossaryModal.addEventListener('click', function (ev) {
-          if (ev.target === glossaryModal) closeGlossary();
+          if (ev.target === glossaryModal) {
+            if (isGlossaryBounce(ev)) return;
+            closeGlossary();
+          }
         });
         function getModalFocusables() {
           var nodes = glossaryModal.querySelectorAll(
@@ -686,12 +830,12 @@
                   ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]'
                   : status === 'active'
                     ? 'bg-[#FDF2F4] border-[#ED1A3B] text-[#1B1918] font-semibold'
-                    : 'bg-[#F8F9FB] border-[#E2E5EA] text-[#57534E]';
+                    : 'bg-[#F8F9FB] border-[#DDE1E8] text-[#57534E]';
               var badge =
                 status === 'done'
-                  ? '<span class="w-5 h-5 rounded-full bg-[#15803D] text-white text-xs font-bold inline-flex items-center justify-center shrink-0" aria-hidden="true">&#10003;</span>'
+                  ? '<span class="w-5 h-5 rounded-full bg-[#15803D] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">' + UI_ICONS.check + '</span>'
                   : status === 'active'
-                    ? '<span class="w-5 h-5 rounded-full bg-[#ED1A3B] text-white text-xs font-bold inline-flex items-center justify-center shrink-0 tabular-nums">' + (idx + 1) + '</span>'
+                    ? '<span class="w-5 h-5 rounded-full bg-[#C9122F] text-white text-xs font-bold inline-flex items-center justify-center shrink-0 tabular-nums">' + (idx + 1) + '</span>'
                     : '<span class="w-5 h-5 rounded-full bg-white border border-[#CBD5E1] text-[#57534E] text-xs font-semibold inline-flex items-center justify-center shrink-0 tabular-nums">' + (idx + 1) + '</span>';
               return (
                 '<li data-testid="checklist-item" data-step-id="' + escapeHtml(st.id || idx) + '" data-step-status="' + escapeHtml(status) + '" ' +
@@ -702,6 +846,9 @@
               );
             }).join('');
             progressCountEl.textContent = doneCount + ' / ' + steps.length;
+            if (progressBarEl) {
+              progressBarEl.style.width = (steps.length ? Math.round((doneCount / steps.length) * 100) : 0) + '%';
+            }
           },
           destroyShell: function () {
             document.removeEventListener('keydown', onKeyDown);
@@ -711,11 +858,13 @@
 
       window.GWWCore = {
         WESTPOORT_LOGO_SVG: WESTPOORT_LOGO_SVG,
+        UI_ICONS: UI_ICONS,
         KD_META: KD_META,
         SoundFX: SoundFX,
         safeStorage: safeStorage,
         escapeHtml: escapeHtml,
         parseDutchNumber: parseDutchNumber,
+        formatDutchDate: formatDutchDate,
         createTimerRegistry: createTimerRegistry,
         renderLogoLockup: renderLogoLockup,
         renderExerciseShell: renderExerciseShell
@@ -879,6 +1028,115 @@
         };
       }
 
+      /* 40x40 inline-SVG digging tool illustrations for Phase 2 (ZERO DOM IDs, ZERO <text>) */
+      function buildDigToolSvg(key) {
+        if (key === 'excavator') {
+          return (
+            '<span class="w-10 h-10 shrink-0 rounded-lg border bg-[#FFFBEB] border-[#FDE68A] flex items-center justify-center" aria-hidden="true">' +
+              '<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true" focusable="false">' +
+                /* Continuous dark crawler tracks */
+                '<rect x="6" y="29" width="20" height="5.5" rx="2.7" fill="#1E293B" stroke="#0F172A" stroke-width="1" />' +
+                '<circle cx="9.5" cy="31.8" r="1.4" fill="#64748B" />' +
+                '<circle cx="16" cy="31.8" r="1.4" fill="#64748B" />' +
+                '<circle cx="22.5" cy="31.8" r="1.4" fill="#64748B" />' +
+                /* Yellow excavator upper body & cab */
+                '<rect x="7" y="20" width="16" height="8.5" rx="2" fill="#EAB308" stroke="#854D0E" stroke-width="1.1" />' +
+                '<path d="M12 12.5 H20.5 L22.5 20 H11 Z" fill="#FACC15" stroke="#854D0E" stroke-width="1.1" stroke-linejoin="round" />' +
+                '<path d="M14 14 H19.5 L20.8 18.8 H13.5 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="0.7" />' +
+                '<rect x="8" y="21.8" width="4" height="4.8" rx="0.8" fill="#CA8A04" />' +
+                /* Articulated boom + hydraulic cylinder + toothed steel bucket */
+                '<path d="M21 21 L29 12.5 L34.5 21.5" fill="none" stroke="#EAB308" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />' +
+                '<path d="M21 21 L29 12.5 L34.5 21.5" fill="none" stroke="#854D0E" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />' +
+                '<line x1="22.5" y1="16.5" x2="27.5" y2="12" stroke="#64748B" stroke-width="1.6" stroke-linecap="round" />' +
+                '<path d="M32 22 L37 22.5 C37.2 26.5 34.5 29 31.2 29 L30 25 Z" fill="#475569" stroke="#1E293B" stroke-width="1" stroke-linejoin="round" />' +
+                '<path d="M31 28.8 L29.2 30.2 M33.5 28.8 L32.2 30.6" stroke="#334155" stroke-width="1.2" stroke-linecap="round" />' +
+              '</svg>' +
+            '</span>'
+          );
+        }
+        if (key === 'round-spade') {
+          return (
+            '<span class="w-10 h-10 shrink-0 rounded-lg border bg-[#F0FDF4] border-[#BBF7D0] flex items-center justify-center" aria-hidden="true">' +
+              '<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true" focusable="false">' +
+                /* Wooden T-handle & shaft */
+                '<rect x="13" y="4.5" width="14" height="3.2" rx="1.5" fill="#92400E" stroke="#78350F" stroke-width="0.9" />' +
+                '<rect x="18.3" y="7.2" width="3.4" height="12.5" fill="#B45309" stroke="#78350F" stroke-width="0.8" />' +
+                /* Forged steel socket */
+                '<path d="M17.2 18 H22.8 L22.2 22.5 H17.8 Z" fill="#64748B" stroke="#334155" stroke-width="0.9" />' +
+                /* Broad steel blade with clearly rounded semicircular bottom corners */
+                '<path d="M11.5 21.5 H28.5 V28.5 C28.5 33.4 24.8 36 20 36 C15.2 36 11.5 33.4 11.5 28.5 Z" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" stroke-linejoin="round" />' +
+                '<path d="M13.5 23 H20 V34.2 C16.4 34 13.5 31.8 13.5 28.4 Z" fill="#E2E8F0" opacity="0.65" />' +
+                '<line x1="20" y1="22" x2="20" y2="27.5" stroke="#64748B" stroke-width="1.1" stroke-linecap="round" />' +
+                /* Subtle emerald safe rounded-edge indicator arc */
+                '<path d="M13.5 33.8 C15.5 36.2 24.5 36.2 26.5 33.8" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" />' +
+              '</svg>' +
+            '</span>'
+          );
+        }
+        return (
+          '<span class="w-10 h-10 shrink-0 rounded-lg border bg-[#FEF2F2] border-[#FECACA] flex items-center justify-center" aria-hidden="true">' +
+            '<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true" focusable="false">' +
+              /* Wooden handle & shaft */
+              '<rect x="13" y="4.5" width="14" height="3.2" rx="1.5" fill="#92400E" stroke="#78350F" stroke-width="0.9" />' +
+              '<rect x="18.3" y="7.2" width="3.4" height="12" fill="#B45309" stroke="#78350F" stroke-width="0.8" />' +
+              '<path d="M17.2 17.8 H22.8 L22.2 21 H17.8 Z" fill="#64748B" stroke="#334155" stroke-width="0.9" />' +
+              /* Narrow sharp pointed triangular blade */
+              '<path d="M13 20.5 L27 20.5 L24 30 L20 36.8 L16 30 Z" fill="#CBD5E1" stroke="#334155" stroke-width="1.3" stroke-linejoin="round" />' +
+              '<path d="M14.5 21.5 L20 21.5 L20 35 L16.8 29.6 Z" fill="#E2E8F0" opacity="0.65" />' +
+              '<line x1="20" y1="21" x2="20" y2="35.8" stroke="#475569" stroke-width="1.1" />' +
+              /* Subtle warning hazard arc at sharp tip */
+              '<path d="M15.8 34.5 L20 38.2 L24.2 34.5" fill="none" stroke="#C9122F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />' +
+            '</svg>' +
+          '</span>'
+        );
+      }
+
+      /* 24x24 inline-SVG pipe/cable cross-section swatches for Phase 3 Maatschets (ZERO DOM IDs) */
+      function buildPipeSwatchSvg(key) {
+        if (key === 'telecom') {
+          return (
+            '<svg viewBox="0 0 24 24" width="24" height="24" class="shrink-0" aria-hidden="true" focusable="false">' +
+              '<circle cx="12" cy="12" r="9.5" fill="#16A34A" stroke="#14532D" stroke-width="1.4" />' +
+              '<circle cx="12" cy="12" r="7.5" fill="none" stroke="#86EFAC" stroke-width="1" stroke-dasharray="3 2" />' +
+              '<circle cx="12" cy="12" r="5.8" fill="#0F172A" />' +
+              '<circle cx="9.6" cy="12" r="2.2" fill="#F97316" stroke="#FED7AA" stroke-width="0.6" />' +
+              '<circle cx="14.4" cy="12" r="2.2" fill="#22C55E" stroke="#BBF7D0" stroke-width="0.6" />' +
+            '</svg>'
+          );
+        }
+        if (key === 'elektra') {
+          return (
+            '<svg viewBox="0 0 24 24" width="24" height="24" class="shrink-0" aria-hidden="true" focusable="false">' +
+              '<circle cx="12" cy="12" r="9.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.4" />' +
+              '<path d="M6.5 8 A7.5,7.5 0 0,1 16 6" fill="none" stroke="#FCA5A5" stroke-width="1.3" stroke-linecap="round" />' +
+              '<circle cx="12" cy="12" r="6.4" fill="#1E293B" stroke="#64748B" stroke-width="0.8" />' +
+              '<circle cx="9.8" cy="10.4" r="1.9" fill="#F59E0B" stroke="#78350F" stroke-width="0.5" />' +
+              '<circle cx="14.2" cy="10.4" r="1.9" fill="#F59E0B" stroke="#78350F" stroke-width="0.5" />' +
+              '<circle cx="12" cy="14.4" r="1.9" fill="#F59E0B" stroke="#78350F" stroke-width="0.5" />' +
+            '</svg>'
+          );
+        }
+        if (key === 'gas') {
+          return (
+            '<svg viewBox="0 0 24 24" width="24" height="24" class="shrink-0" aria-hidden="true" focusable="false">' +
+              '<circle cx="12" cy="12" r="9.6" fill="#FACC15" stroke="#854D0E" stroke-width="1.5" />' +
+              '<path d="M5.5 7.5 L8.2 5.2 M15.8 5.2 L18.5 7.5" stroke="#1B1918" stroke-width="2" stroke-linecap="round" />' +
+              '<circle cx="12" cy="12" r="6.6" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1" />' +
+              '<circle cx="12" cy="12" r="4.2" fill="#422006" />' +
+            '</svg>'
+          );
+        }
+        return (
+          '<svg viewBox="0 0 24 24" width="24" height="24" class="shrink-0" aria-hidden="true" focusable="false">' +
+            '<circle cx="12" cy="12" r="9.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.4" />' +
+            '<path d="M6.4 8.2 A7.4,7.4 0 0,1 16.5 6.2" fill="none" stroke="#BFDBFE" stroke-width="1.5" stroke-linecap="round" />' +
+            '<circle cx="12" cy="12" r="6.2" fill="#1D4ED8" stroke="#93C5FD" stroke-width="0.9" />' +
+            '<circle cx="12" cy="12" r="4.3" fill="#0F2A6E" />' +
+            '<path d="M9.5 13.5 Q12 15.2 14.5 13.5" fill="none" stroke="#38BDF8" stroke-width="1.2" stroke-linecap="round" />' +
+          '</svg>'
+        );
+      }
+
       function buildWorkplaceSvgMarkup() {
         /* Exact linear horizontal x(m)=92+m*170 & vertical y(d)=236+d*190 */
         var depthGridLines = [
@@ -891,77 +1149,214 @@
           { y: 502, label: '-1,40 m', id: 'ex2-t33' }
         ];
 
+        /* Graduated surveyor depth staff (x=84..92, y=236..502): 0,20 m alternating blocks + 0,10 m ticks */
+        var depthStaffBlocks = '';
+        for (var si = 0; si < 7; si++) {
+          var sy = 236 + si * 38;
+          var isDark = si % 2 === 0;
+          depthStaffBlocks += '<rect x="84.6" y="' + sy + '" width="6.8" height="38" fill="' + (isDark ? '#475569' : '#FFFFFF') + '" />';
+        }
+        var subTickRows = [255, 293, 331, 369, 407, 445, 483];
+        var subTicks = subTickRows.map(function (yy, idx) {
+          var onDark = idx % 2 === 0;
+          return '<line x1="87.5" y1="' + yy + '" x2="92" y2="' + yy + '" stroke="' + (onDark ? '#E2E8F0' : '#475569') + '" stroke-width="1.1" />';
+        }).join('');
+
         var depthRulerSvg = depthGridLines.map(function (row) {
           return (
-            '<line x1="86" y1="' + row.y + '" x2="92" y2="' + row.y + '" stroke="#475569" stroke-width="1.4" />' +
+            '<line x1="82" y1="' + row.y + '" x2="84.5" y2="' + row.y + '" stroke="#334155" stroke-width="1.4" />' +
             '<line x1="92" y1="' + row.y + '" x2="772" y2="' + row.y + '" stroke="#1B1918" stroke-opacity="0.11" stroke-width="1" stroke-dasharray="4 4" />' +
             '<text id="' + row.id + '" x="80" y="' + (row.y + 5) + '" text-anchor="end" fill="#475569">' + row.label + '</text>'
           );
         }).join('');
 
-        /* Intermediate 0,20 m small tick marks */
-        var subTicks = [274, 293, 331, 369, 407, 445, 483].map(function (yy) {
-          return '<line x1="88" y1="' + yy + '" x2="92" y2="' + yy + '" stroke="#94A3B8" stroke-width="1" />';
-        }).join('');
+        /* Individual beveled 30x30 sidewalk tile cross-sections along top of Vak B, C, D & Band */
+        function buildTileCapRow(startX, endX) {
+          var out = '<rect x="' + startX + '" y="230" width="' + (endX - startX) + '" height="8" fill="#CBD5E1" stroke="#64748B" stroke-width="0.9" />';
+          out += '<line x1="' + (startX + 1) + '" y1="231.2" x2="' + (endX - 1) + '" y2="231.2" stroke="#F1F5F9" stroke-width="1.2" opacity="0.85" />';
+          for (var tx = startX + 26; tx < endX - 6; tx += 26) {
+            out += '<line x1="' + tx + '" y1="230" x2="' + tx + '" y2="238" stroke="#64748B" stroke-width="0.9" />';
+          }
+          out += '<rect x="' + startX + '" y="238" width="' + (endX - startX) + '" height="6" fill="#DEC996" />';
+          return out;
+        }
 
         return (
           '<svg data-testid="exercise-svg" viewBox="0 0 960 540" class="w-full h-auto block select-none" role="img" ' +
             'aria-label="Straatplan met KLIC-kaart en gronddoorsnede proefsleuf Vak A tot en met Vak D">' +
             '<defs>' +
-              '<pattern id="ex2-asphalt" width="20" height="20" patternUnits="userSpaceOnUse">' +
-                '<rect width="20" height="20" fill="#475569" />' +
-                '<circle cx="4" cy="5" r="0.9" fill="#64748B" opacity="0.65" />' +
-                '<circle cx="13" cy="8" r="0.8" fill="#334155" opacity="0.65" />' +
-                '<circle cx="8" cy="15" r="0.9" fill="#64748B" opacity="0.55" />' +
-                '<circle cx="17" cy="17" r="0.8" fill="#1E293B" opacity="0.5" />' +
-              '</pattern>' +
-              '<pattern id="ex2-tiles" width="16" height="16" patternUnits="userSpaceOnUse">' +
-                '<rect width="16" height="16" fill="#CBD5E1" />' +
-                '<path d="M0 0 H16 V16 H0 Z" fill="none" stroke="#94A3B8" stroke-width="0.9" />' +
-              '</pattern>' +
-              '<linearGradient id="ex2-topsoil-grad" x1="0" y1="0" x2="0" y2="1">' +
-                '<stop offset="0%" stop-color="#6B4F35" />' +
-                '<stop offset="100%" stop-color="#573E28" />' +
+              /* Pavement & road sub-base (seamless flat pattern base + continuous full-span crown overlay) */
+              '<linearGradient id="ex2-asphalt-crown" x1="0" y1="0" x2="1" y2="0">' +
+                '<stop offset="0%" stop-color="#0F172A" stop-opacity="0.16" />' +
+                '<stop offset="32%" stop-color="#FFFFFF" stop-opacity="0.06" />' +
+                '<stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.09" />' +
+                '<stop offset="100%" stop-color="#0F172A" stop-opacity="0.20" />' +
               '</linearGradient>' +
-              '<pattern id="ex2-topsoil-tex" width="24" height="24" patternUnits="userSpaceOnUse">' +
-                '<rect width="24" height="24" fill="url(#ex2-topsoil-grad)" />' +
-                '<circle cx="5" cy="7" r="1.3" fill="#452F1C" opacity="0.65" />' +
-                '<circle cx="16" cy="5" r="1" fill="#856447" opacity="0.6" />' +
-                '<circle cx="11" cy="16" r="1.4" fill="#3E2A19" opacity="0.55" />' +
-                '<circle cx="20" cy="19" r="1" fill="#8C6B4D" opacity="0.55" />' +
+              '<pattern id="ex2-asphalt" width="24" height="24" patternUnits="userSpaceOnUse">' +
+                '<rect width="24" height="24" fill="#3E4756" />' +
+                '<circle cx="4" cy="5" r="0.9" fill="#64748B" opacity="0.58" />' +
+                '<circle cx="14" cy="7" r="0.8" fill="#1E293B" opacity="0.62" />' +
+                '<circle cx="9" cy="16" r="0.9" fill="#64748B" opacity="0.48" />' +
+                '<circle cx="20" cy="19" r="0.8" fill="#1E293B" opacity="0.52" />' +
+                '<circle cx="19" cy="4" r="0.7" fill="#94A3B8" opacity="0.34" />' +
+                '<circle cx="3" cy="21" r="0.7" fill="#94A3B8" opacity="0.28" />' +
               '</pattern>' +
-              '<linearGradient id="ex2-sand-grad" x1="0" y1="0" x2="0" y2="1">' +
-                '<stop offset="0%" stop-color="#E6C98E" />' +
-                '<stop offset="100%" stop-color="#D4B06A" />' +
+              '<pattern id="ex2-granulaat" width="20" height="12" patternUnits="userSpaceOnUse">' +
+                '<rect width="20" height="12" fill="#8C8980" />' +
+                '<polygon points="1,3 5,1 7,5 2,6" fill="#B5B0A4" />' +
+                '<polygon points="9,2 14,1 15,5 10,6" fill="#6E6B63" />' +
+                '<polygon points="16,3 19,2 19,7 15,6" fill="#A69F91" />' +
+                '<polygon points="3,8 8,7 9,11 2,11" fill="#78746B" />' +
+                '<polygon points="11,7 17,8 16,11 10,11" fill="#C4BCAE" />' +
+              '</pattern>' +
+              '<pattern id="ex2-tiles" width="20" height="20" patternUnits="userSpaceOnUse">' +
+                '<rect width="20" height="20" fill="#D5DCE4" />' +
+                '<path d="M0.8 19.2 V0.8 H19.2" fill="none" stroke="#E8EDF2" stroke-width="0.9" />' +
+                '<path d="M0 0 H20 V20 H0 Z" fill="none" stroke="#94A3B8" stroke-width="0.9" />' +
+                '<circle cx="7" cy="8" r="0.6" fill="#94A3B8" opacity="0.45" />' +
+                '<circle cx="14" cy="14" r="0.6" fill="#64748B" opacity="0.35" />' +
+              '</pattern>' +
+              /* 3-horizon soil stratigraphy (seamless flat base patterns + continuous full-span depth/mound shading) */
+              '<linearGradient id="ex2-soil-depth-shade" gradientUnits="userSpaceOnUse" x1="0" y1="236" x2="0" y2="502">' +
+                '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />' +
+                '<stop offset="28%" stop-color="#FFFFFF" stop-opacity="0.02" />' +
+                '<stop offset="68%" stop-color="#1B1918" stop-opacity="0.06" />' +
+                '<stop offset="100%" stop-color="#1B1918" stop-opacity="0.16" />' +
               '</linearGradient>' +
-              '<pattern id="ex2-sand-tex" width="24" height="24" patternUnits="userSpaceOnUse">' +
-                '<rect width="24" height="24" fill="url(#ex2-sand-grad)" />' +
-                '<circle cx="6" cy="6" r="0.9" fill="#BC9652" opacity="0.65" />' +
-                '<circle cx="18" cy="9" r="0.8" fill="#F2DCAC" opacity="0.7" />' +
-                '<circle cx="10" cy="17" r="0.9" fill="#B68E45" opacity="0.6" />' +
-                '<circle cx="21" cy="21" r="0.8" fill="#F2DCAC" opacity="0.65" />' +
+              '<linearGradient id="ex2-depot-mound-shade" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.10" />' +
+                '<stop offset="45%" stop-color="#FFFFFF" stop-opacity="0" />' +
+                '<stop offset="100%" stop-color="#1B1918" stop-opacity="0.18" />' +
+              '</linearGradient>' +
+              '<pattern id="ex2-topsoil-tex" width="32" height="28" patternUnits="userSpaceOnUse">' +
+                '<rect width="32" height="28" fill="#543A23" />' +
+                '<circle cx="6" cy="7" r="1.4" fill="#3B2614" opacity="0.68" />' +
+                '<circle cx="20" cy="6" r="1.1" fill="#7C5A3C" opacity="0.58" />' +
+                '<circle cx="14" cy="19" r="1.5" fill="#362211" opacity="0.60" />' +
+                '<circle cx="27" cy="21" r="1.1" fill="#8C6B4D" opacity="0.54" />' +
+                '<circle cx="29" cy="9" r="0.9" fill="#3B2614" opacity="0.50" />' +
+                '<circle cx="9" cy="24" r="0.9" fill="#7C5A3C" opacity="0.46" />' +
+                '<path d="M4 12 Q7 16 5 21 M17 4 Q20 8 18 13 M25 10 Q23 14 26 18" fill="none" stroke="#805E40" stroke-width="0.8" opacity="0.48" stroke-linecap="round" />' +
               '</pattern>' +
+              '<pattern id="ex2-sand-tex" width="32" height="28" patternUnits="userSpaceOnUse">' +
+                '<rect width="32" height="28" fill="#DFC07D" />' +
+                '<circle cx="5" cy="5" r="0.9" fill="#B58E48" opacity="0.62" />' +
+                '<circle cx="18" cy="7" r="0.8" fill="#F8E7BF" opacity="0.78" />' +
+                '<circle cx="11" cy="17" r="0.95" fill="#A9823C" opacity="0.56" />' +
+                '<circle cx="25" cy="19" r="0.85" fill="#F8E7BF" opacity="0.72" />' +
+                '<circle cx="22" cy="12" r="0.7" fill="#9E7634" opacity="0.48" />' +
+                '<circle cx="29" cy="4" r="0.75" fill="#B58E48" opacity="0.50" />' +
+                '<circle cx="4" cy="23" r="0.75" fill="#F8E7BF" opacity="0.62" />' +
+                '<circle cx="16" cy="24" r="0.8" fill="#A9823C" opacity="0.46" />' +
+              '</pattern>' +
+              '<pattern id="ex2-clay-tex" width="36" height="28" patternUnits="userSpaceOnUse">' +
+                '<rect width="36" height="28" fill="#AC8D5E" />' +
+                '<ellipse cx="10" cy="8" rx="5.5" ry="2.0" fill="#8A6C44" opacity="0.46" />' +
+                '<ellipse cx="26" cy="20" rx="6.2" ry="2.2" fill="#8A6C44" opacity="0.44" />' +
+                '<ellipse cx="24" cy="8" rx="2.4" ry="1.5" fill="#D6C29F" opacity="0.68" />' +
+                '<ellipse cx="12" cy="21" rx="2.1" ry="1.4" fill="#6E5637" opacity="0.58" />' +
+                '<circle cx="31" cy="13" r="1.1" fill="#D6C29F" opacity="0.56" />' +
+                '<circle cx="5" cy="16" r="1.0" fill="#7D623C" opacity="0.48" />' +
+              '</pattern>' +
+              /* Recessed excavated trench walls & shadows */
               '<linearGradient id="ex2-trench-bg" x1="0" y1="0" x2="0" y2="1">' +
-                '<stop offset="0%" stop-color="#F5F2EB" />' +
-                '<stop offset="100%" stop-color="#E5DEC9" />' +
+                '<stop offset="0%" stop-color="#DDD3BC" />' +
+                '<stop offset="22%" stop-color="#E8DFCB" />' +
+                '<stop offset="72%" stop-color="#D3C5A8" />' +
+                '<stop offset="100%" stop-color="#C1B08E" />' +
               '</linearGradient>' +
-              '<linearGradient id="ex2-oil-sheen" x1="0" y1="0" x2="1" y2="0.4">' +
-                '<stop offset="0%" stop-color="#1E293B" />' +
-                '<stop offset="28%" stop-color="#0F4C5C" />' +
-                '<stop offset="52%" stop-color="#4C1D95" />' +
-                '<stop offset="76%" stop-color="#134E4A" />' +
+              '<linearGradient id="ex2-trench-top-shadow" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#1B1918" stop-opacity="0.26" />' +
+                '<stop offset="45%" stop-color="#1B1918" stop-opacity="0.08" />' +
+                '<stop offset="100%" stop-color="#1B1918" stop-opacity="0" />' +
+              '</linearGradient>' +
+              '<linearGradient id="ex2-trench-wall-l" x1="0" y1="0" x2="1" y2="0">' +
+                '<stop offset="0%" stop-color="#1B1918" stop-opacity="0.18" />' +
+                '<stop offset="100%" stop-color="#1B1918" stop-opacity="0" />' +
+              '</linearGradient>' +
+              '<linearGradient id="ex2-trench-wall-r" x1="1" y1="0" x2="0" y2="0">' +
+                '<stop offset="0%" stop-color="#1B1918" stop-opacity="0.18" />' +
+                '<stop offset="100%" stop-color="#1B1918" stop-opacity="0" />' +
+              '</linearGradient>' +
+              /* Digital KLIC RD-grid & 1,00 m danger hatch */
+              '<pattern id="ex2-klic-grid" width="34" height="20" patternUnits="userSpaceOnUse">' +
+                '<path d="M34 0 H0 V20" fill="none" stroke="#0EA5E9" stroke-width="0.7" opacity="0.22" />' +
+              '</pattern>' +
+              '<pattern id="ex2-klic-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+                '<line x1="0" y1="0" x2="0" y2="10" stroke="#ED1A3B" stroke-width="1.8" opacity="0.22" />' +
+              '</pattern>' +
+              /* Timber gronddepots */
+              '<linearGradient id="ex2-depot-wood" x1="0" y1="0" x2="1" y2="0">' +
+                '<stop offset="0%" stop-color="#B48A5A" />' +
+                '<stop offset="50%" stop-color="#8C6438" />' +
+                '<stop offset="100%" stop-color="#734E29" />' +
+              '</linearGradient>' +
+              /* 3D-shaded cylindrical conduit gradients & incidents (pure SVG gradients) */
+              '<linearGradient id="ex2-pipe-telecom" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#16A34A" />' +
+                '<stop offset="16%" stop-color="#86EFAC" />' +
+                '<stop offset="34%" stop-color="#22C55E" />' +
+                '<stop offset="68%" stop-color="#16A34A" />' +
+                '<stop offset="100%" stop-color="#14532D" />' +
+              '</linearGradient>' +
+              '<linearGradient id="ex2-pipe-elektra" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#DC2626" />' +
+                '<stop offset="16%" stop-color="#FCA5A5" />' +
+                '<stop offset="36%" stop-color="#EF4444" />' +
+                '<stop offset="68%" stop-color="#DC2626" />' +
+                '<stop offset="100%" stop-color="#7F1D1D" />' +
+              '</linearGradient>' +
+              '<radialGradient id="ex2-copper-core" cx="35%" cy="35%" r="65%">' +
+                '<stop offset="0%" stop-color="#FEF08A" />' +
+                '<stop offset="50%" stop-color="#D97706" />' +
+                '<stop offset="100%" stop-color="#78350F" />' +
+              '</radialGradient>' +
+              '<linearGradient id="ex2-pipe-gas" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#EAB308" />' +
+                '<stop offset="16%" stop-color="#FEF9C3" />' +
+                '<stop offset="38%" stop-color="#FACC15" />' +
+                '<stop offset="70%" stop-color="#EAB308" />' +
+                '<stop offset="100%" stop-color="#A16207" />' +
+              '</linearGradient>' +
+              '<linearGradient id="ex2-pipe-water" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#2563EB" />' +
+                '<stop offset="16%" stop-color="#BFDBFE" />' +
+                '<stop offset="38%" stop-color="#3B82F6" />' +
+                '<stop offset="70%" stop-color="#2563EB" />' +
+                '<stop offset="100%" stop-color="#1E3A8A" />' +
+              '</linearGradient>' +
+              '<linearGradient id="ex2-cable-unknown" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#27272A" />' +
+                '<stop offset="18%" stop-color="#52525B" />' +
+                '<stop offset="50%" stop-color="#27272A" />' +
+                '<stop offset="100%" stop-color="#09090B" />' +
+              '</linearGradient>' +
+              '<radialGradient id="ex2-danger-glow" cx="50%" cy="50%" r="50%">' +
+                '<stop offset="0%" stop-color="#EF4444" stop-opacity="0.44" />' +
+                '<stop offset="58%" stop-color="#EF4444" stop-opacity="0.16" />' +
+                '<stop offset="100%" stop-color="#EF4444" stop-opacity="0" />' +
+              '</radialGradient>' +
+              '<radialGradient id="ex2-oil-halo" cx="50%" cy="50%" r="50%">' +
+                '<stop offset="0%" stop-color="#1E293B" stop-opacity="0.56" />' +
+                '<stop offset="65%" stop-color="#1E293B" stop-opacity="0.22" />' +
+                '<stop offset="100%" stop-color="#1E293B" stop-opacity="0" />' +
+              '</radialGradient>' +
+              '<linearGradient id="ex2-oil-sheen" x1="0" y1="0" x2="1" y2="0.35">' +
+                '<stop offset="0%" stop-color="#0F172A" />' +
+                '<stop offset="22%" stop-color="#0F766E" />' +
+                '<stop offset="46%" stop-color="#4C1D95" />' +
+                '<stop offset="68%" stop-color="#B45309" />' +
+                '<stop offset="84%" stop-color="#0E7490" />' +
                 '<stop offset="100%" stop-color="#1E293B" />' +
               '</linearGradient>' +
-              '<filter id="ex2-shadow" x="-15%" y="-15%" width="130%" height="130%">' +
-                '<feDropShadow dx="0" dy="1" stdDeviation="1.3" flood-color="#0F172A" flood-opacity="0.22" />' +
-              '</filter>' +
             '</defs>' +
 
             /* Canvas background */
             '<rect x="0" y="0" width="960" height="540" fill="#F8FAFC" />' +
 
-            /* Top Header Strip (y = 0..40) */
+            /* Top Header Strip (y = 0..40) with institutional red accent notch */
             '<rect x="0" y="0" width="960" height="40" fill="#FFFFFF" />' +
+            '<rect x="8" y="10" width="3" height="20" rx="1.5" fill="#ED1A3B" />' +
             '<line x1="0" y1="40" x2="960" y2="40" stroke="#E2E5EA" stroke-width="1" />' +
 
             /* Horizontal Distance Axis Ticks (y = 58..62) */
@@ -974,38 +1369,62 @@
 
             /* UPPER STREET PLAN (x = 92..772, y = 62..144) */
             '<rect x="92" y="62" width="128" height="82" fill="url(#ex2-asphalt)" />' +
-            '<line x1="212" y1="62" x2="212" y2="144" stroke="#E2E8F0" stroke-width="2" opacity="0.85" />' +
-            /* Concrete Trottoirband in plan view (x = 220..248) */
+            '<rect x="92" y="62" width="128" height="82" fill="url(#ex2-asphalt-crown)" pointer-events="none" />' +
+            /* Subtle wheel wear tracks & gutter edge */
+            '<rect x="118" y="62" width="16" height="82" fill="#1E293B" opacity="0.14" />' +
+            '<rect x="166" y="62" width="16" height="82" fill="#1E293B" opacity="0.14" />' +
+            '<line x1="210" y1="62" x2="210" y2="144" stroke="#E2E8F0" stroke-width="2.5" opacity="0.88" />' +
+            '<rect x="217" y="62" width="3" height="82" fill="#1E293B" opacity="0.35" />' +
+            /* Multi-plane beveled Concrete Trottoirband in plan view (x = 220..248) */
             '<rect x="220" y="62" width="28" height="82" fill="#94A3B8" />' +
-            '<rect x="224" y="62" width="16" height="82" fill="#E2E8F0" opacity="0.65" />' +
-            '<line x1="220" y1="88" x2="248" y2="88" stroke="#64748B" stroke-width="1" />' +
-            '<line x1="220" y1="116" x2="248" y2="116" stroke="#64748B" stroke-width="1" />' +
-            /* Sidewalk paving tiles (x = 248..772) */
+            '<rect x="220" y="62" width="5" height="82" fill="#CBD5E1" />' +
+            '<rect x="225" y="62" width="16" height="82" fill="#E2E8F0" opacity="0.78" />' +
+            '<line x1="220" y1="82" x2="248" y2="82" stroke="#64748B" stroke-width="1" />' +
+            '<line x1="220" y1="103" x2="248" y2="103" stroke="#64748B" stroke-width="1" />' +
+            '<line x1="220" y1="124" x2="248" y2="124" stroke="#64748B" stroke-width="1" />' +
+            /* Sidewalk beveled 30x30 paving tiles (x = 248..772) + curb drop shadow */
             '<rect x="248" y="62" width="524" height="82" fill="url(#ex2-tiles)" />' +
+            '<rect x="248" y="62" width="3" height="82" fill="#1E293B" opacity="0.12" />' +
             '<rect x="92" y="62" width="680" height="82" fill="none" stroke="#64748B" stroke-width="1.2" />' +
 
             /* Vertical dashed zone guide lines connecting plan & cross-section */
-            '<line x1="220" y1="144" x2="220" y2="236" stroke="#F59E0B" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.7" />' +
-            '<line x1="304" y1="144" x2="304" y2="236" stroke="#ED1A3B" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.7" />' +
+            '<line x1="220" y1="144" x2="220" y2="236" stroke="#F59E0B" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.75" />' +
+            '<line x1="304" y1="144" x2="304" y2="236" stroke="#ED1A3B" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.75" />' +
 
-            /* TOGGLEABLE DIGITAL KLIC-KAART OVERLAY (display="none" when OFF) */
+            /* TOGGLEABLE DIGITAL RD-GRID KLIC-KAART OVERLAY (display="none" when OFF) */
             '<g id="layer-klic-overlay" display="none">' +
+              '<rect x="92" y="62" width="680" height="82" fill="url(#ex2-klic-grid)" opacity="0.75" />' +
+              /* Kadaster RD registration corner brackets & coordinate crosshairs */
+              '<path d="M96 74 V66 H104 M760 66 H768 V74 M96 132 V140 H104 M760 140 H768 V132" fill="none" stroke="#0284C7" stroke-width="1.6" stroke-linecap="round" />' +
+              '<path d="M262 63 V69 M432 63 V69 M602 63 V69 M262 137 V143 M432 137 V143 M602 137 V143" fill="none" stroke="#0284C7" stroke-width="1.2" opacity="0.75" />' +
               /* 1,50 m risicogebied (x = 220..772) */
-              '<rect x="220" y="62" width="552" height="82" fill="#F59E0B" fill-opacity="0.16" />' +
+              '<rect x="220" y="62" width="552" height="82" fill="#F59E0B" fill-opacity="0.13" />' +
               '<line x1="220" y1="62" x2="220" y2="144" stroke="#D97706" stroke-width="2" stroke-dasharray="5 3" />' +
-              /* 1,00 m proefsleufzone (x = 304..772) */
-              '<rect x="304" y="62" width="468" height="82" fill="#ED1A3B" fill-opacity="0.14" />' +
-              '<line x1="304" y1="62" x2="304" y2="144" stroke="#ED1A3B" stroke-width="2" stroke-dasharray="5 3" />' +
-              /* 4 IMKL utility lines aligned 1-to-1 with pipes below */
+              /* 1,00 m proefsleufzone (x = 304..772) with diagonal red danger hatching */
+              '<rect x="304" y="62" width="468" height="82" fill="#ED1A3B" fill-opacity="0.08" />' +
+              '<rect x="304" y="62" width="468" height="82" fill="url(#ex2-klic-hatch)" />' +
+              '<line x1="304" y1="62" x2="304" y2="144" stroke="#C9122F" stroke-width="2.1" stroke-dasharray="5 3" />' +
+              /* 4 white-halo IMKL utility centerlines aligned 1-to-1 with conduits below */
+              '<line x1="474" y1="62" x2="474" y2="144" stroke="#FFFFFF" stroke-width="7" opacity="0.9" />' +
               '<line x1="474" y1="62" x2="474" y2="144" stroke="#16A34A" stroke-width="4" />' +
-              '<line x1="474" y1="62" x2="474" y2="144" stroke="#F97316" stroke-width="1.8" stroke-dasharray="6 6" />' +
+              '<line x1="474" y1="62" x2="474" y2="144" stroke="#F97316" stroke-width="2" stroke-dasharray="6 5" />' +
+              '<line x1="531" y1="62" x2="531" y2="144" stroke="#FFFFFF" stroke-width="7" opacity="0.9" />' +
               '<line x1="531" y1="62" x2="531" y2="144" stroke="#DC2626" stroke-width="4" />' +
-              '<line x1="616" y1="62" x2="616" y2="144" stroke="#854D0E" stroke-width="7" />' +
-              '<line x1="616" y1="62" x2="616" y2="144" stroke="#FACC15" stroke-width="4.5" />' +
+              '<line x1="531" y1="62" x2="531" y2="144" stroke="#7F1D1D" stroke-width="1" stroke-dasharray="7 4" />' +
+              '<line x1="616" y1="62" x2="616" y2="144" stroke="#FFFFFF" stroke-width="10.5" opacity="0.92" />' +
+              '<line x1="616" y1="62" x2="616" y2="144" stroke="#1B1918" stroke-width="7.5" />' +
+              '<line x1="616" y1="62" x2="616" y2="144" stroke="#FACC15" stroke-width="4.8" />' +
+              '<polyline points="612,73 616,78 620,73" fill="none" stroke="#1B1918" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />' +
+              '<polyline points="612,91 616,96 620,91" fill="none" stroke="#1B1918" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />' +
+              '<line x1="719" y1="62" x2="719" y2="144" stroke="#FFFFFF" stroke-width="7" opacity="0.9" />' +
               '<line x1="719" y1="62" x2="719" y2="144" stroke="#2563EB" stroke-width="4" />' +
-              /* EV Gas Tag Pill T14 (inside KLIC overlay -> display:none when KLIC OFF) */
-              '<rect x="594" y="112" width="44" height="22" rx="6" fill="#FEF08A" stroke="#854D0E" stroke-width="1.5" />' +
-              '<text id="ex2-t14" x="616" y="128" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="800" fill="#713F12">EV</text>' +
+              '<line x1="719" y1="62" x2="719" y2="144" stroke="#93C5FD" stroke-width="1.2" stroke-dasharray="7 5" />' +
+              /* High-contrast yellow/black EV Gas warning badge around exact T14 (616, 128) */
+              '<rect id="ex2-ev-pulse" x="587" y="108" width="58" height="28" rx="8" fill="none" stroke="#C9122F" stroke-width="2" class="wp-pulse-stroke" />' +
+              '<rect x="590" y="111" width="52" height="24" rx="6" fill="#FACC15" stroke="#1B1918" stroke-width="2" />' +
+              '<rect x="592.5" y="114.5" width="3" height="17" rx="1" fill="#1B1918" />' +
+              '<rect x="636.5" y="114.5" width="3" height="17" rx="1" fill="#1B1918" />' +
+              '<text id="ex2-t14" x="616" y="128" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="800" fill="#1B1918">EV</text>' +
             '</g>' +
 
             /* SURFACE SPRAY-MARK LAYER (shown once surfaceMarked === true) */
@@ -1027,80 +1446,131 @@
             '</g>' +
             '<g data-testid="spray-target-zone" id="ex2-spray-target-zone" class="svg-interactive" role="button" tabindex="0" pointer-events="all" ' +
               'aria-label="Markeer de 1,00 m proefsleufzone op het maaiveld">' +
-              '<rect id="ex2-spray-highlight" x="305" y="63" width="466" height="80" rx="4" fill="#EC4899" fill-opacity="0.06" stroke="#EC4899" stroke-width="2" stroke-dasharray="6 4" display="none" />' +
+              '<rect id="ex2-spray-highlight" x="305" y="63" width="466" height="80" rx="4" fill="#EC4899" fill-opacity="0.08" stroke="#EC4899" stroke-width="2" stroke-dasharray="6 4" display="none" />' +
               '<rect x="304" y="62" width="468" height="86" fill="transparent" pointer-events="all" />' +
             '</g>' +
 
             /* ZONE DIMENSION BRACKETS (y = 148..194, strictly outside pills T15/T16/T17) */
             '<g id="layer-zone-brackets" display="none">' +
-              /* 1,00 m proefsleuf bracket */
               '<line x1="304" y1="159" x2="452" y2="159" stroke="#C9122F" stroke-width="1.5" />' +
               '<line x1="624" y1="159" x2="772" y2="159" stroke="#C9122F" stroke-width="1.5" />' +
               '<line x1="304" y1="154" x2="304" y2="164" stroke="#C9122F" stroke-width="1.6" />' +
               '<line x1="772" y1="154" x2="772" y2="164" stroke="#C9122F" stroke-width="1.6" />' +
-              /* 1,50 m risicogebied bracket */
               '<line x1="220" y1="183" x2="226" y2="183" stroke="#B45309" stroke-width="1.5" />' +
               '<line x1="412" y1="183" x2="772" y2="183" stroke="#B45309" stroke-width="1.5" />' +
               '<line x1="220" y1="178" x2="220" y2="188" stroke="#B45309" stroke-width="1.6" />' +
               '<line x1="772" y1="178" x2="772" y2="188" stroke="#B45309" stroke-width="1.6" />' +
             '</g>' +
 
-            /* RIGHT PANEL TOP: GESCHEIDEN GRONDDEPOTS (x = 782..948, y = 42..194) */
+            /* RIGHT PANEL TOP: TIMBER-PARTITIONED GESCHEIDEN GRONDDEPOTS (x = 782..948, y = 42..194) */
             '<rect x="782" y="42" width="166" height="152" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />' +
-            /* Top Depot: Teelaarde */
+            /* Top Depot Bay: Teelaarde (base y=99) */
+            '<rect x="796" y="70" width="6" height="32" rx="1" fill="url(#ex2-depot-wood)" stroke="#5C3D1E" stroke-width="0.9" />' +
+            '<rect x="928" y="70" width="6" height="32" rx="1" fill="url(#ex2-depot-wood)" stroke="#5C3D1E" stroke-width="0.9" />' +
+            '<rect x="794" y="99" width="142" height="4.5" rx="1.5" fill="#94A3B8" stroke="#64748B" stroke-width="0.8" />' +
             '<g id="ex2-depot-teelaarde-empty">' +
-              '<path d="M804 101 Q865 68 926 101 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 3" />' +
+              '<path d="M806 99 C828 73 902 73 924 99 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4 3" />' +
             '</g>' +
             '<g id="ex2-depot-teelaarde-full" display="none">' +
-              '<rect x="800" y="99" width="130" height="4" rx="1.5" fill="#94A3B8" />' +
-              '<path d="M804 100 Q865 62 926 100 Z" fill="url(#ex2-topsoil-tex)" stroke="#452F1C" stroke-width="1.3" />' +
+              '<path d="M803 99 C816 82 838 66 864 65 C891 66 914 82 927 99 Z" fill="url(#ex2-topsoil-tex)" stroke="#3B2614" stroke-width="1.2" />' +
+              '<path d="M803 99 C816 82 838 66 864 65 C891 66 914 82 927 99 Z" fill="url(#ex2-depot-mound-shade)" pointer-events="none" />' +
+              '<path d="M824 85 C840 71 856 67 870 68" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.22" stroke-linecap="round" />' +
+              '<path d="M878 68 C897 72 914 84 925 99 L892 99 C890 84 884 74 878 68 Z" fill="#1B1918" opacity="0.18" />' +
+              '<circle cx="809" cy="100" r="1.2" fill="#5E4229" /><circle cx="920" cy="100" r="1.1" fill="#48311D" />' +
             '</g>' +
-            /* Bottom Depot: Schoon zand */
+            /* Bottom Depot Bay: Schoon zand (base y=163) */
+            '<rect x="796" y="134" width="6" height="32" rx="1" fill="url(#ex2-depot-wood)" stroke="#5C3D1E" stroke-width="0.9" />' +
+            '<rect x="928" y="134" width="6" height="32" rx="1" fill="url(#ex2-depot-wood)" stroke="#5C3D1E" stroke-width="0.9" />' +
+            '<rect x="794" y="163" width="142" height="4.5" rx="1.5" fill="#94A3B8" stroke="#64748B" stroke-width="0.8" />' +
             '<g id="ex2-depot-zand-empty">' +
-              '<path d="M804 165 Q865 133 926 165 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 3" />' +
+              '<path d="M806 163 C828 137 902 137 924 163 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4 3" />' +
             '</g>' +
             '<g id="ex2-depot-zand-full" display="none">' +
-              '<rect x="800" y="163" width="130" height="4" rx="1.5" fill="#94A3B8" />' +
-              '<path d="M804 164 Q865 127 926 164 Z" fill="url(#ex2-sand-tex)" stroke="#A17C38" stroke-width="1.3" />' +
+              '<path d="M803 163 C816 146 838 131 865 130 C892 131 914 146 927 163 Z" fill="url(#ex2-sand-tex)" stroke="#9A7432" stroke-width="1.2" />' +
+              '<path d="M803 163 C816 146 838 131 865 130 C892 131 914 146 927 163 Z" fill="url(#ex2-depot-mound-shade)" pointer-events="none" />' +
+              '<path d="M824 149 C840 135 856 132 870 133" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity="0.28" stroke-linecap="round" />' +
+              '<path d="M878 133 C897 137 914 148 925 163 L892 163 C890 148 884 139 878 133 Z" fill="#1B1918" opacity="0.14" />' +
+              '<circle cx="811" cy="164" r="1.2" fill="#CCA559" /><circle cx="919" cy="164" r="1.1" fill="#B58E48" />' +
             '</g>' +
 
-            /* RIGHT PANEL MID: KLIC-LEGENDA CARD (x = 782..948, y = 202..354) */
+            /* RIGHT PANEL MID: KLIC-LEGENDA CARD (x = 782..948, y = 202..354) with miniature pipe cross-sections */
             '<rect x="782" y="202" width="166" height="152" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />' +
             '<line x1="790" y1="229" x2="940" y2="229" stroke="#E2E5EA" stroke-width="1" />' +
-            /* Legend color swatches */
-            '<circle cx="801" cy="251" r="6" fill="#16A34A" stroke="#F97316" stroke-width="2" />' +
-            '<circle cx="801" cy="279" r="6" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.2" />' +
-            '<circle cx="801" cy="307" r="6" fill="#FACC15" stroke="#854D0E" stroke-width="1.6" />' +
-            '<circle cx="801" cy="335" r="6" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.2" />' +
+            /* Miniature 3D pipe cross-section swatches at cx=801 (r=7.5, clear of text at x=816) */
+            '<g aria-hidden="true">' +
+              '<circle cx="801" cy="251" r="7.5" fill="#16A34A" stroke="#14532D" stroke-width="1.2" />' +
+              '<circle cx="801" cy="251" r="4.8" fill="#0F172A" />' +
+              '<circle cx="799.2" cy="251" r="1.7" fill="#F97316" />' +
+              '<circle cx="802.8" cy="251" r="1.7" fill="#22C55E" />' +
 
-            /* SOIL CROSS-SECTION BACKDROP (x = 92..772, y = 236..502) */
+              '<circle cx="801" cy="279" r="7.5" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.2" />' +
+              '<circle cx="801" cy="279" r="4.9" fill="#1E293B" />' +
+              '<circle cx="799.3" cy="277.8" r="1.4" fill="#F59E0B" />' +
+              '<circle cx="802.7" cy="277.8" r="1.4" fill="#F59E0B" />' +
+              '<circle cx="801" cy="280.8" r="1.4" fill="#F59E0B" />' +
+
+              '<circle cx="801" cy="307" r="7.5" fill="#FACC15" stroke="#854D0E" stroke-width="1.4" />' +
+              '<circle cx="801" cy="307" r="4.8" fill="#FEF9C3" stroke="#CA8A04" stroke-width="0.8" />' +
+              '<circle cx="801" cy="307" r="2.8" fill="#422006" />' +
+
+              '<circle cx="801" cy="335" r="7.5" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.2" />' +
+              '<path d="M796.5 332 A5.5,5.5 0 0,1 804.8 330.5" fill="none" stroke="#BFDBFE" stroke-width="1.2" stroke-linecap="round" />' +
+              '<circle cx="801" cy="335" r="4.5" fill="#1E40AF" />' +
+            '</g>' +
+
+            /* RECESSED EXCAVATED SOIL CROSS-SECTION BACKDROP (x = 92..772, y = 236..502) */
             '<rect x="92" y="236" width="680" height="266" fill="url(#ex2-trench-bg)" />' +
-            /* Static concrete curb + steunrug column (x = 220..304) */
+            /* Faint stratified rear trench wall horizons */
+            '<path d="M92 236 H772 V291 Q610 297 440 292 Q250 288 92 294 Z" fill="#5E4229" opacity="0.09" />' +
+            '<rect x="92" y="293" width="680" height="142" fill="#C9A45C" opacity="0.10" />' +
+            '<path d="M92 436 Q260 431 440 437 Q610 442 772 434 V502 H92 Z" fill="#8A6C44" opacity="0.14" />' +
+            '<rect x="92" y="495" width="680" height="7" fill="#57442B" opacity="0.18" />' +
+            /* Top ambient cast shadow under slabs & recessed vertical wall shadows */
+            '<rect x="92" y="236" width="680" height="26" fill="url(#ex2-trench-top-shadow)" />' +
+            '<rect x="92" y="236" width="7" height="266" fill="url(#ex2-trench-wall-l)" />' +
+            '<rect x="213" y="236" width="7" height="266" fill="url(#ex2-trench-wall-r)" />' +
+            '<rect x="304" y="236" width="7" height="266" fill="url(#ex2-trench-wall-l)" />' +
+            '<rect x="765" y="236" width="7" height="266" fill="url(#ex2-trench-wall-r)" />' +
+            /* Excavation-cut visual cues: machine bucket-tooth scores (Vak A) vs hand-spade ripples (Vak B-D) */
+            '<g pointer-events="none" aria-hidden="true">' +
+              '<path d="M104 282 L124 316 M128 282 L148 316 M158 370 L178 408 M182 370 L202 408" stroke="#785E42" stroke-width="1.2" opacity="0.20" stroke-linecap="round" />' +
+              '<path d="M322 304 Q372 298 424 304 M330 344 Q388 338 446 344 M574 328 Q616 322 658 328 M680 356 Q720 350 760 356" fill="none" stroke="#947A57" stroke-width="1.2" stroke-dasharray="10 8" opacity="0.22" />' +
+            '</g>' +
+
+            /* Static concrete curb + steunrug + 3-horizon soil column (x = 220..304) */
             '<g>' +
-              '<rect x="220" y="236" width="84" height="57" fill="url(#ex2-topsoil-tex)" />' +
-              '<rect x="220" y="293" width="84" height="209" fill="url(#ex2-sand-tex)" />' +
-              /* Concrete curb block + steunrug haunch */
+              '<rect x="220" y="236" width="84" height="58" fill="url(#ex2-topsoil-tex)" />' +
+              '<path d="M220 293 Q262 298 304 292 V436 Q262 432 220 436 Z" fill="url(#ex2-sand-tex)" />' +
+              '<path d="M220 436 Q262 432 304 436 V502 H220 Z" fill="url(#ex2-clay-tex)" />' +
+              '<rect x="220" y="236" width="84" height="266" fill="url(#ex2-soil-depth-shade)" pointer-events="none" />' +
+              /* Concrete curb block + granular steunrug haunch */
               '<rect x="222" y="229" width="24" height="34" rx="2" fill="#CBD5E1" stroke="#64748B" stroke-width="1.2" />' +
-              '<polygon points="246,242 268,256 268,263 246,263" fill="#94A3B8" stroke="#64748B" stroke-width="1" />' +
-              /* Sidewalk pavers profile */
-              '<rect x="246" y="230" width="58" height="10" fill="#CBD5E1" stroke="#64748B" stroke-width="1" />' +
+              '<rect x="224" y="230.5" width="20" height="4" rx="1" fill="#F1F5F9" opacity="0.8" />' +
+              '<polygon points="246,242 269,256 269,263 246,263" fill="#94A3B8" stroke="#64748B" stroke-width="1" />' +
+              /* Individual sidewalk tile cross-sections on bedding sand */
+              buildTileCapRow(246, 304) +
             '</g>' +
 
             /* RECESSED EXCAVATED TRENCH WALLS & VERTICAL SEPARATORS */
-            '<line x1="220" y1="236" x2="220" y2="502" stroke="#94A3B8" stroke-width="1.2" />' +
-            '<line x1="304" y1="236" x2="304" y2="502" stroke="#94A3B8" stroke-width="1.2" />' +
-            '<line x1="562" y1="236" x2="562" y2="502" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 4" />' +
-            '<line x1="667" y1="236" x2="667" y2="502" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 4" />' +
+            '<line x1="220" y1="236" x2="220" y2="502" stroke="#64748B" stroke-width="1.2" />' +
+            '<line x1="304" y1="236" x2="304" y2="502" stroke="#64748B" stroke-width="1.2" />' +
+            '<line x1="562" y1="236" x2="562" y2="502" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.7" />' +
+            '<line x1="667" y1="236" x2="667" y2="502" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.7" />' +
 
-            /* LIVE DEPTH SIGHTING LINE (Phase 3, dashed red from depth axis to selected utility) */
+            /* LIVE DEPTH SIGHTING LINE (Phase 3, dashed red from depth staff center to selected utility) */
             '<g id="depth-sighting-line" display="none">' +
-              '<line id="ex2-sight-h" x1="86" y1="331" x2="474" y2="331" stroke="#ED1A3B" stroke-width="1.8" stroke-dasharray="5 3" />' +
+              '<line id="ex2-sight-h" x1="88" y1="331" x2="474" y2="331" stroke="#ED1A3B" stroke-width="1.8" stroke-dasharray="5 3" />' +
               '<circle id="ex2-sight-dot" cx="88" cy="331" r="4" fill="#ED1A3B" stroke="#FFFFFF" stroke-width="1.2" />' +
             '</g>' +
 
-            /* EXPOSED UTILITIES (visible once their vak is excavated; interactive in Phase 3) */
+            /* EXPOSED 3D-SHADED UTILITIES (sibling sand cradles & waarschuwingslint OUTSIDE [data-testid="utility-*"] -> 0.00 m depth drift!) */
             /* 1. Telecom (474, 331, -0,50 m) in Vak B */
             '<g id="ex2-util-telecom" display="none">' +
+              /* Sibling decorative sand cradle + green/orange waarschuwingslint fragment (pointer-events="none") */
+              '<g pointer-events="none" aria-hidden="true">' +
+                '<path d="M447 340 Q474 352 501 340 L504 347 Q474 358 444 347 Z" fill="#C9AA6C" opacity="0.78" />' +
+                '<path d="M454 307 Q464 304 474 307 T494 306" fill="none" stroke="#16A34A" stroke-width="2.4" stroke-dasharray="5 3" opacity="0.78" />' +
+              '</g>' +
               '<g data-util-key="telecom" class="svg-interactive" role="button" tabindex="0" pointer-events="none" aria-label="Label Kabel 1 (Telecom) selecteren">' +
                 '<polyline points="460,268 474,268 474,319" fill="none" stroke="#16A34A" stroke-width="1.6" stroke-dasharray="3 2" />' +
                 '<rect id="ex2-p35" x="310" y="256" width="150" height="24" rx="6" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.4" />' +
@@ -1109,21 +1579,25 @@
               '</g>' +
               '<g data-testid="utility-telecom" data-util-key="telecom" class="svg-interactive" role="button" tabindex="0" pointer-events="none" ' +
                 'aria-label="Kabel 1 in Vak B (groen/oranje) selecteren voor maatschets">' +
-                '<g filter="url(#ex2-shadow)">' +
-                  '<rect x="456" y="322" width="36" height="18" rx="6" fill="#16A34A" stroke="#14532D" stroke-width="1.2" />' +
-                  '<line x1="462" y1="322" x2="462" y2="340" stroke="#15803D" stroke-width="1.2" />' +
-                  '<line x1="486" y1="322" x2="486" y2="340" stroke="#15803D" stroke-width="1.2" />' +
-                  '<circle cx="474" cy="331" r="10.5" fill="#16A34A" stroke="#14532D" stroke-width="1.4" />' +
-                  '<circle cx="474" cy="331" r="6.5" fill="#F97316" />' +
-                  '<circle cx="474" cy="331" r="3" fill="#1B1918" />' +
-                '</g>' +
-                '<circle id="ex2-ring-telecom" cx="474" cy="331" r="16" fill="none" stroke="#ED1A3B" stroke-width="2.4" display="none" />' +
+                '<ellipse cx="474" cy="341" rx="18" ry="3" fill="#0F172A" opacity="0.22" />' +
+                '<rect x="454" y="321" width="40" height="20" rx="6" fill="url(#ex2-pipe-telecom)" stroke="#14532D" stroke-width="1.2" />' +
+                '<path d="M459 321.5 V340.5 M463 321.5 V340.5 M485 321.5 V340.5 M489 321.5 V340.5" stroke="#14532D" stroke-width="1.1" opacity="0.55" />' +
+                '<line x1="457" y1="324.5" x2="491" y2="324.5" stroke="#DCFCE7" stroke-width="1.4" opacity="0.65" stroke-linecap="round" />' +
+                '<circle cx="474" cy="331" r="10.5" fill="url(#ex2-pipe-telecom)" stroke="#14532D" stroke-width="1.4" />' +
+                '<circle cx="474" cy="331" r="7.2" fill="#0F172A" />' +
+                '<circle cx="470.6" cy="331" r="2.7" fill="#F97316" stroke="#FED7AA" stroke-width="0.6" />' +
+                '<circle cx="477.4" cy="331" r="2.7" fill="#22C55E" stroke="#BBF7D0" stroke-width="0.6" />' +
+                '<circle id="ex2-ring-telecom" cx="474" cy="331" r="16.5" fill="none" stroke="#ED1A3B" stroke-width="2.4" display="none" />' +
                 '<rect x="448" y="305" width="52" height="52" fill="transparent" pointer-events="all" />' +
               '</g>' +
             '</g>' +
 
             /* 2. Elektriciteit (531, 350, -0,60 m) in Vak B */
             '<g id="ex2-util-elektra" display="none">' +
+              '<g pointer-events="none" aria-hidden="true">' +
+                '<path d="M504 360 Q531 372 558 360 L561 367 Q531 378 501 367 Z" fill="#C9AA6C" opacity="0.78" />' +
+                '<path d="M511 326 Q521 323 531 326 T551 325" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-dasharray="5 3" opacity="0.78" />' +
+              '</g>' +
               '<g data-util-key="elektra" class="svg-interactive" role="button" tabindex="0" pointer-events="none" aria-label="Label Kabel 2 (Elektriciteit) selecteren">' +
                 '<polyline points="456,378 531,378 531,363" fill="none" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="3 2" />' +
                 '<rect id="ex2-p36" x="310" y="366" width="146" height="24" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.4" />' +
@@ -1132,57 +1606,77 @@
               '</g>' +
               '<g data-testid="utility-elektra" data-util-key="elektra" class="svg-interactive" role="button" tabindex="0" pointer-events="none" ' +
                 'aria-label="Kabel 2 in Vak B (rood) selecteren voor maatschets">' +
-                '<g filter="url(#ex2-shadow)">' +
-                  '<rect x="513" y="340" width="36" height="20" rx="6" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.2" />' +
-                  '<circle cx="531" cy="350" r="11" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.4" />' +
-                  '<circle cx="531" cy="350" r="7.5" fill="#1B1918" />' +
-                  '<circle cx="528.5" cy="348" r="2" fill="#D97706" />' +
-                  '<circle cx="533.5" cy="348" r="2" fill="#D97706" />' +
-                  '<circle cx="531" cy="353" r="2" fill="#D97706" />' +
-                '</g>' +
-                '<circle id="ex2-ring-elektra" cx="531" cy="350" r="16.5" fill="none" stroke="#ED1A3B" stroke-width="2.4" display="none" />' +
+                '<ellipse cx="531" cy="361" rx="18" ry="3" fill="#0F172A" opacity="0.22" />' +
+                '<rect x="512" y="339" width="38" height="22" rx="7" fill="url(#ex2-pipe-elektra)" stroke="#7F1D1D" stroke-width="1.2" />' +
+                '<line x1="516" y1="342.8" x2="546" y2="342.8" stroke="#FEE2E2" stroke-width="1.5" opacity="0.62" stroke-linecap="round" />' +
+                '<circle cx="531" cy="350" r="11.2" fill="url(#ex2-pipe-elektra)" stroke="#7F1D1D" stroke-width="1.4" />' +
+                '<circle cx="531" cy="350" r="8.2" fill="#1E293B" stroke="#94A3B8" stroke-width="0.9" stroke-dasharray="2.5 1.8" />' +
+                '<circle cx="528.2" cy="348" r="2.2" fill="url(#ex2-copper-core)" stroke="#78350F" stroke-width="0.4" />' +
+                '<circle cx="533.8" cy="348" r="2.2" fill="url(#ex2-copper-core)" stroke="#78350F" stroke-width="0.4" />' +
+                '<circle cx="531" cy="353.2" r="2.2" fill="url(#ex2-copper-core)" stroke="#78350F" stroke-width="0.4" />' +
+                '<circle id="ex2-ring-elektra" cx="531" cy="350" r="17" fill="none" stroke="#ED1A3B" stroke-width="2.4" display="none" />' +
                 '<rect x="505" y="324" width="52" height="52" fill="transparent" pointer-events="all" />' +
               '</g>' +
             '</g>' +
 
-            /* 3. Gas EV (616, 388, -0,80 m) in Vak C */
+            /* 3. Hogedruk Gas EV (616, 388, -0,80 m) in Vak C — Label hit rect expanded to y=364, h=46 */
             '<g id="ex2-util-gas" display="none">' +
+              '<g pointer-events="none" aria-hidden="true">' +
+                '<path d="M585 400 Q616 414 647 400 L651 408 Q616 422 581 408 Z" fill="#C9AA6C" opacity="0.82" />' +
+                '<path d="M590 361 Q603 358 616 361 T642 360" fill="none" stroke="#EAB308" stroke-width="2.6" stroke-dasharray="5 3" opacity="0.85" />' +
+              '</g>' +
               '<g data-util-key="gas" class="svg-interactive" role="button" tabindex="0" pointer-events="none" aria-label="Label Leiding 3 (Gas EV) selecteren">' +
                 '<line x1="630" y1="388" x2="787" y2="388" stroke="#B45309" stroke-width="1.6" stroke-dasharray="3 2" />' +
                 '<rect id="ex2-p42" x="787" y="376" width="156" height="24" rx="6" fill="#FFFFFF" stroke="#CA8A04" stroke-width="1.4" />' +
                 '<text id="ex2-t42" x="865" y="393" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="600" fill="#1B1918">Leiding 3 (?)</text>' +
-                '<rect x="787" y="366" width="156" height="44" fill="transparent" pointer-events="all" />' +
+                '<rect x="787" y="364" width="156" height="46" fill="transparent" pointer-events="all" />' +
               '</g>' +
               '<g data-testid="utility-gas" data-util-key="gas" class="svg-interactive" role="button" tabindex="0" pointer-events="none" ' +
                 'aria-label="Leiding 3 in Vak C (geel EV) selecteren voor maatschets">' +
-                '<g filter="url(#ex2-shadow)">' +
-                  '<rect x="594" y="375" width="44" height="26" rx="8" fill="#FACC15" stroke="#854D0E" stroke-width="1.5" />' +
-                  '<circle cx="616" cy="388" r="13" fill="#FACC15" stroke="#854D0E" stroke-width="1.8" />' +
-                  '<circle cx="616" cy="388" r="8.2" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.2" />' +
-                  '<circle cx="616" cy="388" r="4.5" fill="#713F12" />' +
-                '</g>' +
-                '<circle id="ex2-ring-gas" cx="616" cy="388" r="18.5" fill="none" stroke="#ED1A3B" stroke-width="2.4" display="none" />' +
+                '<ellipse cx="616" cy="402" rx="22" ry="3.5" fill="#0F172A" opacity="0.24" />' +
+                '<rect x="593" y="374" width="46" height="28" rx="9" fill="url(#ex2-pipe-gas)" stroke="#854D0E" stroke-width="1.4" />' +
+                /* Pure-vector black/yellow EV warning collar stripes on pipe flanks */
+                '<rect x="597" y="375" width="4.5" height="26" fill="#1B1918" opacity="0.88" />' +
+                '<rect x="598.4" y="378" width="1.7" height="5" fill="#FACC15" />' +
+                '<rect x="598.4" y="386" width="1.7" height="5" fill="#FACC15" />' +
+                '<rect x="598.4" y="394" width="1.7" height="5" fill="#FACC15" />' +
+                '<rect x="631" y="375" width="4.5" height="26" fill="#1B1918" opacity="0.88" />' +
+                '<rect x="632.4" y="378" width="1.7" height="5" fill="#FACC15" />' +
+                '<rect x="632.4" y="386" width="1.7" height="5" fill="#FACC15" />' +
+                '<rect x="632.4" y="394" width="1.7" height="5" fill="#FACC15" />' +
+                '<line x1="603" y1="378.5" x2="629" y2="378.5" stroke="#FEFCE8" stroke-width="1.6" opacity="0.72" stroke-linecap="round" />' +
+                /* Heavy-wall SDR11 PE cut cross-section */
+                '<circle cx="616" cy="388" r="13.5" fill="url(#ex2-pipe-gas)" stroke="#854D0E" stroke-width="1.7" />' +
+                '<circle cx="616" cy="388" r="9.6" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.3" />' +
+                '<circle cx="616" cy="388" r="6.0" fill="#422006" />' +
+                '<circle id="ex2-ring-gas" cx="616" cy="388" r="19" fill="none" stroke="#ED1A3B" stroke-width="2.4" display="none" />' +
                 '<rect x="586" y="358" width="60" height="60" fill="transparent" pointer-events="all" />' +
               '</g>' +
             '</g>' +
 
-            /* 4. Drinkwater (719, 426, -1,00 m) in Vak D */
+            /* 4. Drinkwater (719, 426, -1,00 m) in Vak D — Label hit rect expanded to y=412, h=46 */
             '<g id="ex2-util-water" display="none">' +
+              '<g pointer-events="none" aria-hidden="true">' +
+                '<path d="M688 438 Q719 452 750 438 L754 446 Q719 460 684 446 Z" fill="#C9AA6C" opacity="0.82" />' +
+                '<path d="M693 399 Q706 396 719 399 T745 398" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-dasharray="5 3" opacity="0.78" />' +
+              '</g>' +
               '<g data-util-key="water" class="svg-interactive" role="button" tabindex="0" pointer-events="none" aria-label="Label Leiding 4 (Drinkwater) selecteren">' +
                 '<line x1="733" y1="426" x2="787" y2="426" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="3 2" />' +
                 '<rect id="ex2-p43" x="787" y="418" width="156" height="24" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4" />' +
                 '<text id="ex2-t43" x="865" y="435" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="600" fill="#1B1918">Leiding 4 (?)</text>' +
-                '<rect x="787" y="410" width="156" height="44" fill="transparent" pointer-events="all" />' +
+                '<rect x="787" y="412" width="156" height="46" fill="transparent" pointer-events="all" />' +
               '</g>' +
               '<g data-testid="utility-water" data-util-key="water" class="svg-interactive" role="button" tabindex="0" pointer-events="none" ' +
                 'aria-label="Leiding 4 in Vak D (blauw) selecteren voor maatschets">' +
-                '<g filter="url(#ex2-shadow)">' +
-                  '<rect x="697" y="413" width="44" height="26" rx="8" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.5" />' +
-                  '<circle cx="719" cy="426" r="13" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.8" />' +
-                  '<path d="M711 420 A10 10 0 0 1 726 419" fill="none" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" />' +
-                  '<circle cx="719" cy="426" r="7" fill="#1E40AF" />' +
-                '</g>' +
-                '<circle id="ex2-ring-water" cx="719" cy="426" r="18.5" fill="none" stroke="#ED1A3B" stroke-width="2.4" display="none" />' +
+                '<ellipse cx="719" cy="440" rx="22" ry="3.5" fill="#0F172A" opacity="0.24" />' +
+                '<rect x="696" y="412" width="46" height="28" rx="9" fill="url(#ex2-pipe-water)" stroke="#1E3A8A" stroke-width="1.4" />' +
+                '<line x1="702" y1="416.5" x2="736" y2="416.5" stroke="#DBEAFE" stroke-width="1.6" opacity="0.68" stroke-linecap="round" />' +
+                '<circle cx="719" cy="426" r="13.5" fill="url(#ex2-pipe-water)" stroke="#1E3A8A" stroke-width="1.7" />' +
+                '<path d="M710.5 419.5 A10.5,10.5 0 0,1 726.5 418.2" fill="none" stroke="#BFDBFE" stroke-width="1.8" stroke-linecap="round" />' +
+                '<circle cx="719" cy="426" r="9.2" fill="#1D4ED8" stroke="#93C5FD" stroke-width="1.1" />' +
+                '<circle cx="719" cy="426" r="6.4" fill="#0F2A6E" />' +
+                '<path d="M714.5 428 Q719 430.5 723.5 428" fill="none" stroke="#38BDF8" stroke-width="1.4" stroke-linecap="round" opacity="0.85" />' +
+                '<circle id="ex2-ring-water" cx="719" cy="426" r="19" fill="none" stroke="#ED1A3B" stroke-width="2.4" display="none" />' +
                 '<rect x="689" y="396" width="60" height="60" fill="transparent" pointer-events="all" />' +
               '</g>' +
             '</g>' +
@@ -1193,91 +1687,130 @@
               '<text id="ex2-t34-done" x="156" y="340" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#065F46">Machinaal &#10003;</text>' +
             '</g>' +
 
-            /* UNEXCAVATED SOIL COLUMNS (peel away individually when excavated) */
-            /* Vak A (x = 92..220) */
+            /* UNEXCAVATED 3-HORIZON SOIL COLUMNS (peel away individually when excavated) */
+            /* Vak A (x = 92..220): asphalt + menggranulaat + wavy teelaarde + straatzand + klei/zandgrond */
             '<g data-testid="soil-vak-A" id="ex2-soil-A" data-vak="A" class="svg-interactive" role="button" tabindex="0" pointer-events="all" ' +
               'aria-label="Grondvak A: buiten 1,50 m risicogebied">' +
-              '<rect x="92" y="236" width="128" height="57" fill="url(#ex2-topsoil-tex)" />' +
-              '<rect x="92" y="236" width="128" height="6" fill="#4E773B" opacity="0.7" />' +
-              '<rect x="92" y="293" width="128" height="209" fill="url(#ex2-sand-tex)" />' +
-              '<line x1="92" y1="293" x2="220" y2="293" stroke="#452F1C" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.6" />' +
-              '<rect x="107" y="254" width="98" height="22" rx="6" fill="#FFFFFF" fill-opacity="0.94" stroke="#CBD5E1" stroke-width="1" />' +
+              '<rect x="92" y="230" width="128" height="9" fill="#334155" stroke="#1E293B" stroke-width="0.9" />' +
+              '<line x1="93" y1="231.5" x2="219" y2="231.5" stroke="#64748B" stroke-width="1.2" opacity="0.7" />' +
+              '<rect x="92" y="239" width="128" height="10" fill="url(#ex2-granulaat)" />' +
+              '<path d="M92 249 H220 V293 Q188 298 156 293 Q124 289 92 295 Z" fill="url(#ex2-topsoil-tex)" />' +
+              '<path d="M92 295 Q124 289 156 293 Q188 298 220 293 V435 Q188 440 156 434 Q124 429 92 436 Z" fill="url(#ex2-sand-tex)" />' +
+              '<path d="M92 436 Q124 429 156 434 Q188 440 220 435 V502 H92 Z" fill="url(#ex2-clay-tex)" />' +
+              '<rect x="92" y="249" width="128" height="253" fill="url(#ex2-soil-depth-shade)" pointer-events="none" />' +
+              '<path d="M92 295 Q124 289 156 293 Q188 298 220 293" fill="none" stroke="#3B2614" stroke-width="1.1" opacity="0.55" />' +
+              '<path d="M92 436 Q124 429 156 434 Q188 440 220 435" fill="none" stroke="#7A5F39" stroke-width="1.1" opacity="0.55" />' +
+              '<rect x="107" y="254" width="98" height="22" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#CBD5E1" stroke-width="1" />' +
               '<text id="ex2-t34-a" x="156" y="270" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="600" fill="#1B1918">Teelaarde</text>' +
-              '<rect x="98" y="399" width="116" height="22" rx="6" fill="#FFFFFF" fill-opacity="0.94" stroke="#CBD5E1" stroke-width="1" />' +
+              '<rect x="98" y="399" width="116" height="22" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#CBD5E1" stroke-width="1" />' +
               '<text id="ex2-t34-b" x="156" y="415" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="600" fill="#1B1918">Schoon zand</text>' +
               '<rect data-vak-border="A" x="93" y="237" width="126" height="264" fill="transparent" stroke="#1B1918" stroke-opacity="0.2" stroke-width="1.5" pointer-events="all" />' +
             '</g>' +
 
-            /* Vak B (x = 304..562) */
+            /* Vak B (x = 304..562): sidewalk tiles + bedding + 3-horizon soil */
             '<g data-testid="soil-vak-B" id="ex2-soil-B" data-vak="B" class="svg-interactive" role="button" tabindex="0" pointer-events="all" ' +
               'aria-label="Grondvak B: binnen 1,00 m proefsleufzone">' +
-              '<rect x="304" y="236" width="258" height="57" fill="url(#ex2-topsoil-tex)" />' +
-              '<rect x="304" y="230" width="258" height="10" fill="#CBD5E1" stroke="#64748B" stroke-width="0.9" />' +
-              '<rect x="304" y="293" width="258" height="209" fill="url(#ex2-sand-tex)" />' +
-              '<line x1="304" y1="293" x2="562" y2="293" stroke="#452F1C" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.6" />' +
+              buildTileCapRow(304, 562) +
+              '<path d="M304 244 H562 V293 Q498 298 433 292 Q368 287 304 294 Z" fill="url(#ex2-topsoil-tex)" />' +
+              '<path d="M304 294 Q368 287 433 292 Q498 298 562 293 V435 Q498 441 433 434 Q368 429 304 436 Z" fill="url(#ex2-sand-tex)" />' +
+              '<path d="M304 436 Q368 429 433 434 Q498 441 562 435 V502 H304 Z" fill="url(#ex2-clay-tex)" />' +
+              '<rect x="304" y="244" width="258" height="258" fill="url(#ex2-soil-depth-shade)" pointer-events="none" />' +
+              '<path d="M304 294 Q368 287 433 292 Q498 298 562 293" fill="none" stroke="#3B2614" stroke-width="1.1" opacity="0.55" />' +
+              '<path d="M304 436 Q368 429 433 434 Q498 441 562 435" fill="none" stroke="#7A5F39" stroke-width="1.1" opacity="0.55" />' +
               '<rect data-vak-border="B" x="305" y="237" width="256" height="264" fill="transparent" stroke="#1B1918" stroke-opacity="0.2" stroke-width="1.5" pointer-events="all" />' +
             '</g>' +
 
             /* Vak C (x = 562..667) */
             '<g data-testid="soil-vak-C" id="ex2-soil-C" data-vak="C" class="svg-interactive" role="button" tabindex="0" pointer-events="all" ' +
               'aria-label="Grondvak C: binnen 1,00 m proefsleufzone">' +
-              '<rect x="562" y="236" width="105" height="57" fill="url(#ex2-topsoil-tex)" />' +
-              '<rect x="562" y="230" width="105" height="10" fill="#CBD5E1" stroke="#64748B" stroke-width="0.9" />' +
-              '<rect x="562" y="293" width="105" height="209" fill="url(#ex2-sand-tex)" />' +
-              '<line x1="562" y1="293" x2="667" y2="293" stroke="#452F1C" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.6" />' +
+              buildTileCapRow(562, 667) +
+              '<path d="M562 244 H667 V294 Q614 289 562 293 Z" fill="url(#ex2-topsoil-tex)" />' +
+              '<path d="M562 293 Q614 289 667 294 V436 Q614 430 562 435 Z" fill="url(#ex2-sand-tex)" />' +
+              '<path d="M562 435 Q614 430 667 436 V502 H562 Z" fill="url(#ex2-clay-tex)" />' +
+              '<rect x="562" y="244" width="105" height="258" fill="url(#ex2-soil-depth-shade)" pointer-events="none" />' +
+              '<path d="M562 293 Q614 289 667 294" fill="none" stroke="#3B2614" stroke-width="1.1" opacity="0.55" />' +
+              '<path d="M562 435 Q614 430 667 436" fill="none" stroke="#7A5F39" stroke-width="1.1" opacity="0.55" />' +
               '<rect data-vak-border="C" x="563" y="237" width="103" height="264" fill="transparent" stroke="#1B1918" stroke-opacity="0.2" stroke-width="1.5" pointer-events="all" />' +
             '</g>' +
 
             /* Vak D (x = 667..772) */
             '<g data-testid="soil-vak-D" id="ex2-soil-D" data-vak="D" class="svg-interactive" role="button" tabindex="0" pointer-events="all" ' +
               'aria-label="Grondvak D: binnen 1,00 m proefsleufzone">' +
-              '<rect x="667" y="236" width="105" height="57" fill="url(#ex2-topsoil-tex)" />' +
-              '<rect x="667" y="230" width="105" height="10" fill="#CBD5E1" stroke="#64748B" stroke-width="0.9" />' +
-              '<rect x="667" y="293" width="105" height="209" fill="url(#ex2-sand-tex)" />' +
-              '<line x1="667" y1="293" x2="772" y2="293" stroke="#452F1C" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.6" />' +
+              buildTileCapRow(667, 772) +
+              '<path d="M667 244 H772 V292 Q719 298 667 294 Z" fill="url(#ex2-topsoil-tex)" />' +
+              '<path d="M667 294 Q719 298 772 292 V434 Q719 440 667 436 Z" fill="url(#ex2-sand-tex)" />' +
+              '<path d="M667 436 Q719 440 772 434 V502 H667 Z" fill="url(#ex2-clay-tex)" />' +
+              '<rect x="667" y="244" width="105" height="258" fill="url(#ex2-soil-depth-shade)" pointer-events="none" />' +
+              '<path d="M667 294 Q719 298 772 292" fill="none" stroke="#3B2614" stroke-width="1.1" opacity="0.55" />' +
+              '<path d="M667 436 Q719 440 772 434" fill="none" stroke="#7A5F39" stroke-width="1.1" opacity="0.55" />' +
               '<rect data-vak-border="D" x="668" y="237" width="103" height="264" fill="transparent" stroke="#1B1918" stroke-opacity="0.2" stroke-width="1.5" pointer-events="all" />' +
             '</g>' +
 
-            /* PHASE 4 REVEAL: UNMAPPED BLACK CABLE AT (496, 452) (-1,14 m) */
+            /* PHASE 4 REVEAL: ARMORED UNMAPPED BLACK CABLE AT (496, 452) (-1,14 m) */
             '<g id="layer-unmapped-cable" display="none">' +
               '<polyline points="468,484 496,484 496,464" fill="none" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="3 2" />' +
               '<rect id="ex2-p37" x="310" y="472" width="158" height="24" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5" />' +
               '<text id="ex2-t37" x="389" y="489" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#991B1B">Onbekende kabel!</text>' +
               '<g data-testid="incident-unmapped-cable" class="svg-interactive" role="button" tabindex="0" pointer-events="none" ' +
                 'aria-label="Onverwachte niet-ingetekende zwarte kabel inspecteren">' +
-                '<circle cx="496" cy="452" r="17" fill="#FEF2F2" fill-opacity="0.35" stroke="#DC2626" stroke-width="2" stroke-dasharray="4 3" />' +
-                '<circle cx="496" cy="452" r="11" fill="#1B1918" stroke="#000000" stroke-width="1.4" />' +
-                '<circle cx="496" cy="452" r="7.5" fill="none" stroke="#52525B" stroke-width="1.5" />' +
-                '<circle cx="493.5" cy="450" r="1.8" fill="#D97706" />' +
-                '<circle cx="498.5" cy="450" r="1.8" fill="#D97706" />' +
-                '<circle cx="496" cy="454.5" r="1.8" fill="#D97706" />' +
+                '<circle cx="496" cy="452" r="22" fill="url(#ex2-danger-glow)" />' +
+                '<circle cx="496" cy="452" r="17.5" fill="none" stroke="#DC2626" stroke-width="2" stroke-dasharray="4 3" class="wp-pulse-stroke" />' +
+                '<rect x="477" y="441" width="38" height="22" rx="7" fill="url(#ex2-cable-unknown)" stroke="#09090B" stroke-width="1.3" />' +
+                '<path d="M482 442 L485 462 M507 442 L510 462" stroke="#52525B" stroke-width="1.1" opacity="0.65" />' +
+                '<circle cx="496" cy="452" r="11.5" fill="url(#ex2-cable-unknown)" stroke="#09090B" stroke-width="1.4" />' +
+                '<circle cx="496" cy="452" r="9" fill="none" stroke="#A1A1AA" stroke-width="1.4" stroke-dasharray="2.4 1.6" />' +
+                '<circle cx="496" cy="452" r="6.8" fill="#18181B" />' +
+                '<circle cx="493.5" cy="450" r="2.1" fill="url(#ex2-copper-core)" />' +
+                '<circle cx="498.5" cy="450" r="2.1" fill="url(#ex2-copper-core)" />' +
+                '<circle cx="496" cy="454.8" r="2.1" fill="url(#ex2-copper-core)" />' +
+                /* Pure-vector yellow/red hazard diamond badge at (512, 436) — ZERO <text>! */
+                '<polygon points="512,428.5 519.5,436 512,443.5 504.5,436" fill="#FACC15" stroke="#B91C1C" stroke-width="1.5" stroke-linejoin="round" />' +
+                '<line x1="512" y1="432.5" x2="512" y2="436.8" stroke="#1B1918" stroke-width="1.8" stroke-linecap="round" />' +
+                '<circle cx="512" cy="439.5" r="1.1" fill="#1B1918" />' +
                 '<rect x="470" y="426" width="52" height="52" fill="transparent" pointer-events="all" />' +
               '</g>' +
             '</g>' +
 
-            /* PHASE 5 REVEAL: CONTAMINATED SUBSOIL OIL SHEEN & ODOR VAPORS (CROW 400) */
+            /* PHASE 5 REVEAL: ORGANIC IRIDESCENT CROW 400 OIL SEEPAGE PLUME & VAPOR WISPS */
             '<g id="layer-contaminated-soil" display="none">' +
               '<line x1="710" y1="482" x2="787" y2="482" stroke="#B45309" stroke-width="1.8" stroke-dasharray="3 2" />' +
               '<rect id="ex2-p44" x="787" y="470" width="156" height="24" rx="6" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5" />' +
               '<text id="ex2-t44" x="865" y="487" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#92400E">CROW 400: Olie!</text>' +
               '<g data-testid="incident-oil-soil" class="svg-interactive" role="button" tabindex="0" pointer-events="none" ' +
                 'aria-label="Verdachte oliefilm en verkleurde grond inspecteren">' +
-                '<ellipse cx="642" cy="482" rx="68" ry="18" fill="url(#ex2-oil-sheen)" opacity="0.9" stroke="#1E293B" stroke-width="1.2" />' +
-                '<path d="M594 480 Q622 470 650 480 T692 478" fill="none" stroke="#22D3EE" stroke-width="2" opacity="0.72" />' +
-                '<path d="M604 488 Q634 480 666 488 T696 486" fill="none" stroke="#A78BFA" stroke-width="1.6" opacity="0.65" />' +
-                '<path d="M614 462 Q610 455 615 449 M642 460 Q638 453 643 446 M668 462 Q664 455 669 449" fill="none" stroke="#0F766E" stroke-width="1.6" stroke-linecap="round" opacity="0.82" />' +
+                /* Oil-darkened soil soak halo & scattered stained grains */
+                '<ellipse cx="642" cy="485" rx="70" ry="16" fill="url(#ex2-oil-halo)" />' +
+                '<circle cx="585" cy="493" r="2.2" fill="#1E293B" opacity="0.55" />' +
+                '<circle cx="696" cy="494" r="2.4" fill="#1E293B" opacity="0.55" />' +
+                '<circle cx="624" cy="498" r="1.8" fill="#0F172A" opacity="0.5" />' +
+                /* Organic irregular hydrocarbon seepage plume */
+                '<path d="M578 486 C582 473, 606 467, 634 468 C662 465, 694 471, 706 483 C709 492, 688 499, 656 498 C624 500, 582 496, 578 486 Z" fill="url(#ex2-oil-sheen)" opacity="0.93" stroke="#0F172A" stroke-width="1.2" />' +
+                /* Iridescent petrol sheen ripples & specular glint */
+                '<path d="M590 482 Q616 471 645 480 T695 478" fill="none" stroke="#22D3EE" stroke-width="2.1" opacity="0.78" stroke-linecap="round" />' +
+                '<path d="M598 489 Q630 480 662 489 T698 486" fill="none" stroke="#C084FC" stroke-width="1.8" opacity="0.72" stroke-linecap="round" />' +
+                '<path d="M608 475 Q638 469 668 475" fill="none" stroke="#FBBF24" stroke-width="1.5" opacity="0.65" stroke-linecap="round" />' +
+                '<ellipse cx="634" cy="476" rx="14" ry="2.2" fill="#FFFFFF" opacity="0.22" />' +
+                /* 4 multi-layered translucent rising chemical vapor wisps */
+                '<g fill="none" stroke-linecap="round">' +
+                  '<path d="M606 467 Q602 458 608 450" stroke="#0F766E" stroke-width="2" opacity="0.72" />' +
+                  '<path d="M628 465 Q624 456 630 447" stroke="#6D28D9" stroke-width="2" opacity="0.62" />' +
+                  '<path d="M652 464 Q648 455 654 446" stroke="#0F766E" stroke-width="2.1" opacity="0.75" />' +
+                  '<path d="M674 467 Q670 458 676 450" stroke="#B45309" stroke-width="1.9" opacity="0.68" />' +
+                '</g>' +
                 '<rect x="574" y="456" width="136" height="48" fill="transparent" pointer-events="all" />' +
               '</g>' +
             '</g>' +
 
-            /* Outer border of cross-section box + left vertical ruler line */
+            /* Outer border of cross-section box + graduated surveyor depth staff (x = 84..92, y = 236..502) */
             '<g pointer-events="none">' +
               '<rect x="92" y="236" width="680" height="266" fill="none" stroke="#475569" stroke-width="1.3" />' +
-              '<line x1="92" y1="236" x2="92" y2="502" stroke="#475569" stroke-width="1.5" />' +
+              '<rect x="84" y="236" width="8" height="266" fill="#FFFFFF" stroke="#334155" stroke-width="1.2" />' +
+              depthStaffBlocks +
               subTicks +
+              '<line x1="92" y1="236" x2="92" y2="502" stroke="#334155" stroke-width="1.4" />' +
             '</g>' +
 
-            /* ALL STATIC & STATUS SVG <text> LABELS (exact mathematically proven coordinates) */
+            /* ALL STATIC & STATUS SVG <text> LABELS (exact mathematically proven coordinates; T10 nudged to x=78 for extra gap!) */
             '<g pointer-events="none" font-family="system-ui, -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Arial, sans-serif" font-size="13" font-weight="600">' +
               /* Top Header T01..T04 */
               '<text id="ex2-t01" x="16" y="29" text-anchor="start" font-weight="700" fill="#1B1918">Straatplan &amp; KLIC-kaart</text>' +
@@ -1287,19 +1820,19 @@
               '<text id="ex2-t03" x="662" y="29" text-anchor="middle" fill="#991B1B">EV Gas: Check!</text>' +
               '<text id="ex2-t04" x="942" y="29" text-anchor="end" font-weight="700" fill="#57534E">B1-K1-W4</text>' +
 
-              /* Distance Axis T05..T11 */
+              /* Distance Axis T05..T11 (ex2-t10 at x=78 widens gap to ex2-t05 at x=92) */
               '<text id="ex2-t05" x="92" y="54" text-anchor="start" fill="#475569">0 m</text>' +
               '<text id="ex2-t06" x="262" y="54" text-anchor="middle" fill="#475569">1 m</text>' +
               '<text id="ex2-t07" x="432" y="54" text-anchor="middle" fill="#475569">2 m</text>' +
               '<text id="ex2-t08" x="602" y="54" text-anchor="middle" fill="#475569">3 m</text>' +
               '<text id="ex2-t09" x="772" y="54" text-anchor="end" fill="#475569">4 m</text>' +
-              '<text id="ex2-t10" x="80" y="54" text-anchor="end" fill="#57534E">Afstand</text>' +
+              '<text id="ex2-t10" x="78" y="54" text-anchor="end" fill="#57534E">Afstand</text>' +
               '<text id="ex2-t11" x="84" y="108" text-anchor="end" fill="#57534E">Maaiveld</text>' +
 
               /* Plan Pills T12, T13 */
-              '<rect x="114" y="74" width="84" height="22" rx="6" fill="#FFFFFF" fill-opacity="0.94" stroke="#CBD5E1" stroke-width="1" />' +
+              '<rect x="114" y="74" width="84" height="22" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#CBD5E1" stroke-width="1" />' +
               '<text id="ex2-t12" x="156" y="90" text-anchor="middle" fill="#1B1918">Rijbaan</text>' +
-              '<rect id="ex2-p13" x="314" y="74" width="148" height="22" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#CBD5E1" stroke-width="1.2" />' +
+              '<rect id="ex2-p13" x="314" y="74" width="148" height="22" rx="6" fill="#FFFFFF" fill-opacity="0.96" stroke="#CBD5E1" stroke-width="1.2" />' +
               '<text id="ex2-t13" x="388" y="90" text-anchor="middle" fill="#1B1918">Markeer 1,00 m</text>' +
 
               /* Zone Pills T15, T16 (shown when KLIC ON or Marked) & T17 (always) */
@@ -1371,7 +1904,8 @@
             level: this.level,
             kdCodes: this.kdCodes,
             glossary: this.glossary,
-            standalone: Boolean(options.standalone)
+            standalone: Boolean(options.standalone),
+            hideSoundToggle: Boolean(options.hideSoundToggle)
           });
 
           shell.svgStageEl.innerHTML = buildWorkplaceSvgMarkup();
@@ -1507,8 +2041,9 @@
           }
 
           function renderSvg() {
-            /* KLIC overlay + Zone dimension pills */
+            /* KLIC overlay + Zone dimension pills + EV pulse cue */
             setVisible('#layer-klic-overlay', state.klicVisible);
+            setVisible('#ex2-ev-pulse', state.klicVisible && !state.evConfirmed);
             var showZones = state.klicVisible || state.surfaceMarked;
             setVisible('#layer-zone-brackets', showZones);
             setVisible('#ex2-pill-proefsleuf', showZones);
@@ -1538,12 +2073,14 @@
               var col = svgEl.querySelector('#ex2-soil-' + v);
               var border = svgEl.querySelector('[data-vak-border="' + v + '"]');
               var dug = state.excavated[v];
+              var ready = Boolean(state.phase === 2 && state.selectedTool && !dug);
               setVisible('#ex2-soil-' + v, !dug);
               setInteractive(col, !dug && (state.phase === 1 || state.phase === 2));
               if (border) {
-                if (state.phase === 2 && state.selectedTool && !dug) {
+                border.classList.toggle('wp-pulse-stroke', ready);
+                if (ready) {
                   border.setAttribute('stroke', '#ED1A3B');
-                  border.setAttribute('stroke-opacity', '0.65');
+                  border.setAttribute('stroke-opacity', '0.78');
                   border.setAttribute('stroke-dasharray', '6 4');
                 } else {
                   border.setAttribute('stroke', '#1B1918');
@@ -1651,23 +2188,37 @@
           }
 
           function buildMaatschetsTableHtml() {
+            var dotColors = {
+              telecom: 'background:#16A34A; border-color:#14532D;',
+              elektra: 'background:#DC2626; border-color:#7F1D1D;',
+              gas: 'background:#FACC15; border-color:#854D0E;',
+              water: 'background:#2563EB; border-color:#1E3A8A;'
+            };
             var rows = UTILITY_ORDER.map(function (key) {
               var u = UTILITIES[key];
               var ok = state.identified[key];
+              var isSel = state.phase === 3 && state.activeUtility === key && !ok;
+              var rowBg = ok ? 'bg-[#F0FDF4]/80' : (isSel ? 'bg-[#FDF2F4]/70' : '');
+              var dotStyle = ok ? dotColors[key] : 'background:#CBD5E1; border-color:#94A3B8;';
               return (
-                '<tr class="border-t border-[#E2E5EA] ' + (ok ? 'bg-[#F0FDF4]/70' : '') + '">' +
-                  '<td class="py-1.5 px-2 font-medium tabular-nums">' + u.distance + '</td>' +
-                  '<td class="py-1.5 px-2 ' + (ok ? 'font-semibold text-[#14532D]' : 'text-[#57534E]') + '">' + (ok ? Core.escapeHtml(u.verifiedName) : '?') + '</td>' +
-                  '<td class="py-1.5 px-2 text-right tabular-nums ' + (ok ? 'font-semibold text-[#14532D]' : 'text-[#57534E]') + '">' + (ok ? u.depthText : '?') + '</td>' +
+                '<tr class="border-t border-[#E2E5EA] ' + rowBg + '">' +
+                  '<td class="py-1.5 px-1.5 xl:px-2 font-medium tabular-nums whitespace-nowrap">' + u.distance + '</td>' +
+                  '<td class="py-1.5 px-1.5 xl:px-2 ' + (ok ? 'font-semibold text-[#14532D]' : 'text-[#57534E]') + '">' +
+                    '<span class="inline-flex items-center gap-1.5">' +
+                      '<span class="w-2 h-2 rounded-full border shrink-0" style="' + dotStyle + '" aria-hidden="true"></span>' +
+                      '<span>' + (ok ? Core.escapeHtml(u.verifiedName) : '?') + '</span>' +
+                    '</span>' +
+                  '</td>' +
+                  '<td class="py-1.5 px-1.5 xl:px-2 text-right tabular-nums whitespace-nowrap ' + (ok ? 'font-semibold text-[#14532D]' : 'text-[#57534E]') + '">' + (ok ? u.depthText : '?') + '</td>' +
                 '</tr>'
               );
             }).join('');
 
             return (
-              '<div class="rounded-lg border border-[#E2E5EA] overflow-hidden">' +
+              '<div class="rounded-lg border border-[#DDE1E8] overflow-hidden">' +
                 '<table data-testid="maatschets-table" class="w-full text-xs text-left border-collapse">' +
-                  '<thead class="bg-[#F4F5F7] text-[#57534E] font-semibold">' +
-                    '<tr><th class="py-1.5 px-2">Afstand</th><th class="py-1.5 px-2">Type</th><th class="py-1.5 px-2 text-right">Diepte</th></tr>' +
+                  '<thead class="bg-[#F4F5F7] text-[11px] uppercase tracking-wider text-[#57534E] font-bold">' +
+                    '<tr><th class="py-1.5 px-1.5 xl:px-2">Afstand</th><th class="py-1.5 px-1.5 xl:px-2">Type</th><th class="py-1.5 px-1.5 xl:px-2 text-right">Diepte</th></tr>' +
                   '</thead>' +
                   '<tbody>' + rows + '</tbody>' +
                 '</table>' +
@@ -1679,13 +2230,30 @@
             var el = shell.actionPanelEl;
 
             if (state.phase === 1) {
+              var evPillHtml = state.evConfirmed
+                ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#14532D] border border-[#BBF7D0] whitespace-nowrap">EV akkoord &#10003;</span>'
+                : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FDF2F4] text-[#C9122F] border border-[#F5C2CB] whitespace-nowrap">EV-alarm</span>';
               el.innerHTML =
                 '<div>' +
                   '<div class="text-xs font-bold uppercase tracking-wider text-[#57534E]">Fase 1 &bull; KLIC-dossier &amp; EV</div>' +
-                  '<div class="mt-2 p-2.5 rounded-lg bg-[#F4F5F7] border border-[#E2E5EA] text-xs space-y-1">' +
-                    '<div class="flex justify-between gap-2"><span class="text-[#57534E]">KLIC-melding:</span><span class="font-bold tabular-nums whitespace-nowrap">26G014892</span></div>' +
-                    '<div class="flex justify-between gap-2"><span class="text-[#57534E]">Aanvraag:</span><span class="font-semibold text-[#14532D] whitespace-nowrap">5 dgn (3–20 werkdgn &#10003;)</span></div>' +
-                    '<div class="flex justify-between gap-2"><span class="text-[#57534E]">Signalering:</span><span class="font-bold text-[#B91C1C] whitespace-nowrap">EV — Hogedruk gas</span></div>' +
+                  '<div class="mt-2 rounded-xl border border-[#DDE1E8] bg-[#F8FAFC] overflow-hidden text-xs">' +
+                    '<div class="bg-[#1B1918] text-white px-3 py-1.5 flex items-center justify-between gap-2 text-[11px] font-semibold">' +
+                      '<span class="inline-flex items-center gap-1.5">' +
+                        '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8 L13.2 4 V7.8 C13.2 11 11 13.5 8 14.5 C5 13.5 2.8 11 2.8 7.8 V4 Z" /><polyline points="5.8 8.2 7.4 9.8 10.6 6.4" /></svg>' +
+                        '<span>Kadaster &bull; WIBON</span>' +
+                      '</span>' +
+                      '<span class="font-bold tabular-nums tracking-wide">26G014892</span>' +
+                    '</div>' +
+                    '<div class="p-2.5 space-y-2">' +
+                      '<div class="flex items-center justify-between gap-2">' +
+                        '<span class="text-[#57534E]">Aanvraag <span class="font-medium text-[#1B1918]">5 werkdgn (3–20)</span></span>' +
+                        '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#14532D] border border-[#BBF7D0] whitespace-nowrap">Geldig &#10003;</span>' +
+                      '</div>' +
+                      '<div class="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E2E5EA]">' +
+                        '<span class="text-[#57534E]">Signalering <strong class="text-[#1B1918]">Hogedruk gas</strong></span>' +
+                        evPillHtml +
+                      '</div>' +
+                    '</div>' +
                   '</div>' +
                 '</div>' +
                 '<div class="space-y-2">' +
@@ -1701,7 +2269,7 @@
                     : '') +
                   '<button type="button" data-testid="btn-mark-surface" ' + (!state.evConfirmed ? 'disabled ' : '') +
                     'class="tap-target w-full text-left px-3 py-2.5 rounded-lg border text-xs sm:text-sm font-semibold ' +
-                    (state.evConfirmed ? 'wp-btn-primary' : 'bg-[#F8F9FB] border-[#E2E5EA] text-[#57534E] opacity-70') + '">' +
+                    (state.evConfirmed ? 'wp-btn-primary' : 'wp-btn-disabled bg-[#E2E5EA] border-[#CBD5E1] text-[#57534E] cursor-not-allowed') + '">' +
                     '1,00 m proefsleufzone op maaiveld markeren' +
                   '</button>' +
                 '</div>' +
@@ -1741,9 +2309,12 @@
                     var sel = state.selectedTool === tl.key;
                     return (
                       '<button type="button" data-testid="' + tl.testId + '" data-tool-key="' + tl.key + '" aria-pressed="' + (sel ? 'true' : 'false') + '" ' +
-                        'class="tap-target w-full text-left px-3 py-2 rounded-lg border ' + (sel ? 'wp-btn-selected' : 'wp-btn-secondary') + '">' +
-                        '<span class="block text-xs sm:text-sm font-semibold leading-tight">' + Core.escapeHtml(tl.title) + '</span>' +
-                        '<span class="block text-[11px] text-[#57534E] mt-0.5">' + Core.escapeHtml(tl.sub) + '</span>' +
+                        'class="tap-target w-full text-left px-2.5 py-2 rounded-lg border flex items-center gap-3 ' + (sel ? 'wp-btn-selected' : 'wp-btn-secondary') + '">' +
+                        buildDigToolSvg(tl.key) +
+                        '<span class="min-w-0 flex-1">' +
+                          '<span class="block text-xs sm:text-sm font-semibold leading-tight">' + Core.escapeHtml(tl.title) + '</span>' +
+                          '<span class="block text-[11px] text-[#57534E] mt-0.5">' + Core.escapeHtml(tl.sub) + '</span>' +
+                        '</span>' +
                       '</button>'
                     );
                   }).join('') +
@@ -1751,7 +2322,7 @@
                 '<div class="grid grid-cols-4 gap-1.5 text-center text-xs">' +
                   ['A', 'B', 'C', 'D'].map(function (v) {
                     var ok = state.excavated[v];
-                    return '<div class="py-1.5 rounded-md border font-semibold ' + (ok ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]' : 'bg-[#F4F5F7] border-[#E2E5EA] text-[#57534E]') + '">Vak ' + v + (ok ? ' &#10003;' : '') + '</div>';
+                    return '<div class="py-1.5 rounded-md border font-semibold ' + (ok ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#14532D]' : 'bg-[#F4F5F7] border-[#DDE1E8] text-[#57534E]') + '">Vak ' + v + (ok ? ' &#10003;' : '') + '</div>';
                   }).join('') +
                 '</div>';
               return;
@@ -1761,10 +2332,10 @@
               var au = UTILITIES[state.activeUtility];
               var alreadyDone = state.identified[state.activeUtility];
               var typeOpts = [
-                { key: 'telecom', testId: 'type-opt-telecom', label: 'Telecom / Data', swatch: '#16A34A' },
-                { key: 'elektra', testId: 'type-opt-elektra', label: 'Elektriciteit / Stroom', swatch: '#DC2626' },
-                { key: 'gas', testId: 'type-opt-gas', label: 'Gas (EV)', swatch: '#FACC15' },
-                { key: 'water', testId: 'type-opt-water', label: 'Drinkwater', swatch: '#2563EB' }
+                { key: 'telecom', testId: 'type-opt-telecom', label: 'Telecom / Data' },
+                { key: 'elektra', testId: 'type-opt-elektra', label: 'Elektriciteit / Stroom' },
+                { key: 'gas', testId: 'type-opt-gas', label: 'Gas (EV)' },
+                { key: 'water', testId: 'type-opt-water', label: 'Drinkwater' }
               ];
 
               el.innerHTML =
@@ -1774,7 +2345,7 @@
                     '<strong>KLO-regel:</strong> Beschouw elke kabel/leiding altijd als <em>in bedrijf</em>. Oude kabels kunnen afwijkende kleuren hebben (vaak zwart).' +
                   '</div>' +
                 '</div>' +
-                /* 4 synced utility selectors */
+                /* 4 synced utility selectors (strictly Kabel 1..Leiding 4 without type/color keywords) */
                 '<div class="grid grid-cols-2 gap-1.5">' +
                   UTILITY_ORDER.map(function (key) {
                     var u = UTILITIES[key];
@@ -1789,7 +2360,7 @@
                       '<button type="button" data-testid="select-util-' + key + '" data-select-util="' + key + '" aria-pressed="' + (sel ? 'true' : 'false') + '" ' +
                         'class="tap-target px-2 py-1.5 rounded-lg border text-xs font-semibold flex items-center justify-between gap-1 ' + cls + '">' +
                         '<span class="whitespace-nowrap">' + Core.escapeHtml(u.shortTitle) + '</span>' +
-                        (done ? '<span class="text-[#15803D] shrink-0">&#10003;</span>' : '<span class="text-[11px] text-[#57534E] whitespace-nowrap shrink-0">' + u.distance + '</span>') +
+                        (done ? '<span class="text-[#14532D] shrink-0">&#10003;</span>' : '<span class="text-[11px] text-[#57534E] whitespace-nowrap shrink-0 tabular-nums">' + u.distance + '</span>') +
                       '</button>'
                     );
                   }).join('') +
@@ -1799,7 +2370,7 @@
                   ? '<div class="p-2.5 rounded-lg bg-[#F0FDF4] border border-[#BBF7D0] text-xs text-[#14532D]">' +
                       '<strong>' + Core.escapeHtml(au.verifiedName) + '</strong> (' + au.depthText + ') is vastgelegd. Kies een volgende kabel/leiding.' +
                     '</div>'
-                  : '<div class="space-y-2 p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E5EA]">' +
+                  : '<div class="space-y-2 p-2.5 rounded-lg bg-[#F8FAFC] border border-[#DDE1E8]">' +
                       '<div class="text-xs font-bold text-[#1B1918]">Geselecteerd: ' + Core.escapeHtml(au.shortTitle) + ' (' + au.distance + ', ' + Core.escapeHtml(au.colorName) + ')</div>' +
                       '<div class="grid grid-cols-2 gap-1.5">' +
                         typeOpts.map(function (opt) {
@@ -1807,7 +2378,7 @@
                           return (
                             '<button type="button" data-testid="' + opt.testId + '" data-type-opt="' + opt.key + '" aria-pressed="' + (sel ? 'true' : 'false') + '" ' +
                               'class="tap-target px-2 py-1.5 rounded-lg border text-left text-xs font-medium flex items-center gap-1.5 ' + (sel ? 'wp-btn-selected' : 'wp-btn-secondary') + '">' +
-                              '<span class="w-3 h-3 rounded-full shrink-0 border border-[#1B1918]/25" style="background:' + opt.swatch + ';" aria-hidden="true"></span>' +
+                              buildPipeSwatchSvg(opt.key) +
                               '<span class="leading-tight">' + Core.escapeHtml(opt.label) + '</span>' +
                             '</button>'
                           );
@@ -1815,9 +2386,12 @@
                       '</div>' +
                       '<div>' +
                         '<label for="maatschets-depth-input" class="block text-xs font-semibold text-[#1B1918] mb-1">Diepte vanaf maaiveld (m -mv)</label>' +
-                        '<input id="maatschets-depth-input" data-testid="maatschets-depth-input" type="text" inputmode="decimal" autocomplete="off" ' +
-                          'placeholder="bijv. 0,60" value="' + Core.escapeHtml(state.depthDraft) + '" ' +
-                          'class="tap-target w-full px-3 py-2 rounded-lg bg-white border border-[#CBD5E1] text-sm font-semibold tabular-nums text-[#1B1918] focus:outline-none focus:border-[#ED1A3B]" />' +
+                        '<div class="relative flex items-center">' +
+                          '<input id="maatschets-depth-input" data-testid="maatschets-depth-input" type="text" inputmode="decimal" autocomplete="off" ' +
+                            'placeholder="bijv. 0,60" value="' + Core.escapeHtml(state.depthDraft) + '" ' +
+                            'class="tap-target w-full min-h-[44px] pl-3 pr-[68px] py-2 rounded-lg bg-white border border-[#CBD5E1] text-sm font-semibold tabular-nums text-[#1B1918] focus:outline-none focus:border-[#ED1A3B] focus:ring-2 focus:ring-[#ED1A3B]/20" />' +
+                          '<span aria-hidden="true" class="pointer-events-none select-none absolute right-2 px-2 py-0.5 rounded-md bg-[#F4F5F7] border border-[#DDE1E8] text-[11px] font-semibold text-[#57534E] tabular-nums">m -mv</span>' +
+                        '</div>' +
                       '</div>' +
                       '<button type="button" data-testid="btn-submit-maatschets" class="tap-target wp-btn-primary w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-bold">Vastleggen op maatschets</button>' +
                     '</div>') +
@@ -1827,19 +2401,27 @@
 
             if (state.phase === 4) {
               el.innerHTML =
-                '<div>' +
-                  '<div class="text-xs font-bold uppercase tracking-wider text-[#B91C1C]">Fase 4 &bull; Afwijking KLIC-kaart</div>' +
-                  '<p class="mt-1 text-xs sm:text-sm text-[#1B1918] leading-relaxed">Onderin Vak B (-1,14 m) verschijnt een <strong>dikke zwarte kabel</strong> die NIET op de KLIC-kaart staat. Wat doe je volgens <strong>WIBON / CROW 500</strong>?</p>' +
+                '<div class="p-2.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA]">' +
+                  '<div class="flex items-center gap-2">' +
+                    '<span class="text-[#C9122F] shrink-0" aria-hidden="true">' +
+                      '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 18 16.5H2Z"/><line x1="10" y1="8" x2="10" y2="12"/><circle cx="10" cy="14.4" r="0.8" fill="currentColor" stroke="none"/></svg>' +
+                    '</span>' +
+                    '<div class="text-xs font-bold uppercase tracking-wider text-[#C9122F]">Fase 4 &bull; Afwijking KLIC-kaart</div>' +
+                  '</div>' +
+                  '<p class="mt-1.5 text-xs sm:text-sm text-[#7F1D1D] leading-relaxed">Onderin Vak B (-1,14 m) verschijnt een <strong>dikke zwarte kabel</strong> die NIET op de KLIC-kaart staat. Wat doe je volgens <strong>WIBON / CROW 500</strong>?</p>' +
                 '</div>' +
                 '<div class="space-y-2">' +
-                  '<button type="button" data-testid="phase4-opt-cut" data-phase4="cut" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug">' +
-                    'Kabel voorzichtig wegduwen of doorknippen omdat hij niet op de KLIC-kaart staat (waarschijnlijk oud/buiten gebruik).' +
+                  '<button type="button" data-testid="phase4-opt-cut" data-phase4="cut" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug flex items-start gap-2.5">' +
+                    '<span class="w-5 h-5 rounded-md bg-[#F4F5F7] border border-[#DDE1E8] text-[11px] font-bold text-[#57534E] inline-flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">A</span>' +
+                    '<span>Kabel voorzichtig wegduwen of doorknippen omdat hij niet op de KLIC-kaart staat (waarschijnlijk oud/buiten gebruik).</span>' +
                   '</button>' +
-                  '<button type="button" data-testid="phase4-opt-stop" data-phase4="stop" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug">' +
-                    'Werk direct stilleggen, kabel veiligstellen/markeren (altijd als &lsquo;in bedrijf&rsquo; beschouwen) en direct leidinggevende + netbeheerder waarschuwen.' +
+                  '<button type="button" data-testid="phase4-opt-stop" data-phase4="stop" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug flex items-start gap-2.5">' +
+                    '<span class="w-5 h-5 rounded-md bg-[#F4F5F7] border border-[#DDE1E8] text-[11px] font-bold text-[#57534E] inline-flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">B</span>' +
+                    '<span>Werk direct stilleggen, kabel veiligstellen/markeren (altijd als &lsquo;in bedrijf&rsquo; beschouwen) en direct leidinggevende + netbeheerder waarschuwen.</span>' +
                   '</button>' +
-                  '<button type="button" data-testid="phase4-opt-ignore" data-phase4="ignore" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug">' +
-                    'Doorgraven naast de kabel en het pas aan het einde van de werkdag melden bij de uitvoerder.' +
+                  '<button type="button" data-testid="phase4-opt-ignore" data-phase4="ignore" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug flex items-start gap-2.5">' +
+                    '<span class="w-5 h-5 rounded-md bg-[#F4F5F7] border border-[#DDE1E8] text-[11px] font-bold text-[#57534E] inline-flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">C</span>' +
+                    '<span>Doorgraven naast de kabel en het pas aan het einde van de werkdag melden bij de uitvoerder.</span>' +
                   '</button>' +
                 '</div>';
               return;
@@ -1847,19 +2429,27 @@
 
             if (state.phase === 5 && !state.completed) {
               el.innerHTML =
-                '<div>' +
-                  '<div class="text-xs font-bold uppercase tracking-wider text-[#B45309]">Fase 5 &bull; Verdachte grond (CROW 400)</div>' +
-                  '<p class="mt-1 text-xs sm:text-sm text-[#1B1918] leading-relaxed">Onderin Vak C/D zie je blauwzwarte grond met een <strong>oliefilm</strong> en ruik je een <strong>sterke benzine-/chemische geur</strong>. Wat is de juiste actie?</p>' +
+                '<div class="p-2.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A]">' +
+                  '<div class="flex items-center gap-2">' +
+                    '<span class="text-[#92400E] shrink-0" aria-hidden="true">' +
+                      '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5 C10 2.5 15.5 8.5 15.5 12.2 A5.5 5.5 0 0 1 4.5 12.2 C4.5 8.5 10 2.5 10 2.5 Z"/><path d="M8 13 A2.2 2.2 0 0 0 10.2 15.2"/></svg>' +
+                    '</span>' +
+                    '<div class="text-xs font-bold uppercase tracking-wider text-[#92400E]">Fase 5 &bull; Verdachte grond (CROW 400)</div>' +
+                  '</div>' +
+                  '<p class="mt-1.5 text-xs sm:text-sm text-[#78350F] leading-relaxed">Onderin Vak C/D zie je blauwzwarte grond met een <strong>oliefilm</strong> en ruik je een <strong>sterke benzine-/chemische geur</strong>. Wat is de juiste actie?</p>' +
                 '</div>' +
                 '<div class="space-y-2">' +
-                  '<button type="button" data-testid="phase5-opt-mix" data-phase5="mix" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug">' +
-                    'Vervuilde grond snel weggraven en mengen met het schone zanddepot zodat niemand het merkt.' +
+                  '<button type="button" data-testid="phase5-opt-mix" data-phase5="mix" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug flex items-start gap-2.5">' +
+                    '<span class="w-5 h-5 rounded-md bg-[#F4F5F7] border border-[#DDE1E8] text-[11px] font-bold text-[#57534E] inline-flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">A</span>' +
+                    '<span>Vervuilde grond snel weggraven en mengen met het schone zanddepot zodat niemand het merkt.</span>' +
                   '</button>' +
-                  '<button type="button" data-testid="phase5-opt-mask" data-phase5="mask" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug">' +
-                    'Alleen met een gewoon stofmasker/mondkapje snel doorgraven tot de sleuf op diepte is.' +
+                  '<button type="button" data-testid="phase5-opt-mask" data-phase5="mask" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug flex items-start gap-2.5">' +
+                    '<span class="w-5 h-5 rounded-md bg-[#F4F5F7] border border-[#DDE1E8] text-[11px] font-bold text-[#57534E] inline-flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">B</span>' +
+                    '<span>Alleen met een gewoon stofmasker/mondkapje snel doorgraven tot de sleuf op diepte is.</span>' +
                   '</button>' +
-                  '<button type="button" data-testid="phase5-opt-stop" data-phase5="stop" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug">' +
-                    'Werk onmiddellijk stilleggen, niet verder graven of grond mengen, werkplek veiligstellen en direct leidinggevende / DLP inschakelen (CROW 400).' +
+                  '<button type="button" data-testid="phase5-opt-stop" data-phase5="stop" class="tap-target wp-btn-secondary w-full text-left px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium leading-snug flex items-start gap-2.5">' +
+                    '<span class="w-5 h-5 rounded-md bg-[#F4F5F7] border border-[#DDE1E8] text-[11px] font-bold text-[#57534E] inline-flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">C</span>' +
+                    '<span>Werk onmiddellijk stilleggen, niet verder graven of grond mengen, werkplek veiligstellen en direct leidinggevende / DLP inschakelen (CROW 400).</span>' +
                   '</button>' +
                 '</div>';
               return;
@@ -1869,13 +2459,26 @@
             el.innerHTML =
               '<div data-testid="completion-card" class="space-y-3">' +
                 '<div class="p-3 rounded-lg bg-[#F0FDF4] border border-[#BBF7D0]">' +
-                  '<div class="text-xs font-bold uppercase tracking-wider text-[#15803D]">Oefening 2 behaald</div>' +
-                  '<div class="mt-1 text-base font-bold text-[#14532D]">KLIC, proefsleuf &amp; maatschets veilig uitgevoerd</div>' +
-                  '<p class="mt-1 text-xs text-[#14532D]/90 leading-relaxed">Je beheerst <strong>B1-K1-W4</strong> volgens <strong>WIBON</strong>, <strong>CROW 500</strong> en <strong>CROW 400</strong>.</p>' +
+                  '<div class="flex items-start gap-2.5">' +
+                    '<span class="w-9 h-9 rounded-full bg-[#15803D] text-white inline-flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">' +
+                      '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 L19 6 V11.5 C19 16 15.8 19.6 12 21 C8.2 19.6 5 16 5 11.5 V6 Z" /><polyline points="8.8 12.2 11.2 14.6 15.5 9.8" /></svg>' +
+                    '</span>' +
+                    '<div class="min-w-0">' +
+                      '<div class="text-xs font-bold uppercase tracking-wider text-[#14532D]">Oefening 2 behaald</div>' +
+                      '<div class="mt-0.5 text-sm sm:text-base font-bold text-[#14532D] leading-snug">KLIC, proefsleuf &amp; maatschets veilig uitgevoerd</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<p class="mt-2 text-xs text-[#14532D]/90 leading-relaxed">Je beheerst <strong>B1-K1-W4</strong> volgens <strong>WIBON</strong>, <strong>CROW 500</strong> en <strong>CROW 400</strong>.</p>' +
                 '</div>' +
-                '<div class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#F4F5F7] border border-[#E2E5EA] text-sm">' +
-                  '<span class="text-[#57534E]">Aantal fouten</span>' +
-                  '<span class="font-bold tabular-nums text-[#1B1918]">' + state.errorCount + '</span>' +
+                '<div class="grid grid-cols-2 gap-2 text-xs">' +
+                  '<div class="px-3 py-2 rounded-lg bg-[#F4F5F7] border border-[#DDE1E8]">' +
+                    '<span class="block text-[11px] text-[#57534E]">Aantal fouten</span>' +
+                    '<span class="font-bold tabular-nums text-sm text-[#1B1918]">' + state.errorCount + '</span>' +
+                  '</div>' +
+                  '<div class="px-3 py-2 rounded-lg bg-[#F0FDF4] border border-[#BBF7D0]">' +
+                    '<span class="block text-[11px] text-[#14532D]">Werkproces</span>' +
+                    '<span class="font-bold text-sm text-[#14532D]">B1-K1-W4 &#10003;</span>' +
+                  '</div>' +
                 '</div>' +
                 buildMaatschetsTableHtml() +
                 '<button type="button" data-testid="btn-completion-reset" class="tap-target wp-btn-primary w-full px-3.5 py-2.5 rounded-lg text-sm font-bold">Opnieuw oefenen</button>' +
@@ -2333,7 +2936,7 @@
         }
       };
 
-      /* Standalone bootstrap */
+      /* === STANDALONE BOOTSTRAP (OMIT IN index.html) === */
       (function () {
         var mountEl = document.getElementById('app-mount');
         if (mountEl && window.GWWExercises && window.GWWExercises[2]) {
